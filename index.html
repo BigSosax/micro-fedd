@@ -1,12 +1,7 @@
-<!DOCTYPE html>
-<html lang="it" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090b" />
+<meta name="theme-color" content="#07090d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>MicroFeed — Microinformazioni essenziali</title>
+  <title>MicroFeed 2.0 — Microinformazioni essenziali</title>
 
   <!-- Caricamento del font Inter per un'ottima leggibilità tipografica su schermi OLED -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,16 +17,18 @@
         extend: {
           fontFamily: {
             sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
           },
           colors: {
-            void: '#09090b',
-            graphite: '#111114',
-            elevated: '#17171c',
-            accent: '#34d399', // Verde menta sobrio e calibrato per OLED
+            void: '#07090d',
+            graphite: '#0e121a',
+            elevated: '#151b26',
+            accent: '#34d399',
             accentMuted: 'rgba(52, 211, 153, 0.12)',
           },
           boxShadow: {
-            card: '0 12px 32px -12px rgba(0, 0, 0, 0.65)',
+            card: '0 14px 36px -14px rgba(0, 0, 0, 0.78)',
+            glow: '0 0 0 1px rgba(52, 211, 153, 0.24), 0 10px 28px -10px rgba(52, 211, 153, 0.16)',
           }
         }
       }
@@ -39,12 +36,14 @@
   </script>
 
   <style>
-    /* Variabili di safe area per Dynamic Island / notch e home bar di iPhone */
+    /* Variabili di safe area per Dynamic Island / notch e home bar di iPhone 14 Pro */
     :root {
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
       --sal: env(safe-area-inset-left, 0px);
       --sar: env(safe-area-inset-right, 0px);
+      --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -52,18 +51,27 @@
       box-sizing: border-box;
     }
 
-    html, body {
+    html {
+      height: 100%;
+      height: -webkit-fill-available;
+      background-color: #07090d;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
       margin: 0;
       padding: 0;
-      background-color: #09090b;
-      color: #f4f4f5;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+      background-color: #07090d;
+      color: #f4f6fb;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
       overflow-x: hidden;
+      overscroll-behavior-y: contain;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Nasconde la scrollbar orizzontale sui filtri categoria mantenendo lo scorrimento fluido */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -72,161 +80,293 @@
       scrollbar-width: none;
     }
 
-    /* Bordi sottili ad alta precisione per dark mode */
+    /* Superfici e bordi sottili ad alta precisione per dark mode #07090d / #0e121a / #151b26 */
     .hairline-border {
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.075);
     }
     .hairline-top {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.075);
     }
     .hairline-bottom {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.075);
     }
 
-    /* Transizioni morbide per schede e avvisi */
-    @keyframes fadeSlideIn {
+    .micro-glow-accent {
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.28), 0 8px 24px -10px rgba(52, 211, 153, 0.22);
+    }
+
+    /* Animazioni fluide con cubic-bezier e spring-like transitions */
+    @keyframes cardSpringIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.985);
+      }
+      70% {
+        opacity: 1;
+        transform: translate3d(0, -1.5px, 0) scale(1.003);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes viewFadeIn {
       from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translate3d(0, 6px, 0);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
       }
     }
 
-    .card-enter {
-      animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    @keyframes modalSheetIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
     }
 
-    /* Contenitore principale dimensionato per un'ottima esperienza su mobile (es. 393px) e centrato su schermi ampi */
+    .card-spring-enter {
+      animation: cardSpringIn 0.34s var(--ease-spring) both;
+      will-change: transform, opacity;
+    }
+
+    .view-enter {
+      animation: viewFadeIn 0.24s var(--ease-smooth) both;
+    }
+
+    .sheet-enter {
+      animation: modalSheetIn 0.3s var(--ease-spring) both;
+    }
+
+    /* Approfondimento modulare collassabile fluido via grid-template-rows */
+    .accordion-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.32s var(--ease-smooth), opacity 0.24s var(--ease-smooth);
+    }
+    .accordion-panel.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Pulsazione leggera durante sessione Focus attiva */
+    @keyframes timerPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.9;
+      }
+      50% {
+        transform: scale(1.015);
+        opacity: 1;
+      }
+    }
+    .timer-active-ring {
+      animation: timerPulse 2.4s var(--ease-smooth) infinite;
+    }
+
+    /* Rispetto preferenza utente di riduzione movimento */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.08s !important;
+      }
+    }
+
+    /* Shell dimensionata per iPhone 14 Pro (390px) e contenuta fino a 430px */
     .device-shell {
       width: 100%;
       max-width: 430px;
       min-height: 100dvh;
+      min-height: -webkit-fill-available;
       margin: 0 auto;
-      background-color: #09090b;
+      background-color: #07090d;
       position: relative;
       display: flex;
       flex-direction: column;
+      overscroll-behavior-y: contain;
     }
 
-    /* Header fisso con supporto safe-area-inset-top */
     .top-safe-header {
-      padding-top: calc(var(--sat) + 12px);
+      padding-top: calc(var(--sat) + 10px);
     }
 
-    /* Bottom bar fissa nativa con supporto safe-area-inset-bottom */
     .bottom-safe-bar {
-      padding-bottom: calc(var(--sab) + 10px);
+      padding-bottom: calc(var(--sab) + 8px);
     }
 
-    /* Spazio inferiore per non far coprire i contenuti dalla bottom bar */
     .content-bottom-pad {
-      padding-bottom: calc(var(--sab) + 92px);
+      padding-bottom: calc(var(--sab) + 96px);
     }
   </style>
 </head>
-<body class="bg-void text-zinc-100 selection:bg-emerald-400/20 selection:text-emerald-200">
+<body class="bg-void text-[#f4f6fb] selection:bg-emerald-400/20 selection:text-emerald-200">
   <!-- Contenitore applicativo principale -->
   <div id="app" class="device-shell">
-    <!-- Header Superiore con Safe Area -->
-    <header class="top-safe-header sticky top-0 z-30 bg-void/90 backdrop-blur-md hairline-bottom px-4 pb-3">
-      <div class="flex items-center justify-between">
-        <div>
+    <!-- Header Superiore con Safe Area per Dynamic Island -->
+    <header class="top-safe-header sticky top-0 z-30 bg-void/90 backdrop-blur-xl hairline-bottom px-3.5 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-            <h1 class="text-[17px] font-semibold tracking-tight text-zinc-100">MicroFeed</h1>
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 micro-glow-accent"></span>
+            <h1 class="text-[16.5px] font-semibold tracking-tight text-zinc-50 truncate">MicroFeed</h1>
+            <span class="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-elevated text-emerald-300 hairline-border">v2.0</span>
           </div>
-          <p id="header-subtitle" class="text-[12px] text-zinc-400 mt-0.5">
-            Segnale utile · Zero rumore sociale
+          <p id="header-subtitle" class="text-[11.5px] text-zinc-400 mt-0.5 truncate">
+            36 schede · Segnale senza rumore
           </p>
         </div>
 
-        <!-- Indicatore rapido schede lette / totale -->
-        <div class="flex items-center gap-2">
-          <button
-            id="btn-random-card"
-            type="button"
-            title="Scheda casuale (R)"
-            aria-label="Apri scheda casuale"
-            class="px-2.5 py-1.5 rounded-lg bg-graphite hairline-border text-[12px] font-medium text-zinc-300 hover:text-white hover:border-white/20 active:scale-[0.98] transition"
-          >
-            Casuale
-          </button>
-        </div>
+        <!-- Bottone "Sorprendimi" ad alto valore -->
+        <button
+          id="btn-surprise-card"
+          type="button"
+          title="Sorprendimi con una scheda ad alto valore (R)"
+          aria-label="Sorprendimi con una scheda ad alto valore"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-elevated hover:bg-[#1b2332] hairline-border text-[12px] font-medium text-emerald-300 active:scale-[0.96] transition duration-150"
+        >
+          <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v3"></path>
+            <path d="M12 18v3"></path>
+            <path d="M3 12h3"></path>
+            <path d="M18 12h3"></path>
+            <path d="M5.6 5.6l2.1 2.1"></path>
+            <path d="M16.3 16.3l2.1 2.1"></path>
+            <path d="M18.4 5.6l-2.1 2.1"></path>
+            <path d="M7.7 16.3l-2.1 2.1"></path>
+          </svg>
+          <span>Sorprendimi</span>
+        </button>
       </div>
 
-      <!-- Barra filtri categorie (visibile nella vista Feed) -->
-      <nav
-        id="category-bar"
-        aria-label="Filtri categoria"
-        class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3 pt-0.5"
-      ></nav>
+      <!-- Barra filtri categorie con indicatore scorrevole (visibile nella vista Feed) -->
+      <div id="category-bar-wrapper" class="relative mt-2.5">
+        <nav
+          id="category-bar"
+          aria-label="Filtri categoria"
+          class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
+        ></nav>
+        <div class="w-full h-[2px] rounded-full bg-white/[0.05] overflow-hidden mt-0.5">
+          <div
+            id="category-track-indicator"
+            class="h-full bg-emerald-400/75 rounded-full transition-all duration-300"
+            style="width: 16%; transform: translateX(0%);"
+          ></div>
+        </div>
+      </div>
     </header>
 
     <!-- Area Contenuto Principale -->
-    <main id="main-content" class="flex-1 px-4 pt-4 content-bottom-pad"></main>
+    <main id="main-content" class="flex-1 px-3.5 pt-3.5 content-bottom-pad"></main>
 
-    <!-- Avviso non intrusivo (sostituisce alert/confirm) -->
+    <!-- Modale / Sheet Dettaglio Scheda -->
+    <div
+      id="detail-modal"
+      class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-modal-title"
+    >
+      <div
+        id="detail-modal-card"
+        class="sheet-enter w-full max-w-[402px] max-h-[86dvh] overflow-y-auto no-scrollbar bg-graphite rounded-2xl hairline-border shadow-card p-4 sm:p-5"
+      ></div>
+    </div>
+
+    <!-- Avviso non intrusivo (Toast) -->
     <div
       id="toast-banner"
       role="status"
       aria-live="polite"
-      class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-200 opacity-0 translate-y-2 max-w-[360px] w-[calc(100%-32px)]"
-      style="bottom: calc(var(--sab) + 78px);"
+      class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-200 opacity-0 translate-y-2 max-w-[360px] w-[calc(100%-28px)]"
+      style="bottom: calc(var(--sab) + 76px);"
     >
-      <div class="bg-elevated/95 backdrop-blur-md text-zinc-100 text-[13px] font-medium px-3.5 py-2.5 rounded-xl hairline-border shadow-xl flex items-center justify-between gap-2">
+      <div class="bg-elevated/95 backdrop-blur-md text-zinc-100 text-[12.5px] font-medium px-3.5 py-2.5 rounded-xl hairline-border shadow-xl flex items-center justify-between gap-2">
         <span id="toast-text">Operazione completata</span>
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
       </div>
     </div>
 
-    <!-- Bottom Navigation Bar fissa stile iOS -->
+    <!-- Bottom Navigation Bar fissa (4 tab: Feed, Esplora, Salvati, Focus) -->
     <nav
       aria-label="Navigazione principale"
-      class="bottom-safe-bar fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-graphite/95 backdrop-blur-xl hairline-top pt-2 px-3"
+      class="bottom-safe-bar fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-graphite/95 backdrop-blur-xl hairline-top pt-1.5 px-2"
     >
-      <div class="grid grid-cols-3 gap-1">
+      <div class="relative grid grid-cols-4 gap-1">
+        <!-- Indicatore attivo fluido scorrevole sotto la tab selezionata -->
+        <div
+          id="nav-active-pill"
+          class="pointer-events-none absolute top-0.5 bottom-0.5 w-1/4 px-0.5 transition-transform duration-300"
+          style="transform: translate3d(0%, 0, 0); transition-timing-function: var(--ease-spring);"
+        >
+          <div class="w-full h-full rounded-xl bg-emerald-400/12 border border-emerald-400/25"></div>
+        </div>
+
         <button
           id="nav-feed"
           type="button"
-          class="nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-[0.97]"
+          data-tab="feed"
+          class="nav-btn relative z-10 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition duration-150 active:scale-[0.95]"
         >
-          <!-- Icona Feed (Inline SVG) -->
-          <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-[18px] h-[18px] mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="6" rx="2"></rect>
             <rect x="3" y="14" width="18" height="6" rx="2"></rect>
           </svg>
-          <span class="text-[11px] font-medium tracking-tight">Feed</span>
+          <span class="text-[10.5px] font-medium tracking-tight">Feed</span>
+        </button>
+
+        <button
+          id="nav-explore"
+          type="button"
+          data-tab="explore"
+          class="nav-btn relative z-10 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition duration-150 active:scale-[0.95]"
+        >
+          <svg class="w-[18px] h-[18px] mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <span class="text-[10.5px] font-medium tracking-tight">Esplora</span>
         </button>
 
         <button
           id="nav-saved"
           type="button"
-          class="nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-[0.97]"
+          data-tab="saved"
+          class="nav-btn relative z-10 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition duration-150 active:scale-[0.95]"
         >
-          <!-- Icona Salvati (Inline SVG) -->
-          <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-[18px] h-[18px] mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span class="text-[11px] font-medium tracking-tight flex items-center gap-1">
-            Salvati
-            <span id="saved-badge-count" class="text-[10px] px-1.5 py-0.2 rounded-full bg-white/10 text-zinc-300">0</span>
+          <span class="text-[10.5px] font-medium tracking-tight inline-flex items-center gap-1">
+            <span>Salvati</span>
+            <span id="saved-badge-count" class="font-mono text-[9.5px] px-1 rounded bg-white/10 text-zinc-300 tabular-nums">0</span>
           </span>
         </button>
 
         <button
           id="nav-focus"
           type="button"
-          class="nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-[0.97]"
+          data-tab="focus"
+          class="nav-btn relative z-10 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition duration-150 active:scale-[0.95]"
         >
-          <!-- Icona Focus / Stats (Inline SVG) -->
-          <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 3v18h18"></path>
-            <path d="M7 14l4-4 3 3 5-6"></path>
+          <svg class="w-[18px] h-[18px] mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5"></path>
+            <path d="M9.5 2h5"></path>
           </svg>
-          <span class="text-[11px] font-medium tracking-tight">Focus</span>
+          <span class="text-[10.5px] font-medium tracking-tight">Focus</span>
         </button>
       </div>
     </nav>
@@ -235,212 +375,566 @@
   <script>
     /**
      * ============================================================================
-     * MICROFEED — ARCHITETTURA E STATO APPLICATIVO
+     * MICROFEED 2.0 — ARCHITETTURA, DATASET UNICO E STATO LOCALE
      * ============================================================================
-     * Tutte le microinformazioni sono curatorialmente scritte in italiano, dense e
-     * prive di enfasi promozionale o rumore sociale. Lo stato utente è persistito
-     * in localStorage con gestione difensiva degli errori (try/catch).
      */
 
-    const STORAGE_KEY = 'microfeed_v1_state';
+    const STORAGE_KEY = 'microfeed_v2_state';
 
     const CATEGORIES = [
       'Tutte',
-      'Scienza & Logica',
-      'Mente & Decisioni',
-      'Praticità & Finanza',
-      'Storia & Società'
+      'Logica & Sistemi',
+      'Psicologia',
+      'Finanza Pratica',
+      'Storia & Potere',
+      'Scienza & Fisica',
+      'Cultura & Linguaggio'
     ];
 
-    // Dataset di 20 microinformazioni originali, varie e concrete
+    const SORT_OPTIONS = [
+      { key: 'curated', label: 'Curato' },
+      { key: 'short', label: 'Breve' },
+      { key: 'deep', label: 'Approfondito' },
+      { key: 'unread', label: 'Non letto' }
+    ];
+
+    // Raccolte tematiche "Percorsi Rapidi" per la sezione Esplora
+    const LEARNING_PATHS = [
+      {
+        id: 'path-decisions',
+        title: 'Decisioni sotto pressione',
+        subtitle: 'Ridurre attrito, incertezza e stanchezza cognitiva quando conta.',
+        cardIds: ['mf-01', 'mf-06', 'mf-17', 'mf-25', 'mf-31']
+      },
+      {
+        id: 'path-biases',
+        title: 'Bias quotidiani',
+        subtitle: 'Riconoscere le scorciatoie mentali che distorcono il giudizio.',
+        cardIds: ['mf-05', 'mf-09', 'mf-13', 'mf-14', 'mf-26']
+      },
+      {
+        id: 'path-money',
+        title: 'Meccanica del denaro',
+        subtitle: 'Incentivi, liquidità, costi nascosti e margini concreti.',
+        cardIds: ['mf-02', 'mf-07', 'mf-11', 'mf-19', 'mf-27']
+      },
+      {
+        id: 'path-power',
+        title: 'Geopolitica & Storia',
+        subtitle: 'Colli di bottiglia, standard tecnici e asimmetrie di potere.',
+        cardIds: ['mf-04', 'mf-08', 'mf-16', 'mf-28', 'mf-34']
+      }
+    ];
+
+    // 36 schede uniche e non ripetitive su 6 categorie
     const MICRO_CARDS = [
       {
         id: 'mf-01',
-        category: 'Mente & Decisioni',
+        category: 'Psicologia',
         readTime: '45 sec',
-        title: 'La regola del rimpianto a 10 anni',
-        fact: 'Quando dobbiamo scegliere tra due opzioni sicure o incerte, il cervello sovrastima il dolore immediato dell’incertezza e sottovaluta l’apatia di non aver mai tentato. Chiedersi come guarderai quella scelta tra dieci anni riduce il peso emotivo del presente.',
-        application: 'Usala prima di rifiutare un cambio di ruolo, una trasferta o un progetto per pura pigrizia o paura del giudizio immediato.'
+        readSeconds: 45,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['rimpianto', 'scelte', 'futuro', 'prospettiva'],
+        title: 'La prospettiva dei dieci anni',
+        thesis: 'Il cervello sovrastima il dolore immediato dell’incertezza e sottovaluta l’inerzia di restare fermo.',
+        example: 'Rinunciare a un colloquio o a un progetto per evitare una settimana di ansia o una risposta incerta, salvo accorgersi dopo due anni che quel dubbio resta aperto.',
+        counterRule: 'Contro-intuizione: la prudenza apparente spesso ha un costo latente più alto del rischio calcolato. Regola: se una scelta non ti danneggia in modo irreversibile, proietta il giudizio a dieci anni.'
       },
       {
         id: 'mf-02',
-        category: 'Praticità & Finanza',
+        category: 'Finanza Pratica',
         readTime: '50 sec',
-        title: 'L’inflazione personale non è la media ISTAT',
-        fact: 'L’inflazione ufficiale pesa un paniere nazionale standard. Il tuo tasso d’inflazione reale dipende da quanto incide sul tuo budget ciò che consumi davvero: affitto, energia, alimentari, trasporti e abbonamenti ricorrenti.',
-        application: 'Rivedi ogni trimestre solo le 4 voci di spesa che assorbono più del 60% delle tue uscite mensili: lì si gioca il vero risparmio.'
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['inflazione', 'budget', 'spese', 'casa'],
+        title: 'L’inflazione del tuo paniere reale',
+        thesis: 'L’indice generale dei prezzi non coincide con il ritmo con cui cresce il costo della tua vita quotidiana.',
+        example: 'Se l’inflazione media scende ma il canone d’affitto, le bollette e la spesa alimentare salgono del 7%, il tuo potere d’acquisto reale si restringe più della media.',
+        counterRule: 'Contro-intuizione: tagliare decine di piccole spese simboliche distrae dalle voci strutturali. Regola: monitora solo le 4 uscite che pesano di più sul tuo mese.'
       },
       {
         id: 'mf-03',
-        category: 'Scienza & Logica',
-        readTime: '45 sec',
+        category: 'Logica & Sistemi',
+        readTime: '55 sec',
+        readSeconds: 55,
+        difficulty: 'Intermedio',
+        highValue: true,
+        tags: ['attese', 'code', 'probabilità', 'sistemi'],
         title: 'Il paradosso dell’ispezione casuale',
-        fact: 'Se un autobus passa in media ogni 20 minuti, non aspetti in media 10 minuti. Se gli arrivi sono irregolari, ti capiterà più spesso di arrivare in intervalli lunghi: il tempo medio d’attesa può superare la metà dell’intervallo medio.',
-        application: 'Vale per i tempi di risposta, le code e le scadenze non cadenzate: non giudicare la frequenza dalla tua ultima esperienza.'
+        thesis: 'Quando gli arrivi sono irregolari, un osservatore casuale ha più probabilità di cadere in un intervallo lungo.',
+        example: 'Un mezzo che passa in media ogni 20 minuti ma con ritardi a grappolo fa attendere spesso più di 10 minuti chi arriva a caso.',
+        counterRule: 'Contro-intuizione: la media temporale di un sistema non coincide con l’attesa media percepita dall’utente. Regola: guarda la varianza e i picchi di ritardo, non solo la media.'
       },
       {
         id: 'mf-04',
-        category: 'Storia & Società',
-        readTime: '55 sec',
-        title: 'Perché i binari ferroviari avevano una larghezza fissa',
-        fact: 'Le infrastrutture nate per vincoli tecnici locali o compromessi storici tendono a restare invariate anche quando la tecnologia cambia, perché il costo di conversione dell’intero sistema supera il beneficio immediato.',
-        application: 'In lavoro e organizzazione, chiediti se una procedura esiste perché serve oggi o solo perché nessuno ha pagato il costo di cambiarla.'
+        category: 'Storia & Potere',
+        readTime: '60 sec',
+        readSeconds: 60,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['standard', 'infrastrutture', 'inerzia', 'binari'],
+        title: 'L’inerzia degli standard tecnici',
+        thesis: 'Una volta che un’infrastruttura è diffusa, il costo di cambiarla supera quasi sempre i benefici marginali del miglioramento.',
+        example: 'Disposizioni di tastiere, scartamenti ferroviari e formati legacy sopravvivono perché l’ecosistema intero ha già assorbito il costo di coordinamento.',
+        counterRule: 'Contro-intuizione: la soluzione tecnicamente migliore non vince automaticamente se richiede un cambio simultaneo di tutti. Regola: progetta transizioni incrementali compatibili con l’esistente.'
       },
       {
         id: 'mf-05',
-        category: 'Mente & Decisioni',
+        category: 'Psicologia',
         readTime: '40 sec',
-        title: 'L’illusione della competenza da lettura veloce',
-        fact: 'Rileggere un testo o sottolinearlo crea familiarità visiva con le parole. Il cervello scambia quella sensazione di fluidità ("lo conosco già") per capacità di richiamo attivo e comprensione profonda.',
-        application: 'Chiudi la pagina e scrivi in 3 righe cosa hai capito senza guardare lo schermo: se ti blocchi, non era ancora tuo.'
+        readSeconds: 40,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['memoria', 'studio', 'lettura', 'richiamo'],
+        title: 'Fluidità di lettura non è padronanza',
+        thesis: 'Riconoscere un concetto mentre lo rileggi crea familiarità visiva, ma non garantisce di saperlo richiamare da zero.',
+        example: 'Sottolineare un capitolo complesso e sentirlo chiaro sul momento, per poi non riuscire a spiegarlo in tre frasi il giorno dopo.',
+        counterRule: 'Contro-intuizione: rileggere passivamente dà sensazione di progresso rapido ma produce memoria fragile. Regola: chiudi la fonte e ricostruisci l’idea a memoria prima di procedere.'
       },
       {
         id: 'mf-06',
-        category: 'Scienza & Logica',
+        category: 'Logica & Sistemi',
         readTime: '50 sec',
-        title: 'La legge di Hick nelle scelte quotidiane',
-        fact: 'All’aumentare del numero di opzioni disponibili, il tempo necessario per prendere una decisione cresce in modo logaritmico, ma la probabilità di rinviare o restare insoddisfatti sale rapidamente.',
-        application: 'Quando prepari un menu, una valigia o una lista di cose da fare, imponi un tetto massimo rigido di alternative prima di decidere.'
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['scelta', 'opzioni', 'paralisi', 'priorità'],
+        title: 'L’attrito dell’abbondanza di opzioni',
+        thesis: 'Moltiplicare le alternative riduce la velocità decisionale e aumenta il dubbio post-scelta.',
+        example: 'Aprire venti schede o confrontare quindici modelli quasi identici finché il tempo utile per agire si esaurisce.',
+        counterRule: 'Contro-intuizione: avere più opzioni non rende quasi mai più liberi se manca un criterio di scarto. Regola: impone un limite massimo di tre candidati validi prima di confrontare i dettagli.'
       },
       {
         id: 'mf-07',
-        category: 'Praticità & Finanza',
+        category: 'Finanza Pratica',
         readTime: '45 sec',
-        title: 'Il costo nascosto delle micro-rate',
-        fact: 'Spezzare una spesa in piccole rate mensili rende accettabile l’impatto sul mese corrente, ma frammenta la visione complessiva e immobilizza liquidità futura su oggetti che spesso perdono valore in fretta.',
-        application: 'Somma sempre il totale finale e verifica se compreresti quell’oggetto pagandolo in un’unica soluzione oggi stesso.'
+        readSeconds: 45,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['rate', 'liquidità', 'cashflow', 'consumi'],
+        title: 'La frammentazione della spesa a rate',
+        thesis: 'Dividere un acquisto in piccole rate maschera l’importo totale e impegna reddito futuro su beni spesso deperibili.',
+        example: 'Accumulare tre o quattro piani a rate "senza interessi apparenti" che erodono la flessibilità mensile per oltre un anno.',
+        counterRule: 'Contro-intuizione: una rata bassa non significa che l’acquisto sia leggero per il tuo bilancio complessivo. Regola: valuta sempre il totale cumulato e la liquidità residua.'
       },
       {
         id: 'mf-08',
-        category: 'Storia & Società',
-        readTime: '50 sec',
-        title: 'La memoria selettiva delle epoche passate',
-        fact: 'Ciò che sopravvive dei secoli scorsi è filtrato da materiali durevoli, archivi ufficiali e opere ritenute degne di conservazione. La vita quotidiana ordinaria, rumorosa e imperfetta è in gran parte invisibile.',
-        application: 'Diffida dei confronti nostalgici tra "come si viveva una volta" e oggi: stai confrontando un archivio selezionato con il presente reale.'
+        category: 'Storia & Potere',
+        readTime: '55 sec',
+        readSeconds: 55,
+        difficulty: 'Intermedio',
+        highValue: false,
+        tags: ['archivi', 'sopravvivenza', 'storia', 'filtro'],
+        title: 'Il filtro di sopravvivenza degli archivi',
+        thesis: 'La storia tramandata è filtrata da ciò che ha resistito al tempo, all’inchiostro, alla pietra o all’interesse degli archivi.',
+        example: 'Giudicare un’epoca passata dalle sue cattedrali o dai testi d’élite ignorando la vita quotidiana di chi lavorava senza lasciare documenti.',
+        counterRule: 'Contro-intuizione: ciò che è visibile oggi del passato non è un campione casuale della vita di allora. Regola: chiediti sempre chi aveva i mezzi per lasciare traccia di quel racconto.'
       },
       {
         id: 'mf-09',
-        category: 'Mente & Decisioni',
+        category: 'Psicologia',
         readTime: '45 sec',
-        title: 'L’effetto ancoraggio sul primo numero',
-        fact: 'Il primo numero menzionato in una trattativa o su un cartellino—anche se arbitrario—condiziona le stime successive, anche quando sai perfettamente che quel numero non ha un legame oggettivo con il valore.',
-        application: 'Prima di guardare un prezzo o una proposta, fissa mentalmente la tua soglia massima o il tuo range equo.'
+        readSeconds: 45,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['ancoraggio', 'negoziazione', 'prezzo', 'stime'],
+        title: 'L’ancora del primo numero',
+        thesis: 'Il primo numero esposto orienta le stime successive anche quando chi ascolta sa che è arbitrario.',
+        example: 'Un prezzo di partenza gonfiato o una stima temporale buttata lì a inizio riunione che diventa il baricentro di tutta la discussione.',
+        counterRule: 'Contro-intuizione: sapere che un’ancora è arbitraria non la neutralizza automaticamente. Regola: definisci per iscritto la tua stima o soglia prima di ascoltare cifre altrui.'
       },
       {
         id: 'mf-10',
-        category: 'Scienza & Logica',
+        category: 'Scienza & Fisica',
         readTime: '55 sec',
-        title: 'Perché l’umidità cambia la percezione del caldo',
-        fact: 'Il corpo umano si raffredda soprattutto tramite l’evaporazione del sudore, che sottrae calore latente alla pelle. Quando l’aria è già satura di vapore acqueo, l’evaporazione rallenta e il calore percepito sale anche a parità di gradi.',
-        application: 'In estate o in ambienti chiusi, deumidificare o creare ricircolo d’aria riduce il disagio termico più di quanto dica il termometro.'
+        readSeconds: 55,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['termodinamica', 'umidità', 'calore', 'evaporazione'],
+        title: 'Calore latente e umidità relativa',
+        thesis: 'Il raffreddamento corporeo dipende dall’evaporazione del sudore, che cala quando l’aria è già vicina alla saturazione.',
+        example: 'Trenta gradi con aria secca risultano spesso più tollerabili di ventisette gradi con umidità elevata e scarsa ventilazione.',
+        counterRule: 'Contro-intuizione: il termometro misura la temperatura dell’aria, non la capacità dell’ambiente di assorbire calore dal tuo corpo. Regola: in ambienti umidi privilegia ricircolo d’aria e deumidificazione.'
       },
       {
         id: 'mf-11',
-        category: 'Praticità & Finanza',
-        readTime: '45 sec',
-        title: 'Asimmetria tra guadagno e perdita',
-        fact: 'Per la maggior parte delle persone, perdere 100 euro genera un disagio psicologico superiore alla soddisfazione di trovarne 100. Questa asimmetria spinge a difendere posizioni perdenti pur di non registrare la perdita.',
-        application: 'Valuta una scelta partendo da zero ("se oggi avessi solo liquidità, comprerei questo?") invece di proteggere ciò che hai già speso.'
+        category: 'Finanza Pratica',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['perdita', 'avversione', 'investimenti', 'decisioni'],
+        title: 'L’asimmetria della perdita percepita',
+        thesis: 'Il dolore psicologico di perdere una somma supera in genere il piacere di guadagnare la stessa cifra.',
+        example: 'Tenere un investimento o un abbonamento inutile pur di non ammettere una perdita già avvenuta.',
+        counterRule: 'Contro-intuizione: difendere ciò che si è già speso protegge l’ego, non il capitale futuro. Regola: chiediti se entreresti oggi in quella posizione partendo da zero.'
       },
       {
         id: 'mf-12',
-        category: 'Storia & Società',
+        category: 'Cultura & Linguaggio',
         readTime: '45 sec',
-        title: 'L’origine pratica della stretta di mano',
-        fact: 'Porgere la mano destra aperta e vuota nasce come segnale non verbale di assenza di armi nascoste e disponibilità al contatto leale, rafforzato dal gesto di stringere per impedire un’estrazione improvvisa.',
-        application: 'Nelle interazioni ad alta tensione, la postura aperta e prevedibile riduce la difesa implicita dell’altro prima ancora delle parole.'
+        readSeconds: 45,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['parole', 'ambiguità', 'comunicazione', 'precisione'],
+        title: 'Le parole ombrello che nascondono il disaccordo',
+        thesis: 'Termini ampi come "qualità", "flessibilità" o "subito" fanno sembrare tutti d’accordo finché non si definisce l’operativo.',
+        example: 'Due persone che concordano di fare "con calma" ma intendono rispettivamente entro sera ed entro la settimana prossima.',
+        counterRule: 'Contro-intuizione: l’accordo su parole astratte non equivale a un piano condiviso. Regola: traduci sempre l’aggettivo in una soglia, una data o un criterio verificabile.'
       },
       {
         id: 'mf-13',
-        category: 'Mente & Decisioni',
+        category: 'Psicologia',
         readTime: '50 sec',
-        title: 'La trappola della conferma rapida',
-        fact: 'Quando formuli un’ipotesi ("questa persona è poco affidabile" o "questo metodo non funziona"), tendi inconsciamente a notare e ricordare solo i dati che la confermano, ignorando le eccezioni.',
-        application: 'Prima di chiudere un giudizio, cerca deliberatamente due prove che dimostrerebbero il contrario.'
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['conferma', 'ipotesi', 'giudizio', 'evidenze'],
+        title: 'Il filtro di conferma sulle prime impressioni',
+        thesis: 'Una volta formata un’ipotesi, l’attenzione tende a raccogliere prove coerenti e a lasciar passare inosservate le smentite.',
+        example: 'Notare ogni piccolo errore di qualcuno che hai già etichettato come distratto, ignorando le volte in cui è preciso.',
+        counterRule: 'Contro-intuizione: cercare conferme rafforza la convinzione ma peggiora la previsione. Regola: imponiti di cercare almeno due fatti che smentirebbero la tua tesi.'
       },
       {
         id: 'mf-14',
-        category: 'Scienza & Logica',
-        readTime: '40 sec',
+        category: 'Logica & Sistemi',
+        readTime: '45 sec',
+        readSeconds: 45,
+        difficulty: 'Intermedio',
+        highValue: false,
+        tags: ['statistica', 'media', 'varianza', 'trend'],
         title: 'La regressione verso la media',
-        fact: 'Dopo un risultato eccezionalmente alto o insolitamente basso dovuto anche al caso, la misurazione successiva tende naturalmente ad avvicinarsi alla media. Scambiarla per "effetto di un intervento" è un errore frequentissimo.',
-        application: 'Non premiare o punire in modo drastico una singola prestazione estrema senza osservare il trend.'
+        thesis: 'Dopo un risultato estremo dovuto in parte al caso, l’osservazione successiva tende a riavvicinarsi alla media.',
+        example: 'Una settimana eccezionale seguita da una normale, scambiata per un calo improvviso dovuto a un cambiamento di metodo.',
+        counterRule: 'Contro-intuizione: non ogni variazione dopo un picco è causata dall’ultima mossa fatta. Regola: osserva una serie di dati prima di modificare un processo funzionante.'
       },
       {
         id: 'mf-15',
-        category: 'Praticità & Finanza',
+        category: 'Finanza Pratica',
         readTime: '50 sec',
-        title: 'La regola del buffer di attrito',
-        fact: 'Quasi ogni attività complessa richiede più tempo e risorse del previsto a causa dei passaggi intermedi: spostamenti, attese, revisioni, imprevisti tecnici.',
-        application: 'Moltiplica per 1,5 la stima ottimistica per un compito nuovo o fissa la tua deadline personale almeno 24 ore prima.'
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['tempo', 'stima', 'attrito', 'pianificazione'],
+        title: 'Il margine di attrito nei compiti reali',
+        thesis: 'Le stime ottimistiche misurano il lavoro netto ideale, non i passaggi intermedi e gli imprevisti di coordinamento.',
+        example: 'Stimare un’ora per una commissione che richiede spostamenti, attese, modulistica e una telefonata di verifica.',
+        counterRule: 'Contro-intuizione: pianificare al millimetro su un orario ideale rende fragile l’intera giornata. Regola: aggiungi un cuscinetto esplicito tra un’attività e la successiva.'
       },
       {
         id: 'mf-16',
-        category: 'Storia & Società',
-        readTime: '45 sec',
-        title: 'Perché i fusi orari sono nati con i treni',
-        fact: 'Prima delle ferrovie e del telegrafo, ogni città regolava l’ora sul mezzogiorno solare locale. Quando i treni hanno collegato rapidamente centri distanti, orari locali diversi rendevano pericoloso e caotico il traffico ferroviario.',
-        application: 'Le convenzioni standard nascono quasi sempre quando la velocità di connessione supera la tolleranza all’ambiguità.'
+        category: 'Storia & Potere',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['fusi orari', 'ferrovie', 'sincronia', 'standard'],
+        title: 'Come le ferrovie hanno imposto l’ora standard',
+        thesis: 'La sincronizzazione temporale nasce quando la velocità di movimento supera la tolleranza alle differenze locali.',
+        example: 'Nel XIX secolo, orari solari diversi tra città vicine creavano collisioni o mancate coincidenze lungo le linee ferroviarie.',
+        counterRule: 'Contro-intuizione: l’ora uniforme non è un dato naturale del cielo, ma una convenzione nata per coordinare reti rapide. Regola: quando un sistema cresce in velocità, servono protocolli comuni più rigidi.'
       },
       {
         id: 'mf-17',
-        category: 'Mente & Decisioni',
+        category: 'Psicologia',
         readTime: '45 sec',
-        title: 'Stanchezza decisionale a fine giornata',
-        fact: 'Prendere decine di micro-scelte durante il giorno consuma attenzione e pazienza cognitiva. Verso sera aumenta la tendenza a scegliere l’opzione predefinita, rimandare o chiudere in fretta.',
-        application: 'Sposta le decisioni importanti o delicate al mattino e lascia alle ore serali compiti esecutivi a basso attrito.'
+        readSeconds: 45,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['energia', 'sera', 'decisioni', 'abitudini'],
+        title: 'L’usura decisionale di fine giornata',
+        thesis: 'Con l’accumularsi delle micro-scelte quotidiane cala la pazienza per valutare opzioni complesse.',
+        example: 'Accettare compromessi poco chiari o rimandare decisioni importanti alle otto di sera dopo ore di riunioni e messaggi.',
+        counterRule: 'Contro-intuizione: la sera non è il momento migliore per sciogliere nodi delicati se sei già mentalmente saturo. Regola: riserva le scelte ad alto impatto alle ore di lucidità iniziale.'
       },
       {
         id: 'mf-18',
-        category: 'Scienza & Logica',
+        category: 'Scienza & Fisica',
         readTime: '50 sec',
-        title: 'Correlazione non significa leva causale',
-        fact: 'Due fenomeni possono muoversi insieme perché entrambi dipendono da un terzo fattore (stagionalità, reddito, dimensione). Agire su uno non sposta necessariamente l’altro.',
-        application: 'Prima di investire energia su una variabile visibile, chiediti quale meccanismo fisico o pratico la lega davvero al risultato.'
+        readSeconds: 50,
+        difficulty: 'Intermedio',
+        highValue: false,
+        tags: ['causalità', 'variabili', 'meccanismi', 'dati'],
+        title: 'Correlazione non è leva causale',
+        thesis: 'Due grandezze possono muoversi insieme per effetto di un terzo fattore senza che l’una spinga l’altra.',
+        example: 'Vendita di gelati e casi di scottature solari crescono insieme d’estate, ma comprare più gelati non causa scottature.',
+        counterRule: 'Contro-intuizione: vedere due curve salire insieme non dimostra che agendo sulla prima cambierà la seconda. Regola: individua il meccanismo causale diretto prima di intervenire.'
       },
       {
         id: 'mf-19',
-        category: 'Praticità & Finanza',
-        readTime: '45 sec',
-        title: 'Il valore dell’opzionalità',
-        fact: 'Mantenere margine di manovra—liquidità, tempo libero, competenze non vincolate a un solo canale—ha un valore concreto perché ti permette di cogliere opportunità o assorbire urti senza svendere.',
-        application: 'Evita di saturare il 100% del tuo tempo o del tuo budget: lascia sempre una riserva non allocata.'
+        category: 'Finanza Pratica',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['opzionalità', 'riserva', 'flessibilità', 'sicurezza'],
+        title: 'Il valore concreto dell’opzionalità',
+        thesis: 'Tenere una riserva di liquidità o tempo non impegnato dà il potere di scegliere senza essere costretti.',
+        example: 'Potersi permettere di dire no a un incarico svantaggioso perché hai un fondo di riserva e non sei alle strette.',
+        counterRule: 'Contro-intuizione: saturare ogni euro e ogni ora può sembrare efficiente, ma elimina i margini di manovra. Regola: mantieni sempre una quota non allocata per assorbire urti o cogliere svolte.'
       },
       {
         id: 'mf-20',
-        category: 'Storia & Società',
+        category: 'Logica & Sistemi',
         readTime: '50 sec',
-        title: 'La differenza tra rumore e segnale',
-        fact: 'Il rumore è una variazione casuale o irrilevante che sembra significativa solo perché è vicina o rumorosa. Il segnale è una regolarità persistente che mantiene valore anche al variare del contesto.',
-        application: 'Riduci le notifiche e le fonti quotidiane: meno rumore in ingresso significa più lucidità per riconoscere il segnale.'
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['segnale', 'rumore', 'attenzione', 'filtro'],
+        title: 'Separare il segnale dal rumore',
+        thesis: 'Il rumore è una fluttuazione frequente ma poco informativa; il segnale è una regolarità che resiste al contesto.',
+        example: 'Oscillazioni giornaliere irrilevanti che attirano attenzione continua rispetto a un cambiamento strutturale lento ma decisivo.',
+        counterRule: 'Contro-intuizione: più informazioni in ingresso non significano automaticamente più chiarezza. Regola: filtra le fonti prima di cercare risposte più veloci.'
+      },
+      {
+        id: 'mf-21',
+        category: 'Cultura & Linguaggio',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['metafore', 'spazio', 'pensiero', 'linguaggio'],
+        title: 'Come usiamo lo spazio per parlare di tempo',
+        thesis: 'Gran parte del vocabolario temporale deriva da metafore spaziali: andare avanti, guardare indietro, allungare una pausa.',
+        example: 'Dire "mettere da parte" un problema o "spostare in avanti" una scadenza come se fosse un oggetto fisico.',
+        counterRule: 'Contro-intuizione: trattare il tempo come uno spazio fisico può far sembrare elastica una risorsa che invece scorre una sola volta. Regola: verifica le scadenze sul calendario reale, non solo sull’impressione.'
+      },
+      {
+        id: 'mf-22',
+        category: 'Scienza & Fisica',
+        readTime: '55 sec',
+        readSeconds: 55,
+        difficulty: 'Intermedio',
+        highValue: true,
+        tags: ['scala', 'legge di potenza', 'dimensioni', 'struttura'],
+        title: 'Perché ingrandire una struttura cambia i rapporti',
+        thesis: 'Quando un oggetto cresce di scala, volume e massa aumentano più rapidamente della superficie esterna.',
+        example: 'Un contenitore o un edificio più grande cambia i rapporti tra peso, dispersione termica e sollecitazioni strutturali.',
+        counterRule: 'Contro-intuizione: ciò che funziona in scala ridotta non si limita a gonfiarsi identico quando cresce. Regola: ripensa i colli di bottiglia ogni volta che aumenti volume o utenza.'
+      },
+      {
+        id: 'mf-23',
+        category: 'Storia & Potere',
+        readTime: '55 sec',
+        readSeconds: 55,
+        difficulty: 'Intermedio',
+        highValue: true,
+        tags: ['colli di bottiglia', 'rotte', 'strategia', 'dipendenza'],
+        title: 'Il potere dei colli di bottiglia',
+        thesis: 'Chi controlla un passaggio stretto e difficile da aggirare ha leva sproporzionata rispetto alla sua dimensione.',
+        example: 'Stretti passaggi marittimi, nodi energetici o componenti critici senza sostituti rapidi.',
+        counterRule: 'Contro-intuizione: la forza non sta solo nella massa complessiva, ma nel punto in cui il flusso è costretto a passare. Regola: individua dove si concentrano le dipendenze critiche di un sistema.'
+      },
+      {
+        id: 'mf-24',
+        category: 'Cultura & Linguaggio',
+        readTime: '45 sec',
+        readSeconds: 45,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['sintesi', 'chiarezza', 'scrittura', 'precisione'],
+        title: 'La sintesi richiede più pensiero della lunghezza',
+        thesis: 'Scrivere breve e chiaro impone di selezionare cosa conta davvero; allungare permette di nascondere le zone incerte.',
+        example: 'Un messaggio di cinque righe nette che chiarisce l’azione richiesta al posto di tre paragrafi vaghi.',
+        counterRule: 'Contro-intuizione: un testo lungo non è automaticamente più completo o autorevole. Regola: riduci una bozza alla metà eliminando parole che non cambiano il significato.'
+      },
+      {
+        id: 'mf-25',
+        category: 'Logica & Sistemi',
+        readTime: '55 sec',
+        readSeconds: 55,
+        difficulty: 'Intermedio',
+        highValue: true,
+        tags: ['reversibilità', 'porte a un senso', 'decisioni', 'rischio'],
+        title: 'Scelte reversibili e porte a senso unico',
+        thesis: 'Separare le decisioni facilmente reversibili da quelle difficili da annullare evita blocchi inutili.',
+        example: 'Testare una nuova routine per due settimane è reversibile; firmare un vincolo pluriennale rigido pesa molto di più.',
+        counterRule: 'Contro-intuizione: applicare la stessa cautela estrema a ogni scelta rallenta tutto senza migliorare l’esito. Regola: decidi in fretta sulle mosse reversibili, prendi tempo su quelle difficili da invertire.'
+      },
+      {
+        id: 'mf-26',
+        category: 'Psicologia',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Intermedio',
+        highValue: false,
+        tags: ['sopravvissuti', 'campione', 'successo', 'bias'],
+        title: 'Guardare solo chi è arrivato in fondo',
+        thesis: 'Osservare solo i casi visibili o sopravvissuti fa sembrare più probabile e lineare il percorso che li ha portati lì.',
+        example: 'Ascoltare solo storie di chi ha avuto successo senza considerare i tanti tentativi simili che si sono fermati prima.',
+        counterRule: 'Contro-intuizione: il racconto di chi ce l’ha fatta spesso omette la casualità e i fallimenti non censiti. Regola: cerca sempre anche i casi non riusciti con condizioni iniziali analoghe.'
+      },
+      {
+        id: 'mf-27',
+        category: 'Finanza Pratica',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Intermedio',
+        highValue: false,
+        tags: ['incentivi', 'commissioni', 'conflitti', 'trasparenza'],
+        title: 'Seguire l’incentivo reale',
+        thesis: 'Le persone tendono a muoversi verso ciò che viene premiato o remunerato, più che verso ciò che viene dichiarato.',
+        example: 'Valutare un consiglio o un’offerta tenendo conto di come viene pagato chi la propone o la distribuisce.',
+        counterRule: 'Contro-intuizione: le buone intenzioni dichiarate non annullano una struttura di incentivi opposta. Regola: chiediti sempre chi guadagna cosa se segui quel suggerimento.'
+      },
+      {
+        id: 'mf-28',
+        category: 'Storia & Potere',
+        readTime: '55 sec',
+        readSeconds: 55,
+        difficulty: 'Intermedio',
+        highValue: false,
+        tags: ['confini', 'geografia', 'commercio', 'istituzioni'],
+        title: 'Geografia, costi di trasporto e confini',
+        thesis: 'I costi di movimento di merci e persone modellano da secoli dove nascono i centri di scambio e i confini amministrativi.',
+        example: 'Valichi, fiumi navigabili e porti naturali che hanno trasformato piccoli approdi in snodi duraturi.',
+        counterRule: 'Contro-intuizione: la geografia fisica non determina tutto, ma impone un costo base costante a ogni generazione. Regola: osserva i vincoli geografici e logistici prima di analizzare solo le dichiarazioni.'
+      },
+      {
+        id: 'mf-29',
+        category: 'Scienza & Fisica',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['inerzia', 'attrito', 'avvio', 'dinamica'],
+        title: 'L’energia per avviare è diversa da quella per mantenere',
+        thesis: 'Vincere l’inerzia iniziale o l’attrito statico richiede spesso uno sforzo diverso rispetto al mantenere il moto.',
+        example: 'Iniziare a studiare o a scrivere per dieci minuti è il passo più duro rispetto a continuare una volta entrati nel ritmo.',
+        counterRule: 'Contro-intuizione: aspettarsi di partire già a regime porta a rimandare l’inizio. Regola: riduci al minimo la soglia di avvio per far partire il movimento.'
+      },
+      {
+        id: 'mf-30',
+        category: 'Cultura & Linguaggio',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['domande', 'formulazione', 'problema', 'analisi'],
+        title: 'Come cambia la risposta se cambi la domanda',
+        thesis: 'Una domanda mal posta restringe il campo delle soluzioni possibili ancor prima di iniziare a cercare.',
+        example: 'Chiedersi "perché non ho voglia oggi?" invece di "quale passo minimo posso fare in cinque minuti per sbloccare questo punto?".',
+        counterRule: 'Contro-intuizione: rispondere con grande impegno a una domanda sbagliata produce soluzioni eleganti ma inutili. Regola: riformula il problema in due modi diversi prima di cercare la risposta.'
+      },
+      {
+        id: 'mf-31',
+        category: 'Logica & Sistemi',
+        readTime: '55 sec',
+        readSeconds: 55,
+        difficulty: 'Intermedio',
+        highValue: true,
+        tags: ['feedback', 'ritardo', 'controllo', 'oscillazioni'],
+        title: 'Il pericolo dei feedback in ritardo',
+        thesis: 'Quando il riscontro di un’azione arriva in ritardo, intervenire troppo forte provoca oscillazioni eccessive.',
+        example: 'Aumentare ripetutamente una regolazione perché l’effetto non si vede subito, finendo poi per superare l’obiettivo.',
+        counterRule: 'Contro-intuizione: l’assenza di effetto immediato non significa che il sistema sia insensibile. Regola: quando c’è un ritardo di risposta, fai correzioni più piccole e attendi il ciclo completo.'
+      },
+      {
+        id: 'mf-32',
+        category: 'Psicologia',
+        readTime: '45 sec',
+        readSeconds: 45,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['abitudini', 'contesto', 'spunti', 'ambiente'],
+        title: 'Il contesto guida l’azione più della forza di volontà',
+        thesis: 'L’ambiente visivo e pratico spinge verso certi comportamenti in modo automatico, riducendo il peso della disciplina.',
+        example: 'Tenere il telefono sul comodino o l’oggetto da usare a portata di mano condiziona ciò che fai nei primi minuti.',
+        counterRule: 'Contro-intuizione: affidarsi solo alla forza di volontà in un ambiente che rema contro è faticoso e incostante. Regola: modifica la disposizione degli oggetti prima di contare sull’autodisciplina.'
+      },
+      {
+        id: 'mf-33',
+        category: 'Finanza Pratica',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Intermedio',
+        highValue: false,
+        tags: ['costo opportunità', 'rinuncia', 'allocazione', 'valore'],
+        title: 'Il costo opportunità di ogni sì',
+        thesis: 'Dire sì a un impegno o a una spesa significa rinunciare a ciò che avresti potuto fare con quelle stesse risorse.',
+        example: 'Accettare un’attività a basso valore che ti impedisce di dedicare tempo a un’iniziativa più rilevante.',
+        counterRule: 'Contro-intuizione: un’opportunità accettabile in sé può essere svantaggiosa se occupa spazio a qualcosa di migliore. Regola: confronta ogni nuovo "sì" con la migliore alternativa a cui rinunci.'
+      },
+      {
+        id: 'mf-34',
+        category: 'Storia & Potere',
+        readTime: '55 sec',
+        readSeconds: 55,
+        difficulty: 'Intermedio',
+        highValue: false,
+        tags: ['istituzioni', 'fiducia', 'regole', 'cooperazione'],
+        title: 'Le regole prevedibili riducono il costo della fiducia',
+        thesis: 'Quando le regole del gioco sono chiare e stabili, la cooperazione diventa più facile anche tra estranei.',
+        example: 'Contratti standard, garanzie chiare e procedure trasparenti che permettono scambi senza dover verificare tutto da capo.',
+        counterRule: 'Contro-intuizione: regole arbitrarie o mutevoli costringono a difese costose e rallentano ogni scambio. Regola: nei rapporti ricorrenti esplicita subito aspettative e confini.'
+      },
+      {
+        id: 'mf-35',
+        category: 'Scienza & Fisica',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: false,
+        tags: ['risonanza', 'frequenza', 'ampiezza', 'sistemi'],
+        title: 'Piccoli impulsi alla frequenza giusta',
+        thesis: 'Un sistema può accumulare ampiezza notevole se riceve spinte deboli ma sincronizzate con il suo ritmo naturale.',
+        example: 'Spingere un’altalena con piccoli colpi ben cadenzati nel tempo produce un’oscillazione ampia molto più di una spinta casuale.',
+        counterRule: 'Contro-intuizione: la forza bruta isolata non è l’unico modo per produrre un grande effetto. Regola: cerca il ritmo e la cadenza giusta prima di aumentare l’intensità.'
+      },
+      {
+        id: 'mf-36',
+        category: 'Cultura & Linguaggio',
+        readTime: '50 sec',
+        readSeconds: 50,
+        difficulty: 'Base',
+        highValue: true,
+        tags: ['distinzioni', 'sfumature', 'concetti', 'chiarezza'],
+        title: 'Fare distinzioni nette dove il linguaggio confonde',
+        thesis: 'Separare due concetti vicini ma diversi evita conclusioni affrettate e discussioni sterili.',
+        example: 'Distinguere tra "essere occupati" e "produrre avanzamento", oppure tra "avere un’opinione" e "avere un dato verificato".',
+        counterRule: 'Contro-intuizione: unire tutto sotto un’unica etichetta sembra comodo, ma offusca le leve reali. Regola: quando una discussione gira a vuoto, individua quale distinzione manca.'
       }
     ];
 
     /**
-     * Restituisce la data locale odierna in formato YYYY-MM-DD per il calcolo della streak.
+     * Restituisce la data locale in formato YYYY-MM-DD.
      */
     function getTodayKey(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
+      return `${y}-${m}-${day}`;
     }
 
     /**
-     * Stato predefinito dell'applicazione.
+     * Stato predefinito della versione 2.0.
      */
     function getDefaultState() {
       return {
-        activeTab: 'feed',         // 'feed' | 'saved' | 'focus'
-        selectedCategory: 'Tutte', // Categoria attiva nel Feed
-        currentIndex: 0,           // Indice scheda corrente all'interno della lista filtrata
-        readIds: [],               // Array di id schede segnate come lette
-        savedIds: ['mf-01', 'mf-06'], // Preferiti iniziali utili
-        streakCount: 0,            // Giorni consecutivi con almeno una scheda letta
-        lastReadDate: null,        // Ultima data (YYYY-MM-DD) con lettura registrata
-        focusFilter: 'all'         // 'all' | 'unread' | 'read'
+        activeTab: 'feed',              // 'feed' | 'explore' | 'saved' | 'focus'
+        selectedCategory: 'Tutte',      // Categoria attiva nel Feed
+        sortMode: 'curated',            // 'curated' | 'short' | 'deep' | 'unread'
+        queueOrder: MICRO_CARDS.map(c => c.id), // Ordine intelligente / rotazione in coda
+        currentIndex: 0,                // Indice scheda corrente nel Feed
+        readIds: [],                    // ID schede lette
+        savedIds: ['mf-01', 'mf-03', 'mf-19'], // Preferiti iniziali
+        expandedIds: ['mf-01'],         // ID schede con approfondimento aperto
+        streakCount: 0,                 // Giorni consecutivi con almeno una lettura
+        lastReadDate: null,             // Ultima data lettura YYYY-MM-DD
+        exploreQuery: '',               // Ricerca istantanea in Esplora
+        activePathId: null,             // Percorso rapido selezionato in Esplora
+        savedCategory: 'Tutte',         // Filtro categoria in Salvati
+        savedQuery: '',                 // Ricerca in Salvati
+        focusMinutes: 10,               // Durata sessione Focus selezionata (5, 10, 15)
+        timerRemainingSec: 10 * 60,     // Secondi residui timer Focus
+        timerRunning: false,            // Stato timer attivo/pausa
+        focusSessionsCompleted: 0,      // Sessioni Focus completate
+        focusFilter: 'all',             // 'all' | 'unread' | 'read'
+        confirmClearSaved: false        // Conferma a due tocchi per svuotare Salvati
       };
     }
 
@@ -454,14 +948,24 @@
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
 
+        const validIds = new Set(MICRO_CARDS.map(c => c.id));
+        const sanitizedQueue = Array.isArray(parsed.queueOrder)
+          ? [
+              ...parsed.queueOrder.filter(id => validIds.has(id)),
+              ...MICRO_CARDS.map(c => c.id).filter(id => !parsed.queueOrder.includes(id))
+            ]
+          : fallback.queueOrder;
+
         const state = {
           ...fallback,
           ...parsed,
-          readIds: Array.isArray(parsed.readIds) ? parsed.readIds : fallback.readIds,
-          savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : fallback.savedIds
+          queueOrder: sanitizedQueue,
+          readIds: Array.isArray(parsed.readIds) ? parsed.readIds.filter(id => validIds.has(id)) : fallback.readIds,
+          savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds.filter(id => validIds.has(id)) : fallback.savedIds,
+          expandedIds: Array.isArray(parsed.expandedIds) ? parsed.expandedIds.filter(id => validIds.has(id)) : fallback.expandedIds,
+          timerRunning: false // Riparte sempre in pausa al caricamento per evitare timer fantasma
         };
 
-        // Se l'utente non ha letto nulla oggi e l'ultima lettura era prima di ieri, azzera la streak visiva
         const today = getTodayKey(0);
         const yesterday = getTodayKey(-1);
         if (state.lastReadDate && state.lastReadDate !== today && state.lastReadDate !== yesterday) {
@@ -470,27 +974,28 @@
 
         return state;
       } catch (err) {
-        console.warn('Errore durante il caricamento da localStorage:', err);
+        console.warn('Errore caricamento stato:', err);
         return fallback;
       }
     }
 
     /**
-     * Salva lo stato corrente su localStorage.
+     * Persiste lo stato in localStorage.
      */
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (err) {
-        console.warn('Errore durante il salvataggio su localStorage:', err);
+        console.warn('Errore salvataggio stato:', err);
       }
     }
 
     let appState = loadState();
     let toastTimer = null;
+    let focusInterval = null;
 
     /**
-     * Mostra un messaggio breve e discreto in basso senza bloccare l'interfaccia.
+     * Mostra un avviso non intrusivo in basso.
      */
     function showToast(message) {
       const banner = document.getElementById('toast-banner');
@@ -505,23 +1010,64 @@
       toastTimer = setTimeout(() => {
         banner.classList.remove('opacity-100', 'translate-y-0');
         banner.classList.add('opacity-0', 'translate-y-2');
-      }, 1900);
+      }, 2000);
     }
 
     /**
-     * Restituisce le schede filtrate per la categoria selezionata.
+     * Escape HTML per rendering sicuro.
      */
-    function getFilteredCards() {
-      if (appState.selectedCategory === 'Tutte') {
-        return MICRO_CARDS;
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Restituisce le schede del Feed ordinate secondo queueOrder, categoria e modalità di ordinamento.
+     */
+    function getFeedCards() {
+      const cardMap = new Map(MICRO_CARDS.map(c => [c.id, c]));
+      let list = appState.queueOrder.map(id => cardMap.get(id)).filter(Boolean);
+
+      if (appState.selectedCategory !== 'Tutte') {
+        list = list.filter(c => c.category === appState.selectedCategory);
       }
-      return MICRO_CARDS.filter(card => card.category === appState.selectedCategory);
+
+      if (appState.sortMode === 'short') {
+        list = [...list].sort((a, b) => a.readSeconds - b.readSeconds);
+      } else if (appState.sortMode === 'deep') {
+        list = [...list].sort((a, b) => {
+          if (b.readSeconds !== a.readSeconds) return b.readSeconds - a.readSeconds;
+          return (b.highValue ? 1 : 0) - (a.highValue ? 1 : 0);
+        });
+      } else if (appState.sortMode === 'unread') {
+        const unreadFirst = list.filter(c => !appState.readIds.includes(c.id));
+        const readAfter = list.filter(c => appState.readIds.includes(c.id));
+        list = [...unreadFirst, ...readAfter];
+      }
+
+      return list;
     }
 
     /**
-     * Registra la lettura di una scheda e aggiorna la streak giornaliera.
+     * Rotazione intelligente in coda: sposta la scheda appena letta in fondo a queueOrder
+     * per evitare che il feed risulti statico o ripetitivo nel tempo.
      */
-    function markCardAsRead(cardId, silent = false) {
+    function rotateCardToBack(cardId) {
+      const idx = appState.queueOrder.indexOf(cardId);
+      if (idx >= 0) {
+        appState.queueOrder.splice(idx, 1);
+        appState.queueOrder.push(cardId);
+      }
+    }
+
+    /**
+     * Registra la lettura di una scheda, aggiorna la streak e ruota la coda.
+     */
+    function markCardAsRead(cardId, { silent = false, rotate = true } = {}) {
       let newlyRead = false;
       if (!appState.readIds.includes(cardId)) {
         appState.readIds.push(cardId);
@@ -530,16 +1076,15 @@
 
       const today = getTodayKey(0);
       const yesterday = getTodayKey(-1);
-
       if (appState.lastReadDate !== today) {
-        if (appState.lastReadDate === yesterday) {
-          appState.streakCount = (appState.streakCount || 0) + 1;
-        } else {
-          appState.streakCount = 1;
-        }
+        appState.streakCount = appState.lastReadDate === yesterday ? (appState.streakCount || 0) + 1 : 1;
         appState.lastReadDate = today;
       } else if (!appState.streakCount || appState.streakCount < 1) {
         appState.streakCount = 1;
+      }
+
+      if (rotate && appState.sortMode === 'curated') {
+        rotateCardToBack(cardId);
       }
 
       saveState();
@@ -549,72 +1094,83 @@
     }
 
     /**
-     * Aggiunge o rimuove una scheda dai Preferiti.
+     * Espande o comprime l'approfondimento modulare di una scheda.
      */
-    function toggleSaveCard(cardId) {
-      const idx = appState.savedIds.indexOf(cardId);
+    function toggleExpandCard(cardId) {
+      const idx = appState.expandedIds.indexOf(cardId);
       if (idx >= 0) {
-        appState.savedIds.splice(idx, 1);
-        showToast('Rimosso dai Salvati');
+        appState.expandedIds.splice(idx, 1);
       } else {
-        appState.savedIds.unshift(cardId);
-        showToast('Salvato nei Preferiti');
+        appState.expandedIds.push(cardId);
       }
       saveState();
       render();
     }
 
     /**
-     * Copia il testo completo della scheda negli appunti con fallback per iFrame.
+     * Salva o rimuove una scheda dai Preferiti.
      */
-    function copyCardText(card) {
-      const formatted = [
-        `[${card.category} · ${card.readTime}]`,
-        card.title,
-        '',
-        `Il fatto: ${card.fact}`,
-        '',
-        `A cosa ti serve: ${card.application}`
-      ].join('\n');
+    function toggleSaveCard(cardId) {
+      const idx = appState.savedIds.indexOf(cardId);
+      if (idx >= 0) {
+        appState.savedIds.splice(idx, 1);
+        showToast('Rimossa dai Salvati');
+      } else {
+        appState.savedIds.unshift(cardId);
+        showToast('Salvata nei Preferiti');
+      }
+      appState.confirmClearSaved = false;
+      saveState();
+      render();
+    }
 
-      const onSuccess = () => showToast('Testo copiato negli appunti');
+    /**
+     * Copia una sintesi strutturata della scheda negli appunti.
+     */
+    function copyCardSummary(card) {
+      const text = [
+        `${card.title} [${card.category} · ${card.readTime} · ${card.difficulty}]`,
+        `Tesi: ${card.thesis}`,
+        `Esempio: ${card.example}`,
+        `${card.counterRule}`
+      ].join('\n\n');
+
+      const done = () => showToast('Sintesi copiata negli appunti');
 
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(formatted).then(onSuccess).catch(() => {
-          fallbackCopy(formatted, onSuccess);
-        });
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
       } else {
-        fallbackCopy(formatted, onSuccess);
+        fallbackCopy(text, done);
       }
     }
 
-    function fallbackCopy(text, onSuccess) {
+    function fallbackCopy(text, done) {
       try {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
         document.execCommand('copy');
-        document.body.removeChild(textarea);
-        onSuccess();
+        document.body.removeChild(ta);
+        done();
       } catch (err) {
-        showToast('Impossibile copiare in questo contesto');
+        showToast('Copia non disponibile su questo contesto');
       }
     }
 
     /**
-     * Passa alla scheda successiva nel Feed e segna quella corrente come letta.
+     * Passa alla scheda successiva nel Feed.
      */
-    function nextCard(markCurrentRead = true) {
-      const cards = getFilteredCards();
+    function nextCard(markCurrentAsRead = true) {
+      const cards = getFeedCards();
       if (!cards.length) return;
 
       const current = cards[appState.currentIndex % cards.length];
-      if (markCurrentRead && current) {
-        markCardAsRead(current.id, true);
+      if (markCurrentAsRead && current) {
+        markCardAsRead(current.id, { silent: true, rotate: false });
       }
 
       appState.currentIndex = (appState.currentIndex + 1) % cards.length;
@@ -627,7 +1183,7 @@
      * Passa alla scheda precedente nel Feed.
      */
     function prevCard() {
-      const cards = getFilteredCards();
+      const cards = getFeedCards();
       if (!cards.length) return;
 
       appState.currentIndex = (appState.currentIndex - 1 + cards.length) % cards.length;
@@ -637,61 +1193,187 @@
     }
 
     /**
-     * Apre una scheda casuale nella vista Feed.
+     * Bottone "Sorprendimi": salta a una scheda ad alto valore (priorità alle non lette).
      */
-    function openRandomCard() {
-      appState.activeTab = 'feed';
-      const cards = getFilteredCards();
-      if (!cards.length) return;
+    function surpriseMe() {
+      const highValuePool = MICRO_CARDS.filter(c => c.highValue);
+      const unreadHighValue = highValuePool.filter(c => !appState.readIds.includes(c.id));
+      const candidates = unreadHighValue.length ? unreadHighValue : highValuePool;
 
-      if (cards.length === 1) {
-        appState.currentIndex = 0;
-      } else {
-        let nextIdx = Math.floor(Math.random() * cards.length);
-        if (nextIdx === appState.currentIndex) {
-          nextIdx = (nextIdx + 1) % cards.length;
-        }
-        appState.currentIndex = nextIdx;
+      const cards = getFeedCards();
+      const currentCard = cards[appState.currentIndex % Math.max(cards.length, 1)];
+      const filteredCandidates = candidates.filter(c => !currentCard || c.id !== currentCard.id);
+      const pool = filteredCandidates.length ? filteredCandidates : candidates;
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      if (!chosen) return;
+
+      appState.activeTab = 'feed';
+      // Se la categoria corrente non contiene la scheda scelta, torna su "Tutte" per mostrarla subito
+      if (appState.selectedCategory !== 'Tutte' && appState.selectedCategory !== chosen.category) {
+        appState.selectedCategory = 'Tutte';
+      }
+
+      const updatedCards = getFeedCards();
+      const targetIdx = updatedCards.findIndex(c => c.id === chosen.id);
+      appState.currentIndex = targetIdx >= 0 ? targetIdx : 0;
+
+      // Apri automaticamente l'approfondimento per rendere la sorpresa subito ricca
+      if (!appState.expandedIds.includes(chosen.id)) {
+        appState.expandedIds.push(chosen.id);
       }
 
       saveState();
       render();
-      showToast('Scheda casuale selezionata');
+      showToast(`Sorpresa: ${chosen.category}`);
     }
 
     /**
-     * Escapa caratteri HTML per prevenire injection durante il rendering dinamico.
+     * Apre la modale di dettaglio per una scheda specifica.
      */
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function openDetailModal(cardId) {
+      const card = MICRO_CARDS.find(c => c.id === cardId);
+      const modal = document.getElementById('detail-modal');
+      const modalCard = document.getElementById('detail-modal-card');
+      if (!card || !modal || !modalCard) return;
+
+      const isRead = appState.readIds.includes(card.id);
+      const isSaved = appState.savedIds.includes(card.id);
+
+      modalCard.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-400/12 text-emerald-300 border border-emerald-400/25">
+              ${escapeHtml(card.category)}
+            </span>
+            <span class="font-mono text-[11px] text-zinc-400">${escapeHtml(card.readTime)}</span>
+            <span class="text-[11px] text-zinc-500">· ${escapeHtml(card.difficulty)}</span>
+          </div>
+
+          <button
+            id="close-detail-modal"
+            type="button"
+            aria-label="Chiudi dettaglio"
+            class="p-1.5 rounded-lg bg-elevated text-zinc-400 hover:text-zinc-100 hairline-border active:scale-95 transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6L6 18"></path>
+              <path d="M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <h2 id="detail-modal-title" class="text-[18.5px] font-semibold leading-snug text-zinc-50 mb-3.5">
+          ${escapeHtml(card.title)}
+        </h2>
+
+        <div class="space-y-3 mb-4">
+          <div class="bg-elevated rounded-xl hairline-border p-3.5">
+            <div class="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Concetto chiave</div>
+            <p class="text-[14px] leading-[1.6] text-zinc-100">${escapeHtml(card.thesis)}</p>
+          </div>
+
+          <div class="bg-elevated/80 rounded-xl hairline-border p-3.5">
+            <div class="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Esempio concreto</div>
+            <p class="text-[13.5px] leading-[1.6] text-zinc-300">${escapeHtml(card.example)}</p>
+          </div>
+
+          <div class="bg-void/75 rounded-xl hairline-border p-3.5">
+            <div class="text-[10.5px] font-semibold uppercase tracking-wider text-emerald-300 mb-1">Contro-intuizione e regola pratica</div>
+            <p class="text-[13.5px] leading-[1.6] text-zinc-200">${escapeHtml(card.counterRule)}</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 mb-4">
+          ${card.tags.map(tag => `
+            <span class="font-mono text-[10.5px] px-2 py-0.5 rounded-md bg-elevated text-zinc-400 hairline-border">
+              #${escapeHtml(tag)}
+            </span>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            id="modal-save-btn"
+            type="button"
+            class="py-2.5 px-2.5 rounded-xl text-[12px] font-medium transition active:scale-[0.97] ${
+              isSaved
+                ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/35'
+                : 'bg-elevated text-zinc-200 hairline-border'
+            }"
+          >
+            ${isSaved ? 'Salvata' : 'Salva'}
+          </button>
+
+          <button
+            id="modal-copy-btn"
+            type="button"
+            class="py-2.5 px-2.5 rounded-xl bg-elevated text-zinc-200 hairline-border text-[12px] font-medium transition active:scale-[0.97]"
+          >
+            Copia sintesi
+          </button>
+
+          <button
+            id="modal-read-btn"
+            type="button"
+            class="py-2.5 px-2.5 rounded-xl bg-emerald-400 text-zinc-950 text-[12px] font-semibold transition active:scale-[0.97]"
+          >
+            ${isRead ? 'Letta' : 'Segna letta'}
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('close-detail-modal')?.addEventListener('click', closeDetailModal);
+      document.getElementById('modal-save-btn')?.addEventListener('click', () => {
+        toggleSaveCard(card.id);
+        openDetailModal(card.id);
+      });
+      document.getElementById('modal-copy-btn')?.addEventListener('click', () => copyCardSummary(card));
+      document.getElementById('modal-read-btn')?.addEventListener('click', () => {
+        markCardAsRead(card.id, { silent: false, rotate: true });
+        render();
+        openDetailModal(card.id);
+      });
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     /**
-     * Renderizza i pulsanti di categoria nella barra superiore (solo per la tab Feed).
+     * Renderizza la barra categorie con indicatore scorrevole.
      */
     function renderCategoryBar() {
+      const wrapper = document.getElementById('category-bar-wrapper');
       const bar = document.getElementById('category-bar');
-      if (!bar) return;
+      const indicator = document.getElementById('category-track-indicator');
+      if (!wrapper || !bar || !indicator) return;
 
       if (appState.activeTab !== 'feed') {
-        bar.classList.add('hidden');
+        wrapper.classList.add('hidden');
         return;
       }
 
-      bar.classList.remove('hidden');
+      wrapper.classList.remove('hidden');
+      const activeIdx = Math.max(0, CATEGORIES.indexOf(appState.selectedCategory));
+      const widthPct = 100 / CATEGORIES.length;
+      indicator.style.width = `${widthPct}%`;
+      indicator.style.transform = `translate3d(${activeIdx * 100}%, 0, 0)`;
+
       bar.innerHTML = CATEGORIES.map(cat => {
-        const active = appState.selectedCategory === cat;
+        const isActive = appState.selectedCategory === cat;
         return `
           <button
             type="button"
             data-category="${escapeHtml(cat)}"
-            class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium transition active:scale-[0.97] ${
-              active
+            class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-[11.5px] font-medium transition duration-150 active:scale-[0.96] ${
+              isActive
                 ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/40'
                 : 'bg-graphite text-zinc-400 hairline-border hover:text-zinc-200'
             }"
@@ -703,8 +1385,7 @@
 
       bar.querySelectorAll('.cat-pill').forEach(btn => {
         btn.addEventListener('click', () => {
-          const cat = btn.getAttribute('data-category');
-          appState.selectedCategory = cat;
+          appState.selectedCategory = btn.getAttribute('data-category');
           appState.currentIndex = 0;
           saveState();
           render();
@@ -713,107 +1394,141 @@
     }
 
     /**
-     * Aggiorna lo stato visivo della bottom bar nativa.
+     * Aggiorna la bottom navigation bar con indicatore attivo fluido e badge numerico.
      */
     function updateBottomNav() {
-      const navFeed = document.getElementById('nav-feed');
-      const navSaved = document.getElementById('nav-saved');
-      const navFocus = document.getElementById('nav-focus');
+      const tabs = ['feed', 'explore', 'saved', 'focus'];
+      const activeIdx = Math.max(0, tabs.indexOf(appState.activeTab));
+      const pill = document.getElementById('nav-active-pill');
       const badge = document.getElementById('saved-badge-count');
+
+      if (pill) {
+        pill.style.transform = `translate3d(${activeIdx * 100}%, 0, 0)`;
+      }
 
       if (badge) {
         badge.textContent = String(appState.savedIds.length);
       }
 
-      const map = [
-        { el: navFeed, key: 'feed' },
-        { el: navSaved, key: 'saved' },
-        { el: navFocus, key: 'focus' }
-      ];
-
-      map.forEach(({ el, key }) => {
+      tabs.forEach(key => {
+        const el = document.getElementById(`nav-${key}`);
         if (!el) return;
         const isActive = appState.activeTab === key;
-        el.className = `nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-[0.97] ${
-          isActive ? 'text-emerald-300 bg-emerald-400/10' : 'text-zinc-400 hover:text-zinc-200'
+        el.className = `nav-btn relative z-10 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition duration-150 active:scale-[0.95] ${
+          isActive ? 'text-emerald-300' : 'text-zinc-400 hover:text-zinc-200'
         }`;
       });
     }
 
     /**
-     * Costruisce il markup HTML di una scheda di microinformazione.
+     * Costruisce una scheda con struttura modulare espandibile e micro-interazioni.
      */
     function buildCardHtml(card, options = {}) {
-      const { indexLabel = '', showFeedNav = false } = options;
+      const { showFeedActions = true, compact = false } = options;
       const isRead = appState.readIds.includes(card.id);
       const isSaved = appState.savedIds.includes(card.id);
+      const isExpanded = appState.expandedIds.includes(card.id);
 
       return `
         <article
           id="active-micro-card"
           data-card-id="${escapeHtml(card.id)}"
-          class="card-enter bg-graphite rounded-2xl hairline-border shadow-card p-4 sm:p-5 select-text"
+          class="card-spring-enter bg-graphite rounded-2xl hairline-border shadow-card p-4 select-text"
         >
-          <!-- Intestazione scheda: categoria, tempo di lettura e stato lettura -->
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-400/10 text-emerald-300 border border-emerald-400/20">
+          <!-- Meta riga -->
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-400/12 text-emerald-300 border border-emerald-400/25">
                 ${escapeHtml(card.category)}
               </span>
-              <span class="text-[12px] text-zinc-400 font-medium">
-                ${escapeHtml(card.readTime)}
-              </span>
-              ${indexLabel ? `<span class="text-[11px] text-zinc-500">${escapeHtml(indexLabel)}</span>` : ''}
+              <span class="font-mono text-[11px] text-zinc-400">${escapeHtml(card.readTime)}</span>
+              <span class="text-[11px] text-zinc-500">· ${escapeHtml(card.difficulty)}</span>
             </div>
 
-            ${
+            <span class="inline-flex items-center gap-1.5 text-[10.5px] font-medium px-2 py-0.5 rounded-full ${
               isRead
-                ? `<span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-300/90 bg-emerald-400/10 px-2 py-0.5 rounded-full">
-                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                     Letta
-                   </span>`
-                : `<span class="text-[11px] font-medium text-zinc-500">Da leggere</span>`
-            }
+                ? 'bg-emerald-400/10 text-emerald-300'
+                : 'bg-elevated text-zinc-400'
+            }">
+              <span class="w-1.5 h-1.5 rounded-full ${isRead ? 'bg-emerald-400' : 'bg-zinc-500'}"></span>
+              ${isRead ? 'Letta' : 'Nuova'}
+            </span>
           </div>
 
           <!-- Titolo -->
-          <h2 class="text-[19px] sm:text-[20px] font-semibold leading-[1.3] tracking-tight text-zinc-50 mb-4">
+          <h2 class="text-[18.5px] font-semibold leading-[1.28] tracking-tight text-zinc-50 mb-3">
             ${escapeHtml(card.title)}
           </h2>
 
-          <!-- Sezione 1: Il fatto -->
-          <div class="bg-elevated/80 rounded-xl hairline-border p-3.5 mb-3">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
-              Il fatto
+          <!-- Concetto chiave -->
+          <div class="bg-elevated/90 rounded-xl hairline-border p-3.5 mb-2.5">
+            <div class="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
+              Concetto chiave
             </div>
-            <p class="text-[14.5px] leading-[1.6] text-zinc-200">
-              ${escapeHtml(card.fact)}
+            <p class="text-[14px] leading-[1.58] text-zinc-100">
+              ${escapeHtml(card.thesis)}
             </p>
           </div>
 
-          <!-- Sezione 2: A cosa ti serve -->
-          <div class="bg-void/60 rounded-xl hairline-border p-3.5 mb-4">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/90 mb-1.5">
-              A cosa ti serve
+          <!-- Approfondimento modulare collassabile (esempio concreto + contro-intuizione/regola) -->
+          <div class="accordion-panel ${isExpanded ? 'is-open' : ''}">
+            <div class="accordion-inner">
+              <div class="space-y-2.5 pb-2.5">
+                <div class="bg-void/70 rounded-xl hairline-border p-3.5">
+                  <div class="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
+                    Esempio concreto
+                  </div>
+                  <p class="text-[13.5px] leading-[1.58] text-zinc-300">
+                    ${escapeHtml(card.example)}
+                  </p>
+                </div>
+
+                <div class="bg-elevated/65 rounded-xl border border-emerald-400/20 p-3.5">
+                  <div class="text-[10.5px] font-semibold uppercase tracking-wider text-emerald-300 mb-1">
+                    Contro-intuizione &amp; regola pratica
+                  </div>
+                  <p class="text-[13.5px] leading-[1.58] text-zinc-200">
+                    ${escapeHtml(card.counterRule)}
+                  </p>
+                </div>
+              </div>
             </div>
-            <p class="text-[14px] leading-[1.58] text-zinc-300">
-              ${escapeHtml(card.application)}
-            </p>
           </div>
 
-          <!-- Azioni essenziali -->
-          <div class="grid grid-cols-3 gap-2 pt-1">
+          <!-- Toggle espandi/comprimi approfondimento -->
+          <button
+            type="button"
+            data-action="expand"
+            data-id="${escapeHtml(card.id)}"
+            class="card-action-btn w-full flex items-center justify-between py-2 px-3 mb-3 rounded-xl bg-void/65 hover:bg-elevated hairline-border text-[12px] font-medium text-zinc-300 transition active:scale-[0.99]"
+          >
+            <span>${isExpanded ? 'Comprimi approfondimento' : 'Espandi esempio e regola pratica'}</span>
+            <svg
+              class="w-4 h-4 text-emerald-300 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </button>
+
+          <!-- Azioni principali -->
+          <div class="grid ${compact ? 'grid-cols-3' : 'grid-cols-4'} gap-1.5">
             <button
               type="button"
               data-action="save"
               data-id="${escapeHtml(card.id)}"
-              class="card-action-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-[12.5px] font-medium transition active:scale-[0.97] ${
+              class="card-action-btn flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-[11.5px] font-medium transition active:scale-[0.96] ${
                 isSaved
                   ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/35'
                   : 'bg-elevated text-zinc-200 hairline-border hover:border-white/20'
               }"
             >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
               </svg>
               <span>${isSaved ? 'Salvata' : 'Salva'}</span>
@@ -823,27 +1538,45 @@
               type="button"
               data-action="copy"
               data-id="${escapeHtml(card.id)}"
-              class="card-action-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl bg-elevated text-zinc-200 hairline-border hover:border-white/20 text-[12.5px] font-medium transition active:scale-[0.97]"
+              class="card-action-btn flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-elevated text-zinc-200 hairline-border hover:border-white/20 text-[11.5px] font-medium transition active:scale-[0.96]"
             >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="9" y="9" width="13" height="13" rx="2"></rect>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
               <span>Copia</span>
             </button>
 
+            ${
+              !compact
+                ? `<button
+                     type="button"
+                     data-action="detail"
+                     data-id="${escapeHtml(card.id)}"
+                     class="card-action-btn flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-elevated text-zinc-200 hairline-border hover:border-white/20 text-[11.5px] font-medium transition active:scale-[0.96]"
+                   >
+                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                       <path d="M15 3h6v6"></path>
+                       <path d="M10 14L21 3"></path>
+                       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                     </svg>
+                     <span>Scheda</span>
+                   </button>`
+                : ''
+            }
+
             <button
               type="button"
-              data-action="read-next"
+              data-action="read-advance"
               data-id="${escapeHtml(card.id)}"
-              class="card-action-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl bg-emerald-400 text-zinc-950 hover:bg-emerald-300 text-[12.5px] font-semibold transition active:scale-[0.97]"
+              class="card-action-btn flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-[11.5px] font-semibold transition active:scale-[0.96]"
             >
-              <span>${showFeedNav ? 'Letta · Avanti' : 'Segna letta'}</span>
+              <span>${showFeedActions ? 'Letta' : 'Segna letta'}</span>
               ${
-                showFeedNav
-                  ? `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                showFeedActions
+                  ? `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                        <path d="M5 12h14"></path>
-                       <path d="M12 5l7 7-7 7"></path>
+                       <path d="M13 6l6 6-6 6"></path>
                      </svg>`
                   : ''
               }
@@ -854,7 +1587,7 @@
     }
 
     /**
-     * Collega gli eventi ai pulsanti interni di una scheda renderizzata.
+     * Collega i gestori eventi ai pulsanti interni di una scheda.
      */
     function bindCardActions(container, { advanceOnRead = false } = {}) {
       container.querySelectorAll('.card-action-btn').forEach(btn => {
@@ -864,15 +1597,19 @@
           const card = MICRO_CARDS.find(c => c.id === id);
           if (!card) return;
 
-          if (action === 'save') {
+          if (action === 'expand') {
+            toggleExpandCard(id);
+          } else if (action === 'save') {
             toggleSaveCard(id);
           } else if (action === 'copy') {
-            copyCardText(card);
-          } else if (action === 'read-next') {
+            copyCardSummary(card);
+          } else if (action === 'detail') {
+            openDetailModal(id);
+          } else if (action === 'read-advance') {
             if (advanceOnRead) {
               nextCard(true);
             } else {
-              markCardAsRead(id, false);
+              markCardAsRead(id, { silent: false, rotate: true });
               render();
             }
           }
@@ -881,28 +1618,26 @@
     }
 
     /**
-     * Renderizza la vista Feed principale con navigazione a pulsanti, tastiera e swipe orizzontale.
+     * Vista 1: FEED con ordinamento rapido, rotazione intelligente e swipe orizzontale.
      */
     function renderFeedView(mainEl) {
-      const cards = getFilteredCards();
+      const cards = getFeedCards();
       if (!cards.length) {
         mainEl.innerHTML = `
-          <div class="bg-graphite rounded-2xl hairline-border p-6 text-center mt-4">
-            <p class="text-[15px] font-medium text-zinc-200">Nessuna scheda in questa categoria</p>
-            <button id="reset-cat-btn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-emerald-400/15 text-emerald-300 text-[13px] font-medium">
-              Mostra tutte
+          <div class="view-enter bg-graphite rounded-2xl hairline-border p-6 text-center mt-2">
+            <p class="text-[14.5px] font-medium text-zinc-100">Nessuna scheda trovata per il filtro attivo</p>
+            <button id="reset-feed-filters" type="button" class="mt-3 px-4 py-2 rounded-xl bg-emerald-400/15 text-emerald-300 text-[12.5px] font-medium">
+              Ripristina filtri
             </button>
           </div>
         `;
-        const resetBtn = document.getElementById('reset-cat-btn');
-        if (resetBtn) {
-          resetBtn.addEventListener('click', () => {
-            appState.selectedCategory = 'Tutte';
-            appState.currentIndex = 0;
-            saveState();
-            render();
-          });
-        }
+        document.getElementById('reset-feed-filters')?.addEventListener('click', () => {
+          appState.selectedCategory = 'Tutte';
+          appState.sortMode = 'curated';
+          appState.currentIndex = 0;
+          saveState();
+          render();
+        });
         return;
       }
 
@@ -910,269 +1645,826 @@
         appState.currentIndex = 0;
       }
 
-      const currentCard = cards[appState.currentIndex];
-      const progressPct = Math.round(((appState.currentIndex + 1) / cards.length) * 100);
+      const card = cards[appState.currentIndex];
+      const pct = Math.round(((appState.currentIndex + 1) / cards.length) * 100);
 
       mainEl.innerHTML = `
-        <!-- Barra di avanzamento sottile nella categoria corrente -->
-        <div class="mb-3">
-          <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1.5">
-            <span>Scheda ${appState.currentIndex + 1} di ${cards.length}</span>
-            <span>Scorri o usa i pulsanti</span>
+        <div class="view-enter">
+          <!-- Ordinamento rapido + posizione -->
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" role="group" aria-label="Ordinamento rapido">
+              ${SORT_OPTIONS.map(opt => {
+                const active = appState.sortMode === opt.key;
+                return `
+                  <button
+                    type="button"
+                    data-sort="${opt.key}"
+                    class="sort-pill shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${
+                      active
+                        ? 'bg-elevated text-emerald-300 border border-emerald-400/35'
+                        : 'text-zinc-400 hover:text-zinc-200 bg-graphite/60 hairline-border'
+                    }"
+                  >
+                    ${opt.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <span class="font-mono text-[11px] text-zinc-400 shrink-0 tabular-nums">
+              ${appState.currentIndex + 1}/${cards.length}
+            </span>
           </div>
-          <div class="w-full h-1 rounded-full bg-zinc-900 overflow-hidden">
-            <div class="h-full bg-emerald-400/80 transition-all duration-300" style="width: ${progressPct}%"></div>
+
+          <!-- Progresso nella vista corrente -->
+          <div class="w-full h-1 rounded-full bg-elevated overflow-hidden mb-3">
+            <div class="h-full bg-emerald-400/80 transition-all duration-300" style="width: ${pct}%"></div>
           </div>
-        </div>
 
-        <!-- Scheda attiva -->
-        <div id="feed-card-slot">
-          ${buildCardHtml(currentCard, { showFeedNav: true })}
-        </div>
+          <!-- Scheda attiva -->
+          <div id="feed-card-slot">
+            ${buildCardHtml(card, { showFeedActions: true, compact: false })}
+          </div>
 
-        <!-- Controlli rapidi Precedente / Successiva -->
-        <div class="grid grid-cols-2 gap-2.5 mt-3">
-          <button
-            id="btn-prev-card"
-            type="button"
-            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-graphite hairline-border text-[13px] font-medium text-zinc-300 hover:text-white hover:border-white/20 active:scale-[0.98] transition"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 12H5"></path>
-              <path d="M12 19l-7-7 7-7"></path>
-            </svg>
-            <span>Precedente</span>
-          </button>
+          <!-- Navigazione Precedente / Prossima -->
+          <div class="grid grid-cols-2 gap-2 mt-2.5">
+            <button
+              id="btn-prev-card"
+              type="button"
+              class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-graphite hover:bg-elevated hairline-border text-[12.5px] font-medium text-zinc-300 active:scale-[0.98] transition"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5"></path>
+                <path d="M12 19l-7-7 7-7"></path>
+              </svg>
+              <span>Precedente</span>
+            </button>
 
-          <button
-            id="btn-skip-card"
-            type="button"
-            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-graphite hairline-border text-[13px] font-medium text-zinc-300 hover:text-white hover:border-white/20 active:scale-[0.98] transition"
-          >
-            <span>Prossima</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14"></path>
-              <path d="M12 5l7 7-7 7"></path>
-            </svg>
-          </button>
+            <button
+              id="btn-next-card"
+              type="button"
+              class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-graphite hover:bg-elevated hairline-border text-[12.5px] font-medium text-zinc-300 active:scale-[0.98] transition"
+            >
+              <span>Prossima</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="M13 6l6 6-6 6"></path>
+              </svg>
+            </button>
+          </div>
         </div>
       `;
 
+      mainEl.querySelectorAll('.sort-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.sortMode = btn.getAttribute('data-sort');
+          appState.currentIndex = 0;
+          saveState();
+          render();
+        });
+      });
+
       bindCardActions(mainEl, { advanceOnRead: true });
+      document.getElementById('btn-prev-card')?.addEventListener('click', prevCard);
+      document.getElementById('btn-next-card')?.addEventListener('click', () => nextCard(false));
 
-      const prevBtn = document.getElementById('btn-prev-card');
-      const skipBtn = document.getElementById('btn-skip-card');
-      if (prevBtn) prevBtn.addEventListener('click', prevCard);
-      if (skipBtn) skipBtn.addEventListener('click', () => nextCard(false));
-
-      // Supporto swipe orizzontale su touch screen per passare tra le schede
+      // Swipe orizzontale su touch screen
       const cardEl = document.getElementById('active-micro-card');
       if (cardEl) {
-        let touchStartX = 0;
-        let touchStartY = 0;
-
+        let startX = 0;
+        let startY = 0;
         cardEl.addEventListener('touchstart', (e) => {
-          if (!e.touches || e.touches.length === 0) return;
-          touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
+          if (!e.touches || !e.touches.length) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
         }, { passive: true });
 
         cardEl.addEventListener('touchend', (e) => {
-          if (!e.changedTouches || e.changedTouches.length === 0) return;
-          const dx = e.changedTouches[0].clientX - touchStartX;
-          const dy = e.changedTouches[0].clientY - touchStartY;
-
-          // Considera lo swipe solo se il movimento orizzontale domina quello verticale
-          if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            if (dx < 0) {
-              nextCard(true);
-            } else {
-              prevCard();
-            }
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) > 62 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) nextCard(true);
+            else prevCard();
           }
         }, { passive: true });
       }
     }
 
     /**
-     * Renderizza la vista "Salvati" per rivedere le microinformazioni archiviate.
+     * Vista 2: ESPLORA con ricerca istantanea, Percorsi Rapidi e copertura per categoria.
      */
-    function renderSavedView(mainEl) {
-      const savedCards = appState.savedIds
-        .map(id => MICRO_CARDS.find(c => c.id === id))
-        .filter(Boolean);
+    function renderExploreView(mainEl) {
+      const q = (appState.exploreQuery || '').trim().toLowerCase();
+      const selectedPath = LEARNING_PATHS.find(p => p.id === appState.activePathId) || null;
 
-      if (!savedCards.length) {
-        mainEl.innerHTML = `
-          <div class="bg-graphite rounded-2xl hairline-border p-6 text-center mt-2">
-            <h2 class="text-[16px] font-semibold text-zinc-100 mb-1.5">Nessuna scheda salvata</h2>
-            <p class="text-[13.5px] text-zinc-400 leading-relaxed mb-4">
-              Salva le microinformazioni che vuoi rileggere o applicare nel tempo. Restano sempre disponibili in locale.
-            </p>
-            <button
-              id="go-feed-from-saved"
-              type="button"
-              class="px-4 py-2.5 rounded-xl bg-emerald-400 text-zinc-950 text-[13px] font-semibold active:scale-[0.98] transition"
-            >
-              Vai al Feed
-            </button>
-          </div>
-        `;
-        const goFeed = document.getElementById('go-feed-from-saved');
-        if (goFeed) {
-          goFeed.addEventListener('click', () => {
-            appState.activeTab = 'feed';
-            saveState();
-            render();
-          });
-        }
-        return;
+      let matches = MICRO_CARDS;
+      if (selectedPath) {
+        matches = selectedPath.cardIds
+          .map(id => MICRO_CARDS.find(c => c.id === id))
+          .filter(Boolean);
       }
 
+      if (q) {
+        matches = matches.filter(card => {
+          const hay = [
+            card.title,
+            card.category,
+            card.thesis,
+            card.example,
+            card.counterRule,
+            ...(card.tags || [])
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      const contentCategories = CATEGORIES.filter(c => c !== 'Tutte');
+
       mainEl.innerHTML = `
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-[12px] font-medium text-zinc-400">
-            ${savedCards.length} ${savedCards.length === 1 ? 'scheda salvata' : 'schede salvate'}
-          </span>
-        </div>
-        <div class="space-y-4" id="saved-list">
-          ${savedCards.map((card, idx) => buildCardHtml(card, {
-            indexLabel: `#${idx + 1}`,
-            showFeedNav: false
-          })).join('')}
+        <div class="view-enter space-y-4">
+          <!-- Ricerca istantanea -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <input
+              id="explore-search-input"
+              type="search"
+              value="${escapeHtml(appState.exploreQuery)}"
+              placeholder="Cerca in titoli, tesi, esempi o tag..."
+              aria-label="Cerca tra le microinformazioni"
+              class="w-full pl-9 pr-9 py-2.5 rounded-xl bg-graphite text-[13.5px] text-zinc-100 placeholder:text-zinc-500 hairline-border focus:outline-none focus:border-emerald-400/50 transition"
+            />
+            ${
+              appState.exploreQuery
+                ? `<button id="clear-explore-q" type="button" aria-label="Pulisci ricerca" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-zinc-400 hover:text-zinc-200 px-1.5 py-0.5">
+                     Esci
+                   </button>`
+                : ''
+            }
+          </div>
+
+          <!-- Percorsi Rapidi -->
+          <section aria-label="Percorsi Rapidi">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-[12px] font-semibold uppercase tracking-wider text-zinc-400">Percorsi Rapidi</h2>
+              ${
+                selectedPath
+                  ? `<button id="clear-path-btn" type="button" class="text-[11.5px] font-medium text-emerald-300">Mostra tutto</button>`
+                  : `<span class="text-[11px] text-zinc-500">4 raccolte tematiche</span>`
+              }
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              ${LEARNING_PATHS.map(path => {
+                const active = appState.activePathId === path.id;
+                const readInPath = path.cardIds.filter(id => appState.readIds.includes(id)).length;
+                return `
+                  <button
+                    type="button"
+                    data-path-id="${path.id}"
+                    class="path-card-btn text-left p-3 rounded-xl transition active:scale-[0.98] ${
+                      active
+                        ? 'bg-elevated micro-glow-accent'
+                        : 'bg-graphite hover:bg-elevated hairline-border'
+                    }"
+                  >
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                      <span class="font-mono text-[10.5px] text-emerald-300 tabular-nums">${readInPath}/${path.cardIds.length} lette</span>
+                    </div>
+                    <div class="text-[13px] font-semibold text-zinc-100 leading-snug mb-1">${escapeHtml(path.title)}</div>
+                    <p class="text-[11px] text-zinc-400 leading-snug line-clamp-2">${escapeHtml(path.subtitle)}</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Statistiche sintetiche sulle categorie lette -->
+          <section class="bg-graphite rounded-2xl hairline-border p-3.5" aria-label="Copertura per categoria">
+            <div class="text-[11.5px] font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">
+              Letture per categoria
+            </div>
+            <div class="space-y-2">
+              ${contentCategories.map(cat => {
+                const catCards = MICRO_CARDS.filter(c => c.category === cat);
+                const catRead = catCards.filter(c => appState.readIds.includes(c.id)).length;
+                const pct = catCards.length ? Math.round((catRead / catCards.length) * 100) : 0;
+                return `
+                  <div>
+                    <div class="flex items-center justify-between text-[11.5px] mb-1">
+                      <span class="text-zinc-300 font-medium">${escapeHtml(cat)}</span>
+                      <span class="font-mono text-zinc-400 tabular-nums">${catRead}/${catCards.length}</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
+                      <div class="h-full bg-emerald-400/80 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Risultati ricerca / percorso -->
+          <section aria-label="Risultati">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-[12px] font-semibold uppercase tracking-wider text-zinc-400">
+                ${selectedPath ? escapeHtml(selectedPath.title) : 'Schede corrispondenti'}
+              </h2>
+              <span class="font-mono text-[11px] text-zinc-400 tabular-nums">${matches.length}</span>
+            </div>
+
+            ${
+              !matches.length
+                ? `<div class="bg-graphite rounded-2xl hairline-border p-5 text-center text-[13px] text-zinc-400">
+                     Nessuna scheda corrisponde ai criteri selezionati.
+                   </div>`
+                : `<div class="space-y-2">
+                     ${matches.map(card => {
+                       const isRead = appState.readIds.includes(card.id);
+                       return `
+                         <button
+                           type="button"
+                           data-open-detail="${escapeHtml(card.id)}"
+                           class="explore-open-btn w-full text-left bg-graphite hover:bg-elevated rounded-xl hairline-border p-3.5 transition active:scale-[0.99] flex items-center justify-between gap-3"
+                         >
+                           <div class="min-w-0">
+                             <div class="flex items-center gap-1.5 text-[10.5px] text-zinc-400 mb-0.5">
+                               <span class="text-emerald-300 font-medium">${escapeHtml(card.category)}</span>
+                               <span>·</span>
+                               <span class="font-mono">${escapeHtml(card.readTime)}</span>
+                             </div>
+                             <div class="text-[14px] font-semibold text-zinc-100 truncate">${escapeHtml(card.title)}</div>
+                             <p class="text-[12px] text-zinc-400 line-clamp-1 mt-0.5">${escapeHtml(card.thesis)}</p>
+                           </div>
+                           <span class="shrink-0 text-[10.5px] font-medium px-2 py-1 rounded-md ${
+                             isRead ? 'bg-emerald-400/12 text-emerald-300' : 'bg-elevated text-zinc-400'
+                           }">
+                             ${isRead ? 'Letta' : 'Apri'}
+                           </span>
+                         </button>
+                       `;
+                     }).join('')}
+                   </div>`
+            }
+          </section>
         </div>
       `;
+
+      const searchInput = document.getElementById('explore-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          appState.exploreQuery = e.target.value;
+          saveState();
+          render();
+          // Ripristina il focus sull'input dopo il re-render mantenendo il cursore in fondo
+          const refocused = document.getElementById('explore-search-input');
+          if (refocused) {
+            refocused.focus();
+            const len = refocused.value.length;
+            refocused.setSelectionRange(len, len);
+          }
+        });
+      }
+
+      document.getElementById('clear-explore-q')?.addEventListener('click', () => {
+        appState.exploreQuery = '';
+        saveState();
+        render();
+      });
+
+      mainEl.querySelectorAll('.path-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-path-id');
+          appState.activePathId = appState.activePathId === id ? null : id;
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById('clear-path-btn')?.addEventListener('click', () => {
+        appState.activePathId = null;
+        saveState();
+        render();
+      });
+
+      mainEl.querySelectorAll('.explore-open-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openDetailModal(btn.getAttribute('data-open-detail'));
+        });
+      });
+    }
+
+    /**
+     * Esporta lo stato locale come file JSON scaricabile.
+     */
+    function exportStateJson() {
+      try {
+        const payload = {
+          app: 'MicroFeed',
+          version: '2.0',
+          exportedAt: new Date().toISOString(),
+          state: appState
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `microfeed-backup-${getTodayKey(0)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON esportato');
+      } catch (err) {
+        showToast('Esportazione non riuscita');
+      }
+    }
+
+    /**
+     * Importa uno stato da file JSON verificando la validità dei dati.
+     */
+    function importStateJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || '{}'));
+          const candidate = parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
+          const validIds = new Set(MICRO_CARDS.map(c => c.id));
+
+          appState = {
+            ...getDefaultState(),
+            ...candidate,
+            readIds: Array.isArray(candidate.readIds) ? candidate.readIds.filter(id => validIds.has(id)) : [],
+            savedIds: Array.isArray(candidate.savedIds) ? candidate.savedIds.filter(id => validIds.has(id)) : [],
+            expandedIds: Array.isArray(candidate.expandedIds) ? candidate.expandedIds.filter(id => validIds.has(id)) : [],
+            timerRunning: false,
+            confirmClearSaved: false
+          };
+          saveState();
+          render();
+          showToast('Backup JSON importato');
+        } catch (err) {
+          showToast('File JSON non valido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * Vista 3: SALVATI con filtro categoria, ricerca, export/import JSON e svuotamento a due tocchi.
+     */
+    function renderSavedView(mainEl) {
+      const q = (appState.savedQuery || '').trim().toLowerCase();
+      const savedCards = appState.savedIds
+        .map(id => MICRO_CARDS.find(c => c.id === id))
+        .filter(Boolean)
+        .filter(card => {
+          const catOk = appState.savedCategory === 'Tutte' || card.category === appState.savedCategory;
+          if (!catOk) return false;
+          if (!q) return true;
+          return [card.title, card.thesis, card.category, ...(card.tags || [])].join(' ').toLowerCase().includes(q);
+        });
+
+      mainEl.innerHTML = `
+        <div class="view-enter space-y-3.5">
+          <!-- Controlli Backup / Ripristino JSON e Svuota -->
+          <div class="bg-graphite rounded-2xl hairline-border p-3 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btn-export-json"
+                type="button"
+                class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-[#1b2332] hairline-border text-[11.5px] font-medium text-zinc-200 transition active:scale-[0.97]"
+              >
+                Esporta JSON
+              </button>
+              <label
+                for="import-json-input"
+                class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-[#1b2332] hairline-border text-[11.5px] font-medium text-zinc-200 transition active:scale-[0.97]"
+              >
+                Importa JSON
+              </label>
+              <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+            </div>
+
+            ${
+              appState.savedIds.length
+                ? `<button
+                     id="btn-clear-saved"
+                     type="button"
+                     class="px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium transition ${
+                       appState.confirmClearSaved
+                         ? 'bg-emerald-400 text-zinc-950 font-semibold'
+                         : 'bg-elevated text-zinc-400 hover:text-zinc-200 hairline-border'
+                     }"
+                   >
+                     ${appState.confirmClearSaved ? 'Conferma svuota' : 'Svuota'}
+                   </button>`
+                : ''
+            }
+          </div>
+
+          <!-- Ricerca nei salvati -->
+          <input
+            id="saved-search-input"
+            type="search"
+            value="${escapeHtml(appState.savedQuery)}"
+            placeholder="Filtra tra le schede salvate..."
+            aria-label="Filtra schede salvate"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-graphite text-[13px] text-zinc-100 placeholder:text-zinc-500 hairline-border focus:outline-none focus:border-emerald-400/50 transition"
+          />
+
+          <!-- Filtro categoria nei salvati -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${CATEGORIES.map(cat => {
+              const active = appState.savedCategory === cat;
+              return `
+                <button
+                  type="button"
+                  data-saved-cat="${escapeHtml(cat)}"
+                  class="saved-cat-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
+                    active
+                      ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/40'
+                      : 'bg-graphite text-zinc-400 hairline-border'
+                  }"
+                >
+                  ${escapeHtml(cat)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${
+            !savedCards.length
+              ? `<div class="bg-graphite rounded-2xl hairline-border p-6 text-center">
+                   <p class="text-[14px] font-medium text-zinc-200 mb-1">Nessuna scheda in questo elenco</p>
+                   <p class="text-[12.5px] text-zinc-400 mb-3">Salva le schede dal Feed o importa un backup JSON.</p>
+                   <button id="go-feed-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-400 text-zinc-950 text-[12.5px] font-semibold">
+                     Vai al Feed
+                   </button>
+                 </div>`
+              : `<div class="space-y-3" id="saved-cards-container">
+                   ${savedCards.map(card => `
+                     <div class="relative">
+                       ${buildCardHtml(card, { showFeedActions: false, compact: false })}
+                       <button
+                         type="button"
+                         data-remove-saved="${escapeHtml(card.id)}"
+                         class="remove-saved-btn mt-1.5 w-full py-1.5 rounded-xl bg-void/70 hover:bg-elevated hairline-border text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition"
+                       >
+                         Rimuovi dai salvati
+                       </button>
+                     </div>
+                   `).join('')}
+                 </div>`
+          }
+        </div>
+      `;
+
+      document.getElementById('btn-export-json')?.addEventListener('click', exportStateJson);
+      document.getElementById('import-json-input')?.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) importStateJson(file);
+      });
+
+      document.getElementById('btn-clear-saved')?.addEventListener('click', () => {
+        if (!appState.confirmClearSaved) {
+          appState.confirmClearSaved = true;
+          saveState();
+          render();
+          showToast('Tocca di nuovo per confermare lo svuotamento');
+        } else {
+          appState.savedIds = [];
+          appState.confirmClearSaved = false;
+          saveState();
+          render();
+          showToast('Elenco salvati svuotato');
+        }
+      });
+
+      const savedSearch = document.getElementById('saved-search-input');
+      if (savedSearch) {
+        savedSearch.addEventListener('input', (e) => {
+          appState.savedQuery = e.target.value;
+          saveState();
+          render();
+          const refocused = document.getElementById('saved-search-input');
+          if (refocused) {
+            refocused.focus();
+            const len = refocused.value.length;
+            refocused.setSelectionRange(len, len);
+          }
+        });
+      }
+
+      mainEl.querySelectorAll('.saved-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.savedCategory = btn.getAttribute('data-saved-cat');
+          saveState();
+          render();
+        });
+      });
+
+      mainEl.querySelectorAll('.remove-saved-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleSaveCard(btn.getAttribute('data-remove-saved'));
+        });
+      });
+
+      document.getElementById('go-feed-btn')?.addEventListener('click', () => {
+        appState.activeTab = 'feed';
+        saveState();
+        render();
+      });
 
       bindCardActions(mainEl, { advanceOnRead: false });
     }
 
     /**
-     * Renderizza la vista "Focus / Stats" minimalista con contatori, streak e filtri.
+     * Formatta i secondi in MM:SS.
+     */
+    function formatClock(totalSec) {
+      const safe = Math.max(0, Number(totalSec) || 0);
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    /**
+     * Avvia o mette in pausa il timer di lettura mirata Focus.
+     */
+    function toggleFocusTimer() {
+      if (appState.timerRunning) {
+        appState.timerRunning = false;
+        if (focusInterval) {
+          clearInterval(focusInterval);
+          focusInterval = null;
+        }
+        saveState();
+        render();
+        showToast('Sessione Focus in pausa');
+        return;
+      }
+
+      if (appState.timerRemainingSec <= 0) {
+        appState.timerRemainingSec = appState.focusMinutes * 60;
+      }
+
+      appState.timerRunning = true;
+      saveState();
+      render();
+      showToast(`Sessione Focus avviata (${appState.focusMinutes} min)`);
+
+      if (focusInterval) clearInterval(focusInterval);
+      focusInterval = setInterval(() => {
+        if (!appState.timerRunning) return;
+        appState.timerRemainingSec -= 1;
+
+        if (appState.timerRemainingSec <= 0) {
+          appState.timerRemainingSec = appState.focusMinutes * 60;
+          appState.timerRunning = false;
+          appState.focusSessionsCompleted = (appState.focusSessionsCompleted || 0) + 1;
+          clearInterval(focusInterval);
+          focusInterval = null;
+          saveState();
+          render();
+          showToast('Sessione Focus completata');
+        } else {
+          saveState();
+          const clockEl = document.getElementById('focus-clock-display');
+          if (clockEl) {
+            clockEl.textContent = formatClock(appState.timerRemainingSec);
+          }
+        }
+      }, 1000);
+    }
+
+    /**
+     * Imposta la durata in minuti (5 / 10 / 15) della sessione Focus.
+     */
+    function setFocusDuration(minutes) {
+      appState.timerRunning = false;
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+      }
+      appState.focusMinutes = minutes;
+      appState.timerRemainingSec = minutes * 60;
+      saveState();
+      render();
+    }
+
+    /**
+     * Vista 4: FOCUS con timer mirato (5/10/15 min), metriche, streak e reset sicuro.
      */
     function renderFocusView(mainEl) {
       const totalCards = MICRO_CARDS.length;
       const readCount = appState.readIds.length;
-      const completionPct = Math.round((readCount / totalCards) * 100);
-      const streak = appState.streakCount || 0;
+      const pct = Math.round((readCount / totalCards) * 100);
+      const totalSec = appState.focusMinutes * 60;
+      const elapsedSec = Math.max(0, totalSec - appState.timerRemainingSec);
+      const timerPct = totalSec > 0 ? Math.min(100, Math.round((elapsedSec / totalSec) * 100)) : 0;
 
-      // Applica il filtro scelto all'elenco delle schede
-      const filtered = MICRO_CARDS.filter(card => {
-        const isRead = appState.readIds.includes(card.id);
+      const filteredCards = MICRO_CARDS.filter(c => {
+        const isRead = appState.readIds.includes(c.id);
         if (appState.focusFilter === 'read') return isRead;
         if (appState.focusFilter === 'unread') return !isRead;
         return true;
       });
 
       mainEl.innerHTML = `
-        <!-- Metriche essenziali -->
-        <section class="grid grid-cols-3 gap-2.5 mb-4" aria-label="Statistiche di lettura">
-          <div class="bg-graphite rounded-2xl hairline-border p-3.5">
-            <div class="text-[11px] text-zinc-400 font-medium">Lette</div>
-            <div class="text-[22px] font-bold text-zinc-50 mt-1 tabular-nums">
-              ${readCount}<span class="text-[13px] font-normal text-zinc-500">/${totalCards}</span>
+        <div class="view-enter space-y-3.5">
+          <!-- Sessione di lettura mirata con timer -->
+          <section class="bg-graphite rounded-2xl hairline-border p-4 ${appState.timerRunning ? 'timer-active-ring micro-glow-accent' : ''}" aria-label="Sessione di lettura mirata">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <div class="text-[10.5px] font-semibold uppercase tracking-wider text-emerald-300">Sessione Focus</div>
+                <div class="text-[12px] text-zinc-400 mt-0.5">Lettura concentrata senza interruzioni</div>
+              </div>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-elevated text-zinc-300 hairline-border tabular-nums">
+                ${appState.focusSessionsCompleted} completate
+              </span>
             </div>
-            <div class="text-[11px] text-emerald-300 mt-0.5">${completionPct}%</div>
-          </div>
 
-          <div class="bg-graphite rounded-2xl hairline-border p-3.5">
-            <div class="text-[11px] text-zinc-400 font-medium">Streak</div>
-            <div class="text-[22px] font-bold text-zinc-50 mt-1 tabular-nums">
-              ${streak}
+            <!-- Selettore durata 5 / 10 / 15 min -->
+            <div class="grid grid-cols-3 gap-1.5 mb-3.5">
+              ${[5, 10, 15].map(min => {
+                const active = appState.focusMinutes === min;
+                return `
+                  <button
+                    type="button"
+                    data-focus-min="${min}"
+                    class="focus-min-btn py-1.5 rounded-xl font-mono text-[12px] font-medium transition ${
+                      active
+                        ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/40'
+                        : 'bg-elevated text-zinc-400 hairline-border hover:text-zinc-200'
+                    }"
+                  >
+                    ${min} min
+                  </button>
+                `;
+              }).join('')}
             </div>
-            <div class="text-[11px] text-zinc-400 mt-0.5">${streak === 1 ? 'giorno' : 'giorni'}</div>
-          </div>
 
-          <div class="bg-graphite rounded-2xl hairline-border p-3.5">
-            <div class="text-[11px] text-zinc-400 font-medium">Salvati</div>
-            <div class="text-[22px] font-bold text-zinc-50 mt-1 tabular-nums">
-              ${appState.savedIds.length}
+            <!-- Display timer -->
+            <div class="bg-void/80 rounded-xl hairline-border p-4 text-center mb-3">
+              <div id="focus-clock-display" class="font-mono text-[32px] font-bold tracking-tight text-zinc-50 tabular-nums">
+                ${formatClock(appState.timerRemainingSec)}
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-elevated overflow-hidden mt-3">
+                <div class="h-full bg-emerald-400 transition-all duration-300" style="width: ${timerPct}%"></div>
+              </div>
             </div>
-            <div class="text-[11px] text-zinc-400 mt-0.5">archivio</div>
-          </div>
-        </section>
 
-        <!-- Barra progresso globale -->
-        <section class="bg-graphite rounded-2xl hairline-border p-4 mb-4">
-          <div class="flex items-center justify-between text-[12px] mb-2">
-            <span class="font-medium text-zinc-200">Copertura archivio</span>
-            <span class="text-zinc-400 tabular-nums">${readCount} di ${totalCards} lette</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
-            <div class="h-full bg-emerald-400 transition-all duration-300" style="width: ${completionPct}%"></div>
-          </div>
-          <div class="flex items-center justify-between mt-3 pt-3 hairline-top">
-            <span class="text-[11.5px] text-zinc-400">
-              Ultima lettura: ${appState.lastReadDate ? escapeHtml(appState.lastReadDate) : 'nessuna'}
-            </span>
-            <button
-              id="btn-reset-progress"
-              type="button"
-              class="text-[11.5px] font-medium text-zinc-400 hover:text-zinc-200 underline underline-offset-2"
-            >
-              Azzera letture
-            </button>
-          </div>
-        </section>
-
-        <!-- Filtri stato lettura -->
-        <div class="flex items-center gap-2 mb-3" role="group" aria-label="Filtro stato lettura">
-          ${[
-            { key: 'all', label: 'Tutte' },
-            { key: 'unread', label: 'Da leggere' },
-            { key: 'read', label: 'Già lette' }
-          ].map(item => {
-            const active = appState.focusFilter === item.key;
-            return `
+            <!-- Controlli timer -->
+            <div class="grid grid-cols-2 gap-2">
               <button
+                id="btn-toggle-timer"
                 type="button"
-                data-focus-filter="${item.key}"
-                class="focus-filter-btn px-3 py-1.5 rounded-full text-[12px] font-medium transition ${
-                  active
-                    ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/40'
-                    : 'bg-graphite text-zinc-400 hairline-border hover:text-zinc-200'
-                }"
+                class="py-2.5 px-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-[12.5px] font-semibold transition active:scale-[0.98]"
               >
-                ${item.label}
+                ${appState.timerRunning ? 'Metti in pausa' : 'Avvia sessione'}
               </button>
-            `;
-          }).join('')}
-        </div>
-
-        <!-- Elenco compatto per aprire direttamente una scheda nel Feed -->
-        <div class="space-y-2" id="focus-card-list">
-          ${filtered.map(card => {
-            const isRead = appState.readIds.includes(card.id);
-            return `
               <button
+                id="btn-reset-timer"
                 type="button"
-                data-open-card="${escapeHtml(card.id)}"
-                class="focus-open-btn w-full text-left bg-graphite hover:bg-elevated rounded-xl hairline-border p-3.5 transition flex items-center justify-between gap-3 active:scale-[0.99]"
+                class="py-2.5 px-3 rounded-xl bg-elevated hover:bg-[#1b2332] hairline-border text-zinc-200 text-[12.5px] font-medium transition active:scale-[0.98]"
               >
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 text-[11px] text-zinc-400 mb-1">
-                    <span class="text-emerald-300/90 font-medium">${escapeHtml(card.category)}</span>
-                    <span>·</span>
-                    <span>${escapeHtml(card.readTime)}</span>
-                  </div>
-                  <div class="text-[14px] font-medium text-zinc-100 truncate">
-                    ${escapeHtml(card.title)}
-                  </div>
-                </div>
-
-                <span class="shrink-0 text-[11px] font-medium px-2 py-1 rounded-md ${
-                  isRead
-                    ? 'bg-emerald-400/10 text-emerald-300'
-                    : 'bg-zinc-900 text-zinc-400'
-                }">
-                  ${isRead ? 'Letta' : 'Apri'}
-                </span>
+                Reimposta timer
               </button>
-            `;
-          }).join('')}
+            </div>
+          </section>
+
+          <!-- Metriche essenziali -->
+          <section class="grid grid-cols-3 gap-2">
+            <div class="bg-graphite rounded-2xl hairline-border p-3">
+              <div class="text-[10.5px] text-zinc-400 font-medium">Lette</div>
+              <div class="font-mono text-[20px] font-bold text-zinc-50 mt-0.5 tabular-nums">
+                ${readCount}<span class="text-[12px] font-normal text-zinc-500">/${totalCards}</span>
+              </div>
+              <div class="font-mono text-[10.5px] text-emerald-300 mt-0.5">${pct}%</div>
+            </div>
+
+            <div class="bg-graphite rounded-2xl hairline-border p-3">
+              <div class="text-[10.5px] text-zinc-400 font-medium">Serie</div>
+              <div class="font-mono text-[20px] font-bold text-zinc-50 mt-0.5 tabular-nums">
+                ${appState.streakCount || 0}
+              </div>
+              <div class="text-[10.5px] text-zinc-400 mt-0.5">giorni</div>
+            </div>
+
+            <div class="bg-graphite rounded-2xl hairline-border p-3">
+              <div class="text-[10.5px] text-zinc-400 font-medium">Salvati</div>
+              <div class="font-mono text-[20px] font-bold text-zinc-50 mt-0.5 tabular-nums">
+                ${appState.savedIds.length}
+              </div>
+              <div class="text-[10.5px] text-zinc-400 mt-0.5">archivio</div>
+            </div>
+          </section>
+
+          <!-- Barra avanzamento globale e reset sicuro -->
+          <section class="bg-graphite rounded-2xl hairline-border p-3.5">
+            <div class="flex items-center justify-between text-[11.5px] mb-1.5">
+              <span class="font-medium text-zinc-200">Progresso complessivo</span>
+              <span class="font-mono text-zinc-400 tabular-nums">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
+              <div class="h-full bg-emerald-400 transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between mt-3 pt-2.5 hairline-top">
+              <span class="font-mono text-[11px] text-zinc-400">
+                Ultima: ${appState.lastReadDate ? escapeHtml(appState.lastReadDate) : 'nessuna'}
+              </span>
+              <button
+                id="btn-safe-reset"
+                type="button"
+                class="text-[11.5px] font-medium text-zinc-400 hover:text-zinc-200 underline underline-offset-2"
+              >
+                Reset letture e serie
+              </button>
+            </div>
+          </section>
+
+          <!-- Filtri elenco schede -->
+          <div class="flex items-center gap-1.5">
+            ${[
+              { key: 'all', label: 'Tutte' },
+              { key: 'unread', label: 'Da leggere' },
+              { key: 'read', label: 'Lette' }
+            ].map(item => {
+              const active = appState.focusFilter === item.key;
+              return `
+                <button
+                  type="button"
+                  data-focus-filter="${item.key}"
+                  class="focus-filter-btn px-3 py-1.5 rounded-full text-[11.5px] font-medium transition ${
+                    active
+                      ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/40'
+                      : 'bg-graphite text-zinc-400 hairline-border'
+                  }"
+                >
+                  ${item.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Elenco schede -->
+          <div class="space-y-2">
+            ${filteredCards.map(card => {
+              const isRead = appState.readIds.includes(card.id);
+              return `
+                <button
+                  type="button"
+                  data-open-detail="${escapeHtml(card.id)}"
+                  class="focus-card-item w-full text-left bg-graphite hover:bg-elevated rounded-xl hairline-border p-3 transition active:scale-[0.99] flex items-center justify-between gap-2.5"
+                >
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 text-[10.5px] text-zinc-400 mb-0.5">
+                      <span class="text-emerald-300 font-medium">${escapeHtml(card.category)}</span>
+                      <span>·</span>
+                      <span class="font-mono">${escapeHtml(card.readTime)}</span>
+                    </div>
+                    <div class="text-[13.5px] font-medium text-zinc-100 truncate">${escapeHtml(card.title)}</div>
+                  </div>
+                  <span class="shrink-0 text-[10.5px] font-medium px-2 py-1 rounded-md ${
+                    isRead ? 'bg-emerald-400/12 text-emerald-300' : 'bg-elevated text-zinc-400'
+                  }">
+                    ${isRead ? 'Letta' : 'Leggi'}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
         </div>
       `;
 
-      // Eventi filtri Focus
+      mainEl.querySelectorAll('.focus-min-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setFocusDuration(Number(btn.getAttribute('data-focus-min')));
+        });
+      });
+
+      document.getElementById('btn-toggle-timer')?.addEventListener('click', toggleFocusTimer);
+      document.getElementById('btn-reset-timer')?.addEventListener('click', () => {
+        setFocusDuration(appState.focusMinutes);
+        showToast('Timer reimpostato');
+      });
+
+      document.getElementById('btn-safe-reset')?.addEventListener('click', () => {
+        appState.readIds = [];
+        appState.streakCount = 0;
+        appState.lastReadDate = null;
+        appState.queueOrder = MICRO_CARDS.map(c => c.id);
+        appState.currentIndex = 0;
+        saveState();
+        render();
+        showToast('Letture e serie azzerate');
+      });
+
       mainEl.querySelectorAll('.focus-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           appState.focusFilter = btn.getAttribute('data-focus-filter');
@@ -1181,51 +2473,33 @@
         });
       });
 
-      // Apertura diretta della scheda selezionata nella vista Feed
-      mainEl.querySelectorAll('.focus-open-btn').forEach(btn => {
+      mainEl.querySelectorAll('.focus-card-item').forEach(btn => {
         btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-open-card');
-          appState.activeTab = 'feed';
-          appState.selectedCategory = 'Tutte';
-          const idx = MICRO_CARDS.findIndex(c => c.id === targetId);
-          appState.currentIndex = idx >= 0 ? idx : 0;
-          saveState();
-          render();
+          openDetailModal(btn.getAttribute('data-open-detail'));
         });
       });
-
-      // Azzeramento letture e streak
-      const resetBtn = document.getElementById('btn-reset-progress');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-          appState.readIds = [];
-          appState.streakCount = 0;
-          appState.lastReadDate = null;
-          saveState();
-          render();
-          showToast('Cronologia letture azzerata');
-        });
-      }
     }
 
     /**
-     * Aggiorna il sottotitolo dell'header in base alla vista attiva.
+     * Aggiorna il sottotitolo dell'header.
      */
     function updateHeaderSubtitle() {
       const sub = document.getElementById('header-subtitle');
       if (!sub) return;
 
       if (appState.activeTab === 'feed') {
-        sub.textContent = `${MICRO_CARDS.length} schede · ${appState.readIds.length} lette`;
+        sub.textContent = `${MICRO_CARDS.length} schede · ${appState.readIds.length} lette · Serie ${appState.streakCount || 0}g`;
+      } else if (appState.activeTab === 'explore') {
+        sub.textContent = 'Ricerca istantanea · Percorsi rapidi e copertura';
       } else if (appState.activeTab === 'saved') {
-        sub.textContent = 'Archivio personale · Salvate in locale';
+        sub.textContent = `${appState.savedIds.length} schede salvate · Backup JSON locale`;
       } else {
-        sub.textContent = 'Focus e progressione · Senza metriche sociali';
+        sub.textContent = `Sessione Focus · ${appState.focusSessionsCompleted || 0} completate`;
       }
     }
 
     /**
-     * Rendering principale dell'intera interfaccia.
+     * Rendering principale dell'applicazione.
      */
     function render() {
       try {
@@ -1238,6 +2512,8 @@
 
         if (appState.activeTab === 'feed') {
           renderFeedView(mainEl);
+        } else if (appState.activeTab === 'explore') {
+          renderExploreView(mainEl);
         } else if (appState.activeTab === 'saved') {
           renderSavedView(mainEl);
         } else {
@@ -1249,7 +2525,7 @@
         if (mainEl) {
           mainEl.innerHTML = `
             <div class="bg-graphite rounded-2xl hairline-border p-5 text-center">
-              <p class="text-[14px] text-zinc-200">Si è verificato un imprevisto nella visualizzazione.</p>
+              <p class="text-[13.5px] text-zinc-200">Errore imprevisto nel rendering della vista.</p>
             </div>
           `;
         }
@@ -1257,43 +2533,48 @@
     }
 
     /**
-     * Inizializzazione degli eventi globali (bottom bar, tasto casuale, tastiera).
+     * Inizializzazione eventi globali e scorciatoie da tastiera.
      */
     function initEvents() {
-      document.getElementById('nav-feed')?.addEventListener('click', () => {
-        appState.activeTab = 'feed';
-        saveState();
-        render();
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-tab');
+          if (tab) {
+            appState.activeTab = tab;
+            appState.confirmClearSaved = false;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
       });
 
-      document.getElementById('nav-saved')?.addEventListener('click', () => {
-        appState.activeTab = 'saved';
-        saveState();
-        render();
+      document.getElementById('btn-surprise-card')?.addEventListener('click', surpriseMe);
+
+      document.getElementById('detail-modal')?.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'detail-modal') {
+          closeDetailModal();
+        }
       });
 
-      document.getElementById('nav-focus')?.addEventListener('click', () => {
-        appState.activeTab = 'focus';
-        saveState();
-        render();
-      });
-
-      document.getElementById('btn-random-card')?.addEventListener('click', openRandomCard);
-
-      // Navigazione rapida da tastiera su desktop o tastiera esterna
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          return;
+        }
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName || '')) return;
         if (appState.activeTab !== 'feed') return;
+
         if (e.key === 'ArrowRight' || e.key === 'l' || e.key === 'L') {
           nextCard(false);
         } else if (e.key === 'ArrowLeft' || e.key === 'h' || e.key === 'H') {
           prevCard();
         } else if (e.key === 'r' || e.key === 'R') {
-          openRandomCard();
+          surpriseMe();
         }
       });
     }
 
-    // Avvio dell'applicazione al caricamento del documento
     window.addEventListener('DOMContentLoaded', () => {
       initEvents();
       render();
