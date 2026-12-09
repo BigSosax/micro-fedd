@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ALMANAC" />
-  <title>ALMANAC v3.0 — Scienza, Storia, Geografia e Geopolitica</title>
+  <title>ALMANAC v3.1 — Scienza, Storia, Geografia e Geopolitica</title>
 
   <!-- Tailwind CSS per layout responsivo e spaziatura -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -105,7 +105,7 @@
     }
 
     .safe-top {
-      padding-top: calc(var(--sat) + 12px);
+      padding-top: calc(var(--sat) + 10px);
       padding-left: calc(var(--sal) + 16px);
       padding-right: calc(var(--sar) + 16px);
     }
@@ -113,7 +113,7 @@
     .safe-main {
       padding-left: calc(var(--sal) + 16px);
       padding-right: calc(var(--sar) + 16px);
-      padding-bottom: calc(var(--sab) + 92px);
+      padding-bottom: calc(var(--sab) + 90px);
     }
 
     .safe-nav {
@@ -125,7 +125,7 @@
     @keyframes cardEnter {
       from {
         opacity: 0;
-        transform: translate3d(0, 7px, 0);
+        transform: translate3d(0, 6px, 0);
       }
       to {
         opacity: 1;
@@ -134,7 +134,7 @@
     }
 
     .anim-card {
-      animation: cardEnter 0.24s var(--ease-out) both;
+      animation: cardEnter 0.22s var(--ease-out) both;
       will-change: transform, opacity;
     }
 
@@ -149,8 +149,8 @@
 </head>
 <body class="bg-bg text-ink selection:bg-accent/25 selection:text-ink">
   <div id="app" class="almanac-wrap">
-    <!-- Intestazione fissa con logo geometrico, badge v3.0 e data reale del dispositivo -->
-    <header class="safe-top sticky top-0 z-20 bg-bg/92 backdrop-blur-md pb-3 border-b border-line/80">
+    <!-- Intestazione compatta con logo geometrico, badge v3.1 e data reale del dispositivo -->
+    <header class="safe-top sticky top-0 z-20 bg-bg/94 backdrop-blur-md pb-2.5 border-b border-line/80">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <!-- Icona SVG geometrica: bussola / meridiano -->
@@ -160,7 +160,7 @@
           </svg>
           <span class="text-[15px] font-bold tracking-wider text-ink">ALMANAC</span>
           <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-accent/15 text-accent border border-accent/30 shrink-0">
-            v3.0
+            v3.1
           </span>
         </div>
         <span id="device-date-badge" class="font-mono text-[12px] text-sub truncate tabular-nums"></span>
@@ -168,7 +168,7 @@
     </header>
 
     <!-- Area contenuti principale -->
-    <main id="main-content" class="safe-main flex-1 pt-3.5"></main>
+    <main id="main-content" class="safe-main flex-1 pt-3"></main>
 
     <!-- Notifica toast non invasiva -->
     <div
@@ -184,14 +184,14 @@
       </div>
     </div>
 
-    <!-- Barra di navigazione inferiore a portata di pollice -->
+    <!-- Barra di navigazione inferiore a portata di pollice (Feed, Salvati) -->
     <nav
       aria-label="Navigazione principale"
-      class="safe-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[393px] z-30 bg-bg/94 backdrop-blur-md border-t border-line pt-2"
+      class="safe-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[393px] z-30 bg-bg/95 backdrop-blur-md border-t border-line pt-2"
     >
       <div class="grid grid-cols-2 gap-2 bg-card p-1 rounded-2xl border border-line">
         <button
-          id="nav-almanac"
+          id="nav-feed"
           type="button"
           class="py-2.5 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98]"
         >
@@ -201,7 +201,7 @@
             <path d="M8 2v4"></path>
             <path d="M3 10h18"></path>
           </svg>
-          <span>Almanacco</span>
+          <span>Feed</span>
         </button>
 
         <button
@@ -222,13 +222,14 @@
   <script>
     /**
      * =========================================================================
-     * ALMANAC v3.0 — IN QUESTO GIORNO, SCIENZA, STORIA, GEOGRAFIA E GEOPOLITICA
-     * Calcolo dinamico degli anni rispetto all'anno reale del dispositivo.
+     * ALMANAC v3.1 — UN SINGOLO EVENTO PER DATA REALE + SCHEDE IN ALTO
+     * Fallback pulito al 9 dicembre 2026 se la data del dispositivo non e' valida.
      * =========================================================================
      */
 
-    const STORAGE_KEY = 'almanac_v3_iphone_state';
-    const APP_VERSION = 'v3.0';
+    const STORAGE_KEY = 'almanac_v31_iphone_state';
+    const APP_VERSION = 'v3.1';
+    const FALLBACK_DATE = { day: 9, month: 12, year: 2026 };
 
     const MONTHS = [
       { num: 1, name: 'Gennaio', short: 'Gen', days: 31 },
@@ -247,151 +248,165 @@
 
     const CATEGORIES = ['Tutte', 'Scienza', 'Storia', 'Geografia', 'Geopolitica'];
 
-    // Eventi storici indicizzati per "M-G" con confronto esplicito Prima / Dopo
-    const HISTORICAL_EVENTS = {
-      '12-9': [
-        {
-          id: 'ev-12-9-1',
-          year: 1968,
-          title: 'La "Mother of All Demos" di Douglas Engelbart',
-          detail: 'A San Francisco viene mostrata dal vivo una sessione di 90 minuti che riunisce mouse, ipertesto, finestre interattive e videoconferenza.',
-          before: 'Interfacce a schede perforate o telescriventi a riga di comando senza puntamento diretto.',
-          after: 'Nasce l’interazione grafica e collaborativa che guida computer, finestre e lavoro digitale.',
-          place: 'San Francisco, Stati Uniti'
-        },
-        {
-          id: 'ev-12-9-2',
-          year: 1990,
-          title: 'Lech Wałęsa eletto presidente della Polonia',
-          detail: 'Il sindacalista leader di Solidarność vince le prime elezioni presidenziali dirette dopo la fine del sistema monopartitico.',
-          before: 'Stato a partito unico allineato al Patto di Varsavia e controllo centralizzato.',
-          after: 'Transizione costituzionale verso istituzioni democratiche e integrazione europea.',
-          place: 'Varsavia, Polonia'
-        },
-        {
-          id: 'ev-12-9-3',
-          year: 1961,
-          title: 'Indipendenza del Tanganika dal Regno Unito',
-          detail: 'Sotto la guida di Julius Nyerere il territorio ottiene l’indipendenza e nel 1964 si unisce a Zanzibar nella Repubblica Unita di Tanzania.',
-          before: 'Amministrazione coloniale britannica e frammentazione territoriale.',
-          after: 'Nuovo Stato sovrano dell’Africa orientale e unificazione con Zanzibar.',
-          place: 'Dar es Salaam, Tanzania'
-        },
-        {
-          id: 'ev-12-9-4',
-          year: 2006,
-          title: 'Accordo di regolazione e governance dei contenuti digitali in rete',
-          detail: 'Il dibattito su indicizzazione, copyright e responsabilità delle piattaforme accelera le prime regole moderne sulla distribuzione dell’informazione online.',
-          before: 'Crescita rapida dei motori di ricerca e degli archivi digitali con regole ancora frammentate.',
-          after: 'Maggiore attenzione a licenze, trasparenza dei risultati e tutele editoriali.',
-          place: 'Ambito digitale globale'
-        }
-      ],
-      '1-1': [
-        {
-          id: 'ev-1-1-1',
-          year: 2002,
-          title: 'Entrata in circolazione delle banconote e monete in euro',
-          detail: 'Dodici paesi dell’area euro avviano l’uso quotidiano della valuta comune fisica.',
-          before: 'Cambio valutario continuo e listini nazionali separati tra paesi confinanti.',
-          after: 'Unità monetaria condivisa per prezzi, viaggi e scambi commerciali nell’area euro.',
-          place: 'Area euro'
-        },
-        {
-          id: 'ev-1-1-2',
-          year: 1993,
-          title: 'Scioglimento pacifico della Cecoslovacchia',
-          detail: 'Repubblica Ceca e Slovacchia diventano due Stati sovrani distinti.',
-          before: 'Un unico Stato federale nato nel 1918 con equilibri interni complessi.',
-          after: 'Due ordinamenti indipendenti con percorsi autonomi verso UE e NATO.',
-          place: 'Praga / Bratislava'
-        }
-      ],
-      '4-25': [
-        {
-          id: 'ev-4-25-1',
-          year: 1974,
-          title: 'Rivoluzione dei garofani in Portogallo',
-          detail: 'Un’azione militare coordinata con il movimento dei capitani rovescia l’Estado Novo senza spargimento di sangue.',
-          before: 'Quasi mezzo secolo di regime autoritario, censura e guerre coloniali in Africa.',
-          after: 'Ritorno alle libertà civili, elezioni libere e decolonizzazione rapida.',
-          place: 'Lisbona, Portogallo'
-        },
-        {
-          id: 'ev-4-25-2',
-          year: 1953,
-          title: 'Modello della doppia elica del DNA su Nature',
-          detail: 'Viene descritta la struttura a doppio filamento complementare che spiega la replicazione dell’informazione genetica.',
-          before: 'Funzione chimica del materiale ereditario ancora non chiarita a livello molecolare.',
-          after: 'Base della genetica molecolare, del sequenziamento e delle biotecnologie.',
-          place: 'Cambridge, Regno Unito'
-        }
-      ],
-      '7-20': [
-        {
-          id: 'ev-7-20-1',
-          year: 1969,
-          title: 'Primo allunaggio con equipaggio dell’Apollo 11',
-          detail: 'Il modulo lunare Eagle scende nel Mare della Tranquillità mentre il modulo di comando resta in orbita lunare.',
-          before: 'Esplorazione spaziale limitata a orbita terrestre e sonde automatiche.',
-          after: 'Primo sbarco umano su un altro corpo celeste e rientro sicuro con campioni lunari.',
-          place: 'Mare della Tranquillità, Luna'
-        }
-      ],
-      '11-9': [
-        {
-          id: 'ev-11-9-1',
-          year: 1989,
-          title: 'Caduta del muro di Berlino',
-          detail: 'I punti di passaggio tra Berlino Est e Berlino Ovest vengono aperti dopo settimane di manifestazioni.',
-          before: 'Città e continente divisi da barriere fisiche e controlli militari rigidi.',
-          after: 'Libera circolazione a Berlino e accelerazione verso la riunificazione tedesca.',
-          place: 'Berlino, Germania'
-        }
-      ]
+    // Un singolo evento storico mirato per ciascuna data chiave ("M-G")
+    const SINGLE_EVENTS_BY_DATE = {
+      '12-9': {
+        id: 'ev-12-9-1968',
+        year: 1968,
+        title: 'La "Mother of All Demos" di Douglas Engelbart',
+        detail: 'A San Francisco viene mostrata dal vivo una sessione di 90 minuti con mouse, ipertesto, finestre interattive e videoconferenza.',
+        before: 'Interfacce a riga di comando o schede senza puntamento diretto.',
+        after: 'Interazione grafica, finestre e lavoro collaborativo a distanza.',
+        place: 'San Francisco, Stati Uniti'
+      },
+      '1-1': {
+        id: 'ev-1-1-2002',
+        year: 2002,
+        title: 'Entrata in circolazione di banconote e monete in euro',
+        detail: 'Dodici paesi dell’area euro avviano l’uso quotidiano del contante nella valuta comune.',
+        before: 'Cambio valutario continuo e listini nazionali separati.',
+        after: 'Unità monetaria condivisa per prezzi, viaggi e scambi commerciali.',
+        place: 'Area euro'
+      },
+      '4-25': {
+        id: 'ev-4-25-1974',
+        year: 1974,
+        title: 'Rivoluzione dei garofani in Portogallo',
+        detail: 'Un’azione militare coordinata con il movimento dei capitani pone fine all’Estado Novo senza spargimento di sangue.',
+        before: 'Quasi mezzo secolo di regime autoritario, censura e guerre coloniali.',
+        after: 'Ritorno alle libertà civili, elezioni libere e decolonizzazione.',
+        place: 'Lisbona, Portogallo'
+      },
+      '7-20': {
+        id: 'ev-7-20-1969',
+        year: 1969,
+        title: 'Primo allunaggio con equipaggio dell’Apollo 11',
+        detail: 'Il modulo lunare Eagle scende nel Mare della Tranquillità mentre il modulo di comando resta in orbita lunare.',
+        before: 'Esplorazione spaziale limitata a orbita terrestre e sonde automatiche.',
+        after: 'Primo sbarco umano su un altro corpo celeste con rientro sicuro.',
+        place: 'Mare della Tranquillità, Luna'
+      },
+      '11-9': {
+        id: 'ev-11-9-1989',
+        year: 1989,
+        title: 'Caduta del muro di Berlino',
+        detail: 'I punti di passaggio tra Berlino Est e Berlino Ovest vengono aperti dopo settimane di manifestazioni.',
+        before: 'Città e continente divisi da barriere fisiche e controlli militari rigidi.',
+        after: 'Libera circolazione a Berlino e spinta decisiva verso la riunificazione.',
+        place: 'Berlino, Germania'
+      }
     };
 
-    const FALLBACK_EVENTS_BY_MONTH = {
-      12: [
-        {
-          id: 'ev-dec-a',
-          year: 1901,
-          title: 'Prima assegnazione dei premi Nobel a Stoccolma',
-          detail: 'Vengono conferiti i primi premi in fisica, chimica, medicina, letteratura e pace.',
-          before: 'Riconoscimenti scientifici spesso legati a corti, accademie o mecenati locali.',
-          after: 'Standard internazionale periodico per la ricerca e l’impegno civile.',
-          place: 'Stoccolma, Svezia'
-        },
-        {
-          id: 'ev-dec-b',
-          year: 1991,
-          title: 'Fine formale dell’Unione Sovietica',
-          detail: 'Si chiude l’assetto istituzionale dell’URSS dopo gli accordi di fine anno.',
-          before: 'Contrapposizione bipolare permanente tra blocco sovietico e blocco occidentale.',
-          after: 'Quindici Stati indipendenti e nuova mappa strategica in Europa e Asia centrale.',
-          place: 'Eurasia'
-        }
-      ],
-      default: [
-        {
-          id: 'ev-gen-a',
-          year: 1957,
-          title: 'Lancio del satellite Sputnik 1',
-          detail: 'Il primo oggetto artificiale entra in orbita terrestre bassa trasmettendo segnali radio.',
-          before: 'Nessun mezzo umano in orbita attorno alla Terra.',
-          after: 'Avvio dell’era spaziale, delle telecomunicazioni satellitari e dell’osservazione orbitale.',
-          place: 'Orbita terrestre bassa'
-        },
-        {
-          id: 'ev-gen-b',
-          year: 1945,
-          title: 'Entrata in vigore della Carta delle Nazioni Unite',
-          detail: 'Nasce un’organizzazione multilaterale permanente dedicata a pace, diritto internazionale e cooperazione.',
-          before: 'Collasso della Società delle Nazioni e devastazione del secondo conflitto mondiale.',
-          after: 'Quadro diplomatico globale per dispute internazionali, aiuti e standard condivisi.',
-          place: 'New York, Stati Uniti'
-        }
-      ]
+    // Un singolo evento per ciascun mese come fallback per le date non elencate sopra
+    const SINGLE_FALLBACK_BY_MONTH = {
+      1: {
+        id: 'ev-m-1',
+        year: 1993,
+        title: 'Scioglimento pacifico della Cecoslovacchia',
+        detail: 'Repubblica Ceca e Slovacchia diventano due Stati sovrani indipendenti.',
+        before: 'Un unico Stato federale nato nel 1918 con equilibri interni complessi.',
+        after: 'Due ordinamenti autonomi con percorsi distinti nell’Europa centrale.',
+        place: 'Praga / Bratislava'
+      },
+      2: {
+        id: 'ev-m-2',
+        year: 1990,
+        title: 'Scarcerazione di Nelson Mandela',
+        detail: 'Dopo 27 anni di detenzione inizia la fase finale del negoziato per superare l’apartheid.',
+        before: 'Segregazione istituzionale e limitazione dei diritti civili della maggioranza.',
+        after: 'Transizione verso elezioni a suffragio universale e costituzione democratica.',
+        place: 'Città del Capo, Sudafrica'
+      },
+      3: {
+        id: 'ev-m-3',
+        year: 1957,
+        title: 'Firma dei Trattati di Roma',
+        detail: 'Sei paesi europei firmano l’accordo che istituisce la Comunità economica europea (CEE).',
+        before: 'Cooperazione settoriale limitata a carbone e acciaio.',
+        after: 'Mercato comune europeo e base istituzionale dell’integrazione odierna.',
+        place: 'Roma, Italia'
+      },
+      4: {
+        id: 'ev-m-4',
+        year: 1953,
+        title: 'Modello della doppia elica del DNA su Nature',
+        detail: 'Viene descritta la struttura a doppio filamento complementare che spiega la replicazione genetica.',
+        before: 'Meccanismo molecolare della trasmissione ereditaria ancora da chiarire.',
+        after: 'Base della genetica molecolare, del sequenziamento e delle biotecnologie.',
+        place: 'Cambridge, Regno Unito'
+      },
+      5: {
+        id: 'ev-m-5',
+        year: 1994,
+        title: 'Apertura del tunnel della Manica al traffico ferroviario',
+        detail: 'Il collegamento sottomarino unisce per via ferroviaria la Gran Bretagna all’Europa continentale.',
+        before: 'Attraversamento della Manica affidato solo a traghetti, aerei o navi.',
+        after: 'Collegamento ferroviario diretto ad alta velocità tra Londra e il continente.',
+        place: 'Stretto di Dover / Calais'
+      },
+      6: {
+        id: 'ev-m-6',
+        year: 1948,
+        title: 'Avvio del ponte aereo di Berlino',
+        detail: 'Viene organizzato un rifornimento aereo su larga scala per sostenere Berlino Ovest durante il blocco.',
+        before: 'Accessi terrestri bloccati e città isolata dai rifornimenti via terra.',
+        after: 'Dimostrazione logistica di rifornimento aereo continuo su scala urbana.',
+        place: 'Berlino, Germania'
+      },
+      7: {
+        id: 'ev-m-7',
+        year: 1969,
+        title: 'Primo allunaggio con equipaggio dell’Apollo 11',
+        detail: 'Il modulo lunare Eagle scende sulla superficie lunare mentre il modulo di comando resta in orbita.',
+        before: 'Esplorazione spaziale limitata a orbita terrestre e sonde automatiche.',
+        after: 'Primo sbarco umano su un altro corpo celeste e rientro con campioni.',
+        place: 'Mare della Tranquillità, Luna'
+      },
+      8: {
+        id: 'ev-m-8',
+        year: 1991,
+        title: 'Riaffermazione dell’indipendenza dell’Estonia',
+        detail: 'Il parlamento estone riafferma la sovranità statale nel contesto della fine dell’URSS.',
+        before: 'Annessione all’Unione Sovietica dal 1940 e controllo esterno.',
+        after: 'Ripristino della sovranità statale e integrazione europea e baltica.',
+        place: 'Tallinn, Estonia'
+      },
+      9: {
+        id: 'ev-m-9',
+        year: 1928,
+        title: 'Scoperta della penicillina da parte di Alexander Fleming',
+        detail: 'Viene osservata l’azione antibatterica prodotta dalla muffa Penicillium notatum su una coltura.',
+        before: 'Infezioni batteriche spesso letali senza terapie antibatteriche mirate.',
+        after: 'Avvio dell’era degli antibiotici in medicina clinica.',
+        place: 'Londra, Regno Unito'
+      },
+      10: {
+        id: 'ev-m-10',
+        year: 1957,
+        title: 'Lancio del satellite Sputnik 1',
+        detail: 'Il primo oggetto artificiale entra in orbita terrestre bassa trasmettendo segnali radio.',
+        before: 'Nessun mezzo umano in orbita attorno alla Terra.',
+        after: 'Avvio dell’era spaziale, telecomunicazioni satellitari e osservazione orbitale.',
+        place: 'Orbita terrestre bassa'
+      },
+      11: {
+        id: 'ev-m-11',
+        year: 1989,
+        title: 'Caduta del muro di Berlino',
+        detail: 'I varchi tra Berlino Est e Berlino Ovest vengono aperti dopo settimane di proteste.',
+        before: 'Divisione fisica della città e controlli militari rigidi.',
+        after: 'Libera circolazione a Berlino e accelerazione verso la riunificazione.',
+        place: 'Berlino, Germania'
+      },
+      12: {
+        id: 'ev-m-12',
+        year: 1901,
+        title: 'Prima assegnazione dei premi Nobel a Stoccolma',
+        detail: 'Vengono conferiti i primi riconoscimenti in fisica, chimica, medicina, letteratura e pace.',
+        before: 'Premi scientifici e civili spesso legati a corti, accademie o mecenati locali.',
+        after: 'Standard internazionale periodico per la ricerca e l’impegno civile.',
+        place: 'Stoccolma, Svezia'
+      }
     };
 
     // Schede su Scienza, Storia, Geografia e Geopolitica con fatto essenziale, dettaglio e "Perché conta oggi"
@@ -402,8 +417,8 @@
         tag: 'Termodinamica',
         title: 'Direzione spontanea del calore e secondo principio',
         essentialFact: 'Il calore passa spontaneamente solo dai corpi più caldi a quelli più freddi.',
-        detail: 'In un sistema isolato l’entropia complessiva non diminuisce: l’energia tende a disperdersi e nessuna macchina termica reale può convertire il 100% del calore assorbito in lavoro utile.',
-        whyToday: 'Spiega i limiti fisici all’efficienza di motori, data center e sistemi di raffreddamento.'
+        detail: 'In un sistema isolato l’entropia complessiva non diminuisce: l’energia tende a disperdersi e nessuna macchina termica reale converte il 100% del calore assorbito in lavoro utile.',
+        whyToday: 'Impone limiti fisici reali all’efficienza di motori, data center e sistemi di raffreddamento.'
       },
       {
         id: 'c-sci-2',
@@ -411,53 +426,53 @@
         tag: 'Astrofisica',
         title: 'La velocità finita della luce trasforma lo spazio in passato',
         essentialFact: 'Osservare un oggetto lontano significa vederlo com’era quando la luce è partita.',
-        detail: 'La luce impiega circa 8 minuti per arrivare dal Sole alla Terra e oltre 2,5 milioni di anni dalla galassia di Andromeda: più guardiamo in profondità, più il tempo di viaggio è lungo.',
-        whyToday: 'Permette ai telescopi di ricostruire l’evoluzione delle galassie e impone latenze reali nelle comunicazioni spaziali.'
+        detail: 'La luce impiega circa 8 minuti dal Sole alla Terra e oltre 2,5 milioni di anni da Andromeda: più è grande la distanza, più è lungo il tempo di viaggio del segnale.',
+        whyToday: 'Consente ai telescopi di osservare epoche cosmiche passate e determina latenze nello spazio.'
       },
       {
         id: 'c-sci-3',
         category: 'Scienza',
         tag: 'Neurobiologia',
         title: 'Conduzione saltatoria e guaina mielinica',
-        essentialFact: 'La mielina isola l’assone e fa "saltare" l’impulso nervoso da un nodo di Ranvier all’altro.',
-        detail: 'Invece di propagarsi con continuità lungo tutta la membrana, il potenziale d’azione si rigenera nei brevi tratti scoperti, aumentando velocità e risparmio energetico.',
-        whyToday: 'Chiarisce perché i riflessi rapidi dipendono dall’integrità delle guaine mieliniche.'
+        essentialFact: 'La mielina isola l’assone e fa "saltare" l’impulso tra i nodi di Ranvier.',
+        detail: 'Il segnale si rigenera solo nei brevi tratti scoperti, velocizzando la trasmissione nervosa e riducendo il dispendio energetico rispetto a una propagazione continua.',
+        whyToday: 'Chiarisce il ruolo della mielina nella rapidità dei riflessi e nella salute del sistema nervoso.'
       },
       {
         id: 'c-sto-1',
         category: 'Storia',
         tag: 'Mesopotamia',
-        title: 'La scrittura nasce per la contabilità prima che per il racconto',
+        title: 'La scrittura nasce per la contabilità prima del racconto',
         essentialFact: 'Le prime tavolette registravano quantità, beni, razioni e scambi economici.',
-        detail: 'Nei grandi centri amministrativi del Vicino Oriente antico, segni impressi sull’argilla servivano a tracciare raccolti, greggi e tributi prima che comparissero testi letterari o codici estesi.',
-        whyToday: 'Mostra come la registrazione affidabile dei dati sia alla base di amministrazione, fisco e mercati.'
+        detail: 'Nei grandi centri amministrativi del Vicino Oriente antico, i segni sull’argilla servivano a tracciare raccolti, greggi e tributi prima della diffusione di testi letterari.',
+        whyToday: 'Mostra come la registrazione verificabile dei dati sorregga fisco, amministrazione e mercati.'
       },
       {
         id: 'c-sto-2',
         category: 'Storia',
         tag: 'Stampa a caratteri mobili',
-        title: 'Riprodurre testi identici riduce il costo della conoscenza',
-        essentialFact: 'I caratteri mobili componibili abbassano tempo e costo per produrre copie uniformi.',
-        detail: 'A metà Quattrocento in Europa la stampa moltiplica libri, mappe e trattati identici, facilitando il confronto tra osservazioni e la diffusione rapida di nuove idee.',
-        whyToday: 'È il precedente storico di ogni tecnologia che abbatte il costo di copia e distribuzione dell’informazione.'
+        title: 'Copie identiche riducono il costo della conoscenza',
+        essentialFact: 'I caratteri mobili componibili abbattono tempo e costo per produrre testi uniformi.',
+        detail: 'A metà Quattrocento in Europa la stampa diffonde libri, mappe e trattati identici, rendendo più semplice confrontare osservazioni e far circolare idee.',
+        whyToday: 'È il precedente storico di ogni tecnologia che riduce il costo di copia e distribuzione.'
       },
       {
         id: 'c-sto-3',
         category: 'Storia',
         tag: 'Trasporti e tempo',
         title: 'Le ferrovie impongono il coordinamento degli orari',
-        essentialFact: 'La circolazione ferroviaria su binari condivisi richiede un tempo uniforme lungo le tratte.',
-        detail: 'Quando i treni collegano città distanti in poche ore, l’ora solare locale diventa un rischio per coincidenze e sicurezza, spingendo verso fusi e orari standardizzati.',
-        whyToday: 'La sincronizzazione temporale resta vitale per trasporti, reti elettriche e transazioni digitali.'
+        essentialFact: 'La circolazione su binari condivisi richiede un tempo uniforme lungo le tratte.',
+        detail: 'Quando i treni collegano città distanti in poche ore, l’ora solare locale crea rischi per coincidenze e sicurezza, spingendo verso orari standardizzati.',
+        whyToday: 'La sincronizzazione temporale resta essenziale per trasporti, reti elettriche e sistemi digitali.'
       },
       {
         id: 'c-geo-1',
         category: 'Geografia',
         tag: 'Climatologia',
-        title: 'L’effetto ombra pluviometrica dietro i rilievi',
-        essentialFact: 'I versanti sopravento ricevono più precipitazioni mentre quelli sottovento restano più asciutti.',
-        detail: 'L’aria umida che sale lungo una catena montuosa si raffredda, condensa e rilascia umidità; scendendo sul lato opposto, si scalda e si secca.',
-        whyToday: 'Spiega contrasti idrici e agricoli netti anche a poche decine di chilometri di distanza.'
+        title: 'Effetto ombra pluviometrica dietro i rilievi',
+        essentialFact: 'I versanti sopravento ricevono più piogge mentre quelli sottovento restano più asciutti.',
+        detail: 'L’aria umida che sale lungo una montagna si raffredda, condensa e rilascia umidità; scendendo sul lato opposto, si scalda e si secca.',
+        whyToday: 'Spiega contrasti idrici e agricoli netti anche a poche decine di chilometri.'
       },
       {
         id: 'c-geo-2',
@@ -465,8 +480,8 @@
         tag: 'Idrografia',
         title: 'Spartiacque e separazione dei bacini fluviali',
         essentialFact: 'Uno spartiacque è la linea di cresta che divide due bacini idrografici contigui.',
-        detail: 'Determina verso quale rete fluviale o mare defluiscono le acque piovane e di fusione nivale, definendo sistemi idrologici distinti.',
-        whyToday: 'Guida la gestione delle risorse idriche, la prevenzione delle piene e la tutela ambientale a monte e a valle.'
+        detail: 'Stabilisce verso quale rete fluviale o mare defluiscono acque piovane e fusione nivale, separando sistemi idrologici distinti.',
+        whyToday: 'Guida gestione idrica, prevenzione delle piene e tutela ambientale tra monte e valle.'
       },
       {
         id: 'c-geo-3',
@@ -474,17 +489,17 @@
         tag: 'Cartografia',
         title: 'Ogni carta geografica compromette almeno una proprietà',
         essentialFact: 'Appiattire una sfera su un piano comporta sempre una distorsione geometrica.',
-        detail: 'Una proiezione può preservare meglio le aree, oppure gli angoli locali o le distanze lungo certe direttrici, ma non tutte insieme su tutta la superficie terrestre.',
-        whyToday: 'Evita errori di lettura quando si confrontano dimensioni reali dei territori o rotte su mappe piane.'
+        detail: 'Una proiezione può tutelare meglio le aree, oppure gli angoli locali o certe distanze, ma non tutte le proprietà insieme su tutta la Terra.',
+        whyToday: 'Aiuta a evitare errori di scala quando si confrontano estensioni reali o rotte su mappe piane.'
       },
       {
         id: 'c-geop-1',
         category: 'Geopolitica',
         tag: 'Rotte marittime',
-        title: 'Stretti e canali come colli di bottiglia del commercio',
-        essentialFact: 'Gran parte del commercio globale passa per corridoi marittimi ristretti e canali.',
-        detail: 'Stretti come Hormuz, Bab el-Mandeb o Malacca e canali artificiali concentrano flussi di energia e merci: tensioni locali o blocchi allungano tempi e costi di spedizione.',
-        whyToday: 'Incide direttamente su prezzi energetici, scorte industriali e affidabilità delle catene di fornitura.'
+        title: 'Stretti e canali come colli di bottiglia commerciali',
+        essentialFact: 'Gran parte del commercio globale attraversa corridoi marittimi ristretti e canali.',
+        detail: 'Stretti come Hormuz, Bab el-Mandeb o Malacca e canali artificiali concentrano flussi di energia e merci: blocchi o tensioni allungano tempi e costi.',
+        whyToday: 'Incide su prezzi energetici, scorte industriali e affidabilità delle catene di fornitura.'
       },
       {
         id: 'c-geop-2',
@@ -492,8 +507,8 @@
         tag: 'Filiere strategiche',
         title: 'Estrazione, raffinazione e manifattura non coincidono',
         essentialFact: 'Il controllo di una filiera dipende spesso dalle fasi di lavorazione intermedia.',
-        detail: 'Per minerali critici e semiconduttori, avere risorse grezze o progettare un chip non basta senza gli impianti di raffinazione, litografia o assemblaggio specialistico.',
-        whyToday: 'Determina le priorità di politica industriale, diversificazione dei fornitori e autonomia tecnologica.'
+        detail: 'Per minerali critici e semiconduttori, avere risorse grezze o progettare un chip non basta senza raffinazione, litografia o assemblaggio specialistico.',
+        whyToday: 'Orienta politica industriale, diversificazione dei fornitori e autonomia tecnologica.'
       },
       {
         id: 'c-geop-3',
@@ -501,58 +516,80 @@
         tag: 'Diritto del mare',
         title: 'Zona Economica Esclusiva e libertà di navigazione',
         essentialFact: 'Entro 200 miglia nautiche dalla costa lo Stato ha diritti economici sulle risorse marine.',
-        detail: 'La Convenzione UNCLOS riconosce allo Stato costiero diritti sovrani su pesca, fondali ed energia nella ZEE, mantenendo però regole specifiche sulla navigazione internazionale.',
-        whyToday: 'È al centro delle dispute su fondali, cavi sottomarini, risorse energetiche e pattugliamenti navali.'
+        detail: 'La Convenzione UNCLOS assegna allo Stato costiero diritti su pesca, fondali ed energia nella ZEE, mantenendo regole specifiche sulla navigazione internazionale.',
+        whyToday: 'È centrale nelle questioni su fondali, cavi sottomarini, energia offshore e rotte navali.'
       }
     ];
 
-    function getDeviceDate() {
-      const now = new Date();
+    function getCurrentDeviceDate() {
+      try {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+
+        if (!Number.isInteger(year) || year < 1970 || year > 2100) {
+          return { ...FALLBACK_DATE };
+        }
+        if (!Number.isInteger(month) || month < 1 || month > 12) {
+          return { ...FALLBACK_DATE };
+        }
+        const maxDays = MONTHS[month - 1].days;
+        if (!Number.isInteger(day) || day < 1 || day > maxDays) {
+          return { ...FALLBACK_DATE };
+        }
+
+        return { day, month, year };
+      } catch (err) {
+        return { ...FALLBACK_DATE };
+      }
+    }
+
+    function getSingleEventForCurrentDate() {
+      const { day, month } = getCurrentDeviceDate();
+      const key = `${month}-${day}`;
+      if (SINGLE_EVENTS_BY_DATE[key]) {
+        return SINGLE_EVENTS_BY_DATE[key];
+      }
+      const fallback = SINGLE_FALLBACK_BY_MONTH[month] || SINGLE_FALLBACK_BY_MONTH[12];
       return {
-        day: now.getDate(),
-        month: now.getMonth() + 1,
-        year: now.getFullYear()
+        ...fallback,
+        id: `${fallback.id}-${month}-${day}`
       };
     }
 
+    function formatYearsElapsed(eventYear) {
+      const currentYear = getCurrentDeviceDate().year;
+      const diff = currentYear - Number(eventYear);
+      if (diff <= 0) return `Stesso anno (${currentYear})`;
+      return `${diff} ${diff === 1 ? 'anno fa' : 'anni fa'}`;
+    }
+
     function loadState() {
-      const today = getDeviceDate();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           return {
-            view: 'almanac',
+            view: 'feed',
             category: 'Tutte',
             search: '',
-            selectedMonth: today.month,
-            selectedDay: Math.min(today.day, MONTHS[today.month - 1].days),
-            savedIds: ['ev-12-9-1', 'c-sci-1', 'c-geop-1'],
+            savedIds: ['ev-12-9-1968', 'c-sci-1'],
             readIds: []
           };
         }
         const parsed = JSON.parse(raw);
-        const m = Number(parsed.selectedMonth);
-        const validMonth = m >= 1 && m <= 12 ? m : today.month;
-        const maxD = MONTHS[validMonth - 1].days;
-        const d = Number(parsed.selectedDay);
-        const validDay = d >= 1 && d <= maxD ? d : Math.min(today.day, maxD);
-
         return {
-          view: parsed.view === 'saved' ? 'saved' : 'almanac',
+          view: parsed.view === 'saved' ? 'saved' : 'feed',
           category: CATEGORIES.includes(parsed.category) ? parsed.category : 'Tutte',
           search: typeof parsed.search === 'string' ? parsed.search : '',
-          selectedMonth: validMonth,
-          selectedDay: validDay,
           savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds.map(String) : [],
           readIds: Array.isArray(parsed.readIds) ? parsed.readIds.map(String) : []
         };
       } catch (err) {
         return {
-          view: 'almanac',
+          view: 'feed',
           category: 'Tutte',
           search: '',
-          selectedMonth: today.month,
-          selectedDay: Math.min(today.day, MONTHS[today.month - 1].days),
           savedIds: [],
           readIds: []
         };
@@ -565,8 +602,6 @@
           view: state.view,
           category: state.category,
           search: state.search,
-          selectedMonth: state.selectedMonth,
-          selectedDay: state.selectedDay,
           savedIds: state.savedIds,
           readIds: state.readIds
         }));
@@ -598,27 +633,7 @@
       toastTimer = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
         toast.classList.add('opacity-0', 'translate-y-2');
-      }, 1700);
-    }
-
-    function getEventsForDate(month, day) {
-      const key = `${month}-${day}`;
-      if (HISTORICAL_EVENTS[key]) {
-        return HISTORICAL_EVENTS[key];
-      }
-      const pool = FALLBACK_EVENTS_BY_MONTH[month] || FALLBACK_EVENTS_BY_MONTH.default;
-      return pool.map((ev, idx) => ({
-        ...ev,
-        id: `${ev.id}-${month}-${day}-${idx}`,
-        detail: `${ev.detail} (Riferimento d’almanacco per il ${day} ${MONTHS[month - 1].name.toLowerCase()}.)`
-      }));
-    }
-
-    function formatYearsAgo(eventYear) {
-      const currentYear = getDeviceDate().year;
-      const diff = currentYear - Number(eventYear);
-      if (diff <= 0) return `Stesso anno (${currentYear})`;
-      return `${diff} ${diff === 1 ? 'anno fa' : 'anni fa'} · vs ${currentYear}`;
+      }, 1600);
     }
 
     function toggleSaved(id) {
@@ -628,7 +643,7 @@
         showToast('Rimosso dai salvati');
       } else {
         state.savedIds.unshift(id);
-        showToast('Salvato sul dispositivo');
+        showToast('Salvato');
       }
       saveState();
       render();
@@ -654,24 +669,13 @@
       showToast('Stato "Già letta" azzerato');
     }
 
-    function pickRandomDate() {
-      const mIndex = Math.floor(Math.random() * MONTHS.length);
-      const monthObj = MONTHS[mIndex];
-      const day = Math.floor(Math.random() * monthObj.days) + 1;
-      state.selectedMonth = monthObj.num;
-      state.selectedDay = day;
-      saveState();
-      render();
-      showToast(`Data casuale: ${day} ${monthObj.name}`);
-    }
-
     function renderBookmarkBtn(id) {
       const isSaved = state.savedIds.includes(id);
       return `
         <button
           type="button"
           data-save="${esc(id)}"
-          aria-label="${isSaved ? 'Rimuovi dai salvati' : 'Salva elemento'}"
+          aria-label="${isSaved ? 'Rimuovi dai salvati' : 'Salva'}"
           aria-pressed="${isSaved}"
           class="save-btn shrink-0 w-9 h-9 rounded-xl border flex items-center justify-center transition active:scale-95 ${
             isSaved
@@ -686,132 +690,45 @@
       `;
     }
 
-    function renderOnThisDay() {
-      const monthObj = MONTHS[state.selectedMonth - 1];
-      const maxDays = monthObj.days;
-      if (state.selectedDay > maxDays) state.selectedDay = maxDays;
+    // Blocco compatto "In questo giorno" con un singolo evento storico della data corrente
+    function renderCompactOnThisDay() {
+      const today = getCurrentDeviceDate();
+      const monthName = MONTHS[today.month - 1].name.toLowerCase();
+      const ev = getSingleEventForCurrentDate();
 
-      const today = getDeviceDate();
-      const isToday = state.selectedMonth === today.month && state.selectedDay === today.day;
-      const events = getEventsForDate(state.selectedMonth, state.selectedDay);
-
-      const dayOptions = Array.from({ length: maxDays }, (_, i) => {
-        const d = i + 1;
-        return `<option value="${d}" ${d === state.selectedDay ? 'selected' : ''}>${d}</option>`;
-      }).join('');
-
-      const monthOptions = MONTHS.map(m =>
-        `<option value="${m.num}" ${m.num === state.selectedMonth ? 'selected' : ''}>${m.name}</option>`
-      ).join('');
-
-      const eventsHtml = events.map((ev, idx) => `
-        <article
-          style="animation-delay: ${idx * 30}ms;"
-          class="anim-card bg-surface/85 border border-line rounded-xl p-3.5"
-        >
-          <div class="flex items-start justify-between gap-2.5">
+      return `
+        <section aria-labelledby="otd-compact-title" class="anim-card bg-card border border-line rounded-2xl p-3 mb-3.5">
+          <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 text-[12px] mb-1">
-                <span class="font-mono font-semibold px-2 py-0.5 rounded-md bg-accent/15 text-accent tabular-nums">
-                  ${esc(ev.year)}
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono mb-0.5">
+                <span id="otd-compact-title" class="uppercase tracking-wider text-accent font-semibold">
+                  In questo giorno · ${today.day} ${esc(monthName)}
                 </span>
-                <span class="font-mono text-sub tabular-nums">
-                  ${esc(formatYearsAgo(ev.year))}
-                </span>
+                <span class="text-sub">·</span>
+                <span class="text-ink font-semibold tabular-nums">${esc(ev.year)}</span>
+                <span class="text-sub tabular-nums">(${esc(formatYearsElapsed(ev.year))})</span>
               </div>
-              <h3 class="text-[15.5px] font-semibold leading-snug text-ink">
+              <h2 class="text-[15px] font-semibold leading-snug text-ink">
                 ${esc(ev.title)}
-              </h3>
+              </h2>
             </div>
             ${renderBookmarkBtn(ev.id)}
           </div>
 
-          <p class="text-[14px] leading-[1.52] text-sub mt-2">
+          <p class="text-[13.5px] leading-[1.45] text-sub mt-1.5">
             ${esc(ev.detail)}
           </p>
 
-          <!-- Confronto Prima / Dopo -->
-          <div class="mt-2.5 pt-2.5 border-t border-line/80 grid grid-cols-1 gap-1.5 text-[13px]">
-            <div class="bg-card/80 border border-line/70 rounded-lg px-2.5 py-2">
-              <span class="font-mono text-[11px] uppercase tracking-wider text-sub block mb-0.5">Prima</span>
+          <!-- Confronto compatto Prima / Dopo -->
+          <div class="mt-2 pt-2 border-t border-line/75 grid grid-cols-1 gap-1 text-[12.5px]">
+            <div class="bg-surface/75 rounded-lg px-2.5 py-1.5 leading-snug">
+              <span class="font-mono text-[10.5px] uppercase tracking-wider text-sub mr-1.5">Prima:</span>
               <span class="text-ink/90">${esc(ev.before)}</span>
             </div>
-            <div class="bg-card/80 border border-accent/25 rounded-lg px-2.5 py-2">
-              <span class="font-mono text-[11px] uppercase tracking-wider text-accent block mb-0.5">Dopo</span>
+            <div class="bg-surface/75 border border-accent/20 rounded-lg px-2.5 py-1.5 leading-snug">
+              <span class="font-mono text-[10.5px] uppercase tracking-wider text-accent mr-1.5">Dopo:</span>
               <span class="text-ink">${esc(ev.after)}</span>
             </div>
-          </div>
-
-          <div class="mt-2 text-[12px] font-mono text-sub">
-            ${esc(ev.place)}
-          </div>
-        </article>
-      `).join('');
-
-      return `
-        <section aria-labelledby="otd-title" class="bg-card border border-line rounded-2xl p-3.5 mb-4">
-          <div class="flex items-start justify-between gap-2 mb-2.5">
-            <div class="min-w-0">
-              <div class="font-mono text-[11px] uppercase tracking-wider text-accent">
-                ${isToday ? 'In questo giorno · Oggi' : 'In questo giorno · Data scelta'}
-              </div>
-              <h2 id="otd-title" class="text-[17px] font-bold text-ink truncate">
-                ${state.selectedDay} ${monthObj.name}
-              </h2>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${
-                !isToday
-                  ? `<button
-                       id="btn-today"
-                       type="button"
-                       class="px-2.5 py-1.5 rounded-lg bg-surface border border-line text-[12px] font-semibold text-accent hover:border-accent transition active:scale-95"
-                     >
-                       Oggi
-                     </button>`
-                  : ''
-              }
-              <button
-                id="btn-random-date"
-                type="button"
-                class="px-2.5 py-1.5 rounded-lg bg-surface border border-line text-[12px] font-semibold text-ink hover:border-accent transition active:scale-95 flex items-center gap-1"
-              >
-                <svg class="w-3.5 h-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="16 3 21 3 21 8"></polyline>
-                  <line x1="4" y1="20" x2="21" y2="3"></line>
-                  <polyline points="21 16 21 21 16 21"></polyline>
-                  <line x1="15" y1="15" x2="21" y2="21"></line>
-                  <line x1="4" y1="4" x2="9" y2="9"></line>
-                </svg>
-                <span>Casuale</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Selettore giorno e mese -->
-          <div class="grid grid-cols-2 gap-2 mb-3">
-            <label class="block">
-              <span class="sr-only">Seleziona giorno</span>
-              <select
-                id="select-day"
-                class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink focus:outline-none focus:border-accent"
-              >
-                ${dayOptions}
-              </select>
-            </label>
-            <label class="block">
-              <span class="sr-only">Seleziona mese</span>
-              <select
-                id="select-month"
-                class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink focus:outline-none focus:border-accent"
-              >
-                ${monthOptions}
-              </select>
-            </label>
-          </div>
-
-          <div class="space-y-2.5">
-            ${eventsHtml}
           </div>
         </section>
       `;
@@ -821,7 +738,7 @@
       const isRead = state.readIds.includes(card.id);
       return `
         <article
-          style="animation-delay: ${Math.min(idx * 25, 160)}ms;"
+          style="animation-delay: ${Math.min(idx * 20, 140)}ms;"
           class="anim-card bg-card border rounded-2xl p-3.5 transition ${
             isRead ? 'border-line/70 opacity-80' : 'border-line'
           }"
@@ -848,24 +765,24 @@
           </div>
 
           <!-- Fatto essenziale -->
-          <div class="mt-2.5 bg-surface/80 border border-line/80 rounded-xl px-3 py-2 text-[13.5px] font-medium text-ink">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-accent block mb-0.5">Fatto essenziale</span>
+          <div class="mt-2 bg-surface/85 border border-line/80 rounded-xl px-3 py-2 text-[13.5px] font-medium text-ink">
+            <span class="font-mono text-[10.5px] uppercase tracking-wider text-accent block mb-0.5">Fatto essenziale</span>
             <span>${esc(card.essentialFact)}</span>
           </div>
 
           <!-- Dettaglio concreto -->
-          <p class="text-[14px] leading-[1.55] text-sub mt-2.5">
+          <p class="text-[14px] leading-[1.52] text-sub mt-2">
             ${esc(card.detail)}
           </p>
 
           <!-- Perché conta oggi -->
-          <div class="mt-2.5 pt-2.5 border-t border-line/80 text-[13px] text-ink/95">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-accent mr-1.5">Perché conta oggi:</span>
+          <div class="mt-2 pt-2 border-t border-line/80 text-[13px] text-ink/95">
+            <span class="font-mono text-[10.5px] uppercase tracking-wider text-accent mr-1.5">Perché conta oggi:</span>
             <span>${esc(card.whyToday)}</span>
           </div>
 
           <!-- Azione discreta Già letta -->
-          <div class="mt-3 flex items-center justify-end">
+          <div class="mt-2.5 flex items-center justify-end">
             <button
               type="button"
               data-read="${esc(card.id)}"
@@ -920,7 +837,7 @@
       });
     }
 
-    function renderAlmanacView(main) {
+    function renderFeedView(main) {
       const filteredCards = getFilteredCards();
       const readCount = CARDS.filter(c => state.readIds.includes(c.id)).length;
 
@@ -942,16 +859,16 @@
       }).join('');
 
       main.innerHTML = `
-        ${renderOnThisDay()}
+        ${renderCompactOnThisDay()}
 
         <section aria-labelledby="cards-heading">
           <div class="flex items-center justify-between gap-2 mb-2">
             <div>
-              <h2 id="cards-heading" class="text-[17px] font-bold text-ink">
+              <h1 id="cards-heading" class="text-[17px] font-bold text-ink leading-tight">
                 Schede di approfondimento
-              </h2>
+              </h1>
               <div class="font-mono text-[11px] text-sub tabular-nums">
-                Lette: ${readCount}/${CARDS.length} · Visibili: ${filteredCards.length}
+                Lette: ${readCount}/${CARDS.length} · Mostrate: ${filteredCards.length}
               </div>
             </div>
             ${
@@ -968,7 +885,7 @@
           </div>
 
           <!-- Ricerca rapida -->
-          <div class="relative mb-2.5">
+          <div class="relative mb-2">
             <svg class="w-4 h-4 text-sub absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -977,7 +894,7 @@
               id="search-input"
               type="search"
               value="${esc(state.search)}"
-              placeholder="Cerca tema, fatto o parola chiave..."
+              placeholder="Cerca tema o parola chiave..."
               aria-label="Cerca nelle schede"
               class="w-full bg-card border border-line rounded-xl pl-9 pr-9 py-2 text-ink placeholder:text-sub/70 focus:outline-none focus:border-accent"
             />
@@ -999,7 +916,7 @@
           </div>
 
           <!-- Filtri per categoria -->
-          <div role="group" aria-label="Filtra schede per categoria" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+          <div role="group" aria-label="Filtra schede per categoria" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5 mb-3">
             ${filterChips}
           </div>
 
@@ -1025,32 +942,6 @@
       `;
 
       bindCardActions(main);
-
-      document.getElementById('select-month')?.addEventListener('change', (e) => {
-        const nextM = Number(e.target.value);
-        state.selectedMonth = nextM;
-        const maxD = MONTHS[nextM - 1].days;
-        if (state.selectedDay > maxD) state.selectedDay = maxD;
-        saveState();
-        render();
-      });
-
-      document.getElementById('select-day')?.addEventListener('change', (e) => {
-        state.selectedDay = Number(e.target.value);
-        saveState();
-        render();
-      });
-
-      document.getElementById('btn-today')?.addEventListener('click', () => {
-        const today = getDeviceDate();
-        state.selectedMonth = today.month;
-        state.selectedDay = Math.min(today.day, MONTHS[today.month - 1].days);
-        saveState();
-        render();
-        showToast('Tornato alla data di oggi');
-      });
-
-      document.getElementById('btn-random-date')?.addEventListener('click', pickRandomDate);
 
       document.getElementById('btn-reset-read')?.addEventListener('click', resetReadCards);
 
@@ -1096,18 +987,35 @@
       if (card) {
         return { kind: 'card', card };
       }
-      for (const [dateKey, list] of Object.entries(HISTORICAL_EVENTS)) {
-        const found = list.find(ev => ev.id === id);
-        if (found) {
+
+      for (const [dateKey, ev] of Object.entries(SINGLE_EVENTS_BY_DATE)) {
+        if (ev.id === id) {
           const [mStr, dStr] = dateKey.split('-');
           const mObj = MONTHS[Number(mStr) - 1];
           return {
             kind: 'event',
-            event: found,
+            event: ev,
             dateLabel: mObj ? `${Number(dStr)} ${mObj.name}` : dateKey
           };
         }
       }
+
+      for (const [mStr, baseEv] of Object.entries(SINGLE_FALLBACK_BY_MONTH)) {
+        const monthNum = Number(mStr);
+        const mObj = MONTHS[monthNum - 1];
+        if (!mObj) continue;
+        for (let d = 1; d <= mObj.days; d++) {
+          const candidateId = `${baseEv.id}-${monthNum}-${d}`;
+          if (candidateId === id) {
+            return {
+              kind: 'event',
+              event: { ...baseEv, id: candidateId },
+              dateLabel: `${d} ${mObj.name}`
+            };
+          }
+        }
+      }
+
       return null;
     }
 
@@ -1134,14 +1042,14 @@
             !items.length
               ? `<div class="bg-card border border-line rounded-2xl p-5 text-center">
                    <p class="text-[14px] text-sub mb-3">
-                     Nessun elemento salvato su questo dispositivo. Tocca l’icona segnalibro su una scheda o un anniversario.
+                     Nessun elemento salvato su questo dispositivo. Tocca il segnalibro su una scheda o sull’evento del giorno.
                    </p>
                    <button
-                     id="btn-go-almanac"
+                     id="btn-go-feed"
                      type="button"
                      class="px-4 py-2.5 rounded-xl bg-accent text-bg text-[14px] font-semibold active:scale-95 transition"
                    >
-                     Vai all’Almanacco
+                     Vai al Feed
                    </button>
                  </div>`
               : `<div class="space-y-3">
@@ -1152,7 +1060,7 @@
                      const ev = entry.event;
                      return `
                        <article
-                         style="animation-delay: ${Math.min(idx * 25, 160)}ms;"
+                         style="animation-delay: ${Math.min(idx * 20, 140)}ms;"
                          class="anim-card bg-card border border-line rounded-2xl p-3.5"
                        >
                          <div class="flex items-start justify-between gap-2.5">
@@ -1161,7 +1069,7 @@
                                <span class="font-semibold text-accent">${esc(entry.dateLabel)}</span>
                                <span class="text-sub">·</span>
                                <span class="font-mono text-ink tabular-nums">${esc(ev.year)}</span>
-                               <span class="font-mono text-sub tabular-nums">(${esc(formatYearsAgo(ev.year))})</span>
+                               <span class="font-mono text-sub tabular-nums">(${esc(formatYearsElapsed(ev.year))})</span>
                              </div>
                              <h3 class="text-[15.5px] font-semibold leading-snug text-ink">
                                ${esc(ev.title)}
@@ -1169,12 +1077,12 @@
                            </div>
                            ${renderBookmarkBtn(ev.id)}
                          </div>
-                         <p class="text-[14px] leading-[1.55] text-sub mt-2">
+                         <p class="text-[14px] leading-[1.52] text-sub mt-2">
                            ${esc(ev.detail)}
                          </p>
-                         <div class="mt-2.5 pt-2.5 border-t border-line/80 text-[13px] space-y-1">
-                           <div><span class="font-mono text-[11px] uppercase text-sub mr-1">Prima:</span><span class="text-ink/90">${esc(ev.before)}</span></div>
-                           <div><span class="font-mono text-[11px] uppercase text-accent mr-1">Dopo:</span><span class="text-ink">${esc(ev.after)}</span></div>
+                         <div class="mt-2 pt-2 border-t border-line/80 text-[12.5px] space-y-1">
+                           <div><span class="font-mono text-[10.5px] uppercase text-sub mr-1">Prima:</span><span class="text-ink/90">${esc(ev.before)}</span></div>
+                           <div><span class="font-mono text-[10.5px] uppercase text-accent mr-1">Dopo:</span><span class="text-ink">${esc(ev.after)}</span></div>
                          </div>
                        </article>
                      `;
@@ -1186,28 +1094,28 @@
 
       bindCardActions(main);
 
-      document.getElementById('btn-go-almanac')?.addEventListener('click', () => {
-        state.view = 'almanac';
+      document.getElementById('btn-go-feed')?.addEventListener('click', () => {
+        state.view = 'feed';
         saveState();
         render();
       });
     }
 
     function updateChrome() {
-      const today = getDeviceDate();
+      const today = getCurrentDeviceDate();
       const mObj = MONTHS[today.month - 1];
       const badge = document.getElementById('device-date-badge');
       if (badge) {
         badge.textContent = `${today.day} ${mObj.short} ${today.year}`;
       }
 
-      const navAlmanac = document.getElementById('nav-almanac');
+      const navFeed = document.getElementById('nav-feed');
       const navSaved = document.getElementById('nav-saved');
       const savedCountEl = document.getElementById('nav-saved-count');
 
-      if (navAlmanac) {
-        const active = state.view === 'almanac';
-        navAlmanac.className = `py-2.5 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+      if (navFeed) {
+        const active = state.view === 'feed';
+        navFeed.className = `py-2.5 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98] ${
           active ? 'bg-accent text-bg' : 'text-sub hover:text-ink'
         }`;
       }
@@ -1236,7 +1144,7 @@
         if (state.view === 'saved') {
           renderSavedView(main);
         } else {
-          renderAlmanacView(main);
+          renderFeedView(main);
         }
       } catch (err) {
         const main = document.getElementById('main-content');
@@ -1251,9 +1159,9 @@
     }
 
     function bindNavigation() {
-      document.getElementById('nav-almanac')?.addEventListener('click', () => {
-        if (state.view !== 'almanac') {
-          state.view = 'almanac';
+      document.getElementById('nav-feed')?.addEventListener('click', () => {
+        if (state.view !== 'feed') {
+          state.view = 'feed';
           saveState();
           render();
           window.scrollTo({ top: 0, behavior: 'smooth' });
