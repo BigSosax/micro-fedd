@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v3.7</title>
+  <title>ALMANAC v3.8</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -90,14 +90,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
     .brand {
       display: flex;
       align-items: baseline;
-      gap: 7px;
+      gap: 8px;
     }
 
     .brand-title {
@@ -121,7 +121,7 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
 
     .date-pill {
@@ -132,26 +132,6 @@
       padding: 6px 10px;
       border-radius: 999px;
       white-space: nowrap;
-    }
-
-    .icon-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 6px 9px;
-      border-radius: 999px;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .icon-toggle.active {
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-color: rgba(88, 166, 255, 0.34);
     }
 
     .zone-block {
@@ -745,8 +725,27 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v3_7_state";
-      const CACHE_TTL_MS = 1000 * 60 * 60 * 12;
+      const STORAGE_KEY = "almanac_v3_8_state";
+      const CACHE_TTL_MS = 1000 * 60 * 60 * 4;
+
+      const ONLINE_TOPICS = [
+        { query: "Effetto_Doppler", category: "Scienza" },
+        { query: "Principio_di_indeterminazione_di_Heisenberg", category: "Scienza" },
+        { query: "Simbiosi", category: "Scienza" },
+        { query: "Rifrazione", category: "Scienza" },
+        { query: "Trattato_di_Westfalia", category: "Storia" },
+        { query: "Rivoluzione_industriale", category: "Storia" },
+        { query: "Rotta_delle_spezie", category: "Storia" },
+        { query: "Storia_della_stampa", category: "Storia" },
+        { query: "Corrente_del_Golfo", category: "Geografia" },
+        { query: "Tettonica_a_placche", category: "Geografia" },
+        { query: "Moncone_continentale", category: "Geografia" },
+        { query: "Bacino_idrografico", category: "Geografia" },
+        { query: "Zona_economica_esclusiva", category: "Geopolitica" },
+        { query: "Stretto_di_Malacca", category: "Geopolitica" },
+        { query: "Geopolitica", category: "Geopolitica" },
+        { query: "Cavo_di_telecomunicazione_sottomarino", category: "Geopolitica" }
+      ];
 
       function svgIcon(name, size = 16) {
         const icons = {
@@ -755,250 +754,21 @@
           check: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
           search: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
           close: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-          refresh: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
-          image: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
+          refresh: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`
         };
         return icons[name] || "";
       }
 
-      const TODAY_EVENTS = {
-        "12-09": {
-          id: "ev-12-09",
-          year: 1968,
-          title: "La madre di tutte le demo a San Francisco",
-          fact: "Douglas Engelbart presenta al pubblico il mouse, l'ipertesto, la modifica collaborativa in tempo reale e le finestre interattive.",
-          before: "I computer venivano operati soprattutto tramite schede perforate o comandi testuali sequenziali su terminali rigidi.",
-          after: "Nasce l'interazione grafica diretta con puntatore e collegamenti che diventerà lo standard di PC, web e smartphone.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Douglas_Engelbart%27s_prototype_mouse,_angled_-_Computer_History_Museum.jpg?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Douglas_Engelbart%27s_prototype_mouse,_angled_-_Computer_History_Museum.jpg",
-            alt: "Prototipo del mouse di Douglas Engelbart esposto al Computer History Museum",
-            caption: "Prototipo del mouse di Engelbart (Computer History Museum)",
-            credit: "Wikimedia Commons"
-          }
-        },
-        default: {
-          id: "ev-generic",
-          year: 1903,
-          title: "Primo volo controllato e motorizzato a Kitty Hawk",
-          fact: "I fratelli Wright compiono il primo volo sostenuto con controllo su tre assi usando un velivolo a motore a elica.",
-          before: "Gli spostamenti intercontinentali via mare richiedevano settimane ed erano fortemente vincolati a correnti e porti.",
-          after: "L'aviazione trasforma in pochi decenni commercio, logistica globale e geografia dei collegamenti a lunga distanza.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Wright_Brothers%27_1903_Aeroplane_Kitty_Hawk_in_First_Flight_-_NARA_-_7580929.jpg?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Wright_Brothers%27_1903_Aeroplane_Kitty_Hawk_in_First_Flight_-_NARA_-_7580929.jpg",
-            alt: "Primo volo del Wright Flyer del 1903 a Kitty Hawk",
-            caption: "Wright Flyer del 1903 a Kitty Hawk (NARA)",
-            credit: "Wikimedia Commons"
-          }
-        }
-      };
-
-      const CURIOSITIES = [
-        {
-          id: "cur-1",
-          category: "Scienza",
-          title: "L'effetto Mpemba nelle curve di raffreddamento",
-          text: "In determinate condizioni di temperatura, contenitore e convezione, un campione d'acqua calda può congelare più rapidamente di uno più freddo: il grafico illustra l'andamento osservato.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Mpemba-time-temperature.svg",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Mpemba-time-temperature.svg",
-            alt: "Grafico tempo-temperatura relativo all'effetto Mpemba",
-            caption: "Relazione temperatura iniziale e tempo di congelamento",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "cur-2",
-          category: "Geografia",
-          title: "Il punto più lontano da qualsiasi costa è nel Pacifico",
-          text: "Il Punto Nemo si trova nell'Oceano Pacifico meridionale a circa 2.688 km dalla terraferma più vicina: spesso chi si trova sulla Stazione Spaziale Internazionale in orbita è più vicino di qualsiasi persona sulla superficie.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Location_of_Point_Nemo_in_the_South_Pacific_Ocean.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Location_of_Point_Nemo_in_the_South_Pacific_Ocean.png",
-            alt: "Posizione del Punto Nemo nel Pacifico meridionale",
-            caption: "Posizione del Punto Nemo nel Pacifico meridionale",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "cur-3",
-          category: "Geopolitica",
-          title: "La dorsale globale dei cavi sottomarini",
-          text: "Oltre il 95% del traffico dati intercontinentale viaggia su cavi in fibra ottica posati sui fondali oceanici, collegando continenti e centri finanziari attraverso corridoi marittimi strategici.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/World_map_of_submarine_cables.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:World_map_of_submarine_cables.png",
-            alt: "Mappa globale delle rotte dei cavi sottomarini di telecomunicazione",
-            caption: "Mappa delle principali dorsali di cavi sottomarini",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "cur-4",
-          category: "Scienza",
-          title: "Sistema nervoso distribuito nei tentacoli del polpo",
-          text: "Gran parte dell'elaborazione neurale di un polpo non passa dal cervello centrale ma da reti gangliari lungo gli otto bracci, consentendo risposte locali rapide e coordinate.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Octopus_nervous_system.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Octopus_nervous_system.png",
-            alt: "Schema del sistema nervoso distribuito di un polpo",
-            caption: "Schema del sistema nervoso periferico e centrale del polpo",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "cur-5",
-          category: "Storia",
-          title: "Il primo brevetto ottico del codice a barre risale al 1949",
-          text: "Norman Joseph Woodland e Bernard Silver depositarono il brevetto per l'identificazione tramite motivi a linee ottiche, molto prima che laser e registratori di cassa lo rendessero universale.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Morse_Telegraph_1837.jpg?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Morse_Telegraph_1837.jpg",
-            alt: "Apparato storico di codifica e trasmissione segnali",
-            caption: "Codifica dei segnali e standardizzazione",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "cur-6",
-          category: "Geografia",
-          title: "Una catena montuosa può creare aridità sul versante opposto",
-          text: "Quando il vento umido risale un rilievo, scarica pioggia o neve sul lato esposto e scende più secco dall'altra parte, dando origine a zone aride anche a pochi chilometri da aree fertili.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Rain_Shadow_Effect_caused_by_Orographic_Lift.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Rain_Shadow_Effect_caused_by_Orographic_Lift.png",
-            alt: "Effetto ombra pluviometrica dovuto al sollevamento orografico",
-            caption: "Contrasto climatico tra versanti sopravento e sottovento",
-            credit: "Wikimedia Commons"
-          }
-        }
-      ];
-
-      const CARDS = [
-        {
-          id: "c-sci-1",
-          category: "Scienza",
-          title: "Perché osservare una galassia lontana è un viaggio nel passato",
-          fact: "La luce viaggia a circa 300.000 km al secondo nel vuoto, ma tra una galassia distante e la Terra intercorrono milioni o miliardi di anni luce.",
-          detail: "Ogni fotone rilevato racconta lo stato di quella sorgente quando ha iniziato il suo viaggio, non com'è oggi.",
-          whyToday: "Consente agli astronomi di confrontare galassie vicine e lontane per ricostruire l'evoluzione cosmica.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/The_Infrared_Andromeda_Galaxy_(M31).jpg?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:The_Infrared_Andromeda_Galaxy_(M31).jpg",
-            alt: "Galassia di Andromeda M31 ripresa nell'infrarosso dal telescopio Spitzer",
-            caption: "Galassia di Andromeda (M31) nell'infrarosso — NASA/Spitzer",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "c-sci-2",
-          category: "Scienza",
-          title: "Controllo centrale e reti locali nel sistema nervoso del polpo",
-          fact: "Nel polpo gran parte del coordinamento sensorimotorio avviene lungo i gangli dei singoli tentacoli invece di passare sempre dal cervello centrale.",
-          detail: "Questo permette ai bracci di esplorare e reagire in autonomia parziale mentre il sistema centrale integra il comportamento.",
-          whyToday: "È un riferimento studiato nella robotica morbida e nei sistemi distribuiti che devono reagire in tempo reale.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Octopus_nervous_system.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Octopus_nervous_system.png",
-            alt: "Schema del sistema nervoso distribuito del polpo",
-            caption: "Architettura neurale centrale e periferica del polpo",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "c-his-1",
-          category: "Storia",
-          title: "Come il telegrafo separò la notizia dal trasporto fisico",
-          fact: "Prima del telegrafo elettrico a metà Ottocento, un messaggio viaggiava alla velocità di una nave, di un cavallo o di un treno.",
-          detail: "Inviare impulsi elettrici su un filo rese quasi istantanei ordini, dispacci e quotazioni tra città lontane.",
-          whyToday: "Ha avviato l'informazione in tempo reale sui mercati e sulle reti di comunicazione, base delle connessioni moderne.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Morse_Telegraph_1837.jpg?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Morse_Telegraph_1837.jpg",
-            alt: "Apparato telegrafico storico di Morse del 1837",
-            caption: "Telegrafo Morse storico (Cité des télécoms)",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "c-his-2",
-          category: "Storia",
-          title: "Dal volo a elica di Kitty Hawk alla rete aerea globale",
-          fact: "Il primo volo controllato e motorizzato dei fratelli Wright nel 1903 durò pochi secondi, ma introdusse il controllo stabile su tre assi.",
-          detail: "In pochi decenni l'aviazione ha ridotto drasticamente i tempi di attraversamento di oceani e continenti.",
-          whyToday: "Oggi il trasporto aereo è parte integrante della logistica rapida, del turismo e della mobilità internazionale.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Wright_Brothers%27_1903_Aeroplane_Kitty_Hawk_in_First_Flight_-_NARA_-_7580929.jpg?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Wright_Brothers%27_1903_Aeroplane_Kitty_Hawk_in_First_Flight_-_NARA_-_7580929.jpg",
-            alt: "Primo volo del Wright Flyer del 1903 a Kitty Hawk",
-            caption: "Wright Flyer del 1903 a Kitty Hawk (NARA)",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "c-geo-1",
-          category: "Geografia",
-          title: "L'effetto ombra pluviometrica dietro le montagne",
-          fact: "Quando masse d'aria umida incontrano una catena montuosa, salgono, si raffreddano e rilasciano precipitazioni sul versante sopravento.",
-          detail: "Sul versante opposto l'aria scende più secca e si riscalda, generando fasce più aride a breve distanza.",
-          whyToday: "Spiega forti variazioni di piovosità, disponibilità d'acqua e coperture vegetali tra versanti contigui.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Rain_Shadow_Effect_caused_by_Orographic_Lift.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Rain_Shadow_Effect_caused_by_Orographic_Lift.png",
-            alt: "Schema dell'effetto ombra pluviometrica dovuto al sollevamento orografico",
-            caption: "Sollevamento orografico ed effetto ombra pluviometrica",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "c-geo-2",
-          category: "Geografia",
-          title: "Cosa rende il Punto Nemo un estremo geografico",
-          fact: "Il Punto Nemo è il luogo oceanico più distante da qualsiasi terra emersa, situato nel Pacifico meridionale a oltre 2.600 km dalle coste più vicine.",
-          detail: "L'assenza di isole vicine e il traffico marittimo marginale lo rendono un punto di riferimento per l'isolamento geografico.",
-          whyToday: "Viene usato come area remota per il rientro controllato di veicoli spaziali non più operativi.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Location_of_Point_Nemo_in_the_South_Pacific_Ocean.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:Location_of_Point_Nemo_in_the_South_Pacific_Ocean.png",
-            alt: "Posizione del Punto Nemo nel Pacifico meridionale",
-            caption: "Posizione del Punto Nemo nell'Oceano Pacifico meridionale",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "c-pol-1",
-          category: "Geopolitica",
-          title: "Il peso strategico degli stretti marittimi e delle rotte",
-          fact: "Uno stretto è un passaggio d'acqua ristretto tra terre emerse che mette in comunicazione bacini marittimi più estesi.",
-          detail: "Concentrando il traffico navale in corridoi definiti, rende profondità, correnti e controllo costiero fattori critici.",
-          whyToday: "Ritardi o tensioni lungo un passaggio marittimo chiave si ripercuotono rapidamente su noli, energia e catene di fornitura.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/World_map_of_submarine_cables.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:World_map_of_submarine_cables.png",
-            alt: "Mappa delle reti e corridoi di collegamento globale",
-            caption: "Corridoi e collegamenti strategici su scala globale",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "c-pol-2",
-          category: "Geopolitica",
-          title: "Cavi sottomarini e dipendenza fisica delle reti globali",
-          fact: "Gran parte dello scambio dati tra continenti dipende da cavi sottomarini che approdano in punti costieri precisi.",
-          detail: "Anche in un'epoca di comunicazioni wireless e satellitari, la capacità e la latenza restano legate a infrastrutture fisiche.",
-          whyToday: "La ridondanza delle rotte e la sicurezza degli approdi sono temi centrali per resilienza digitale e telecomunicazioni.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/World_map_of_submarine_cables.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/File:World_map_of_submarine_cables.png",
-            alt: "Mappa globale dei cavi sottomarini",
-            caption: "Infrastrutture sottomarine e interconnessione globale",
-            credit: "Wikimedia Commons"
-          }
-        }
-      ];
-
       const CATEGORIES = ["Tutte", "Scienza", "Storia", "Geografia", "Geopolitica"];
+
+      function randomSeed() {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] % 1000000;
+        }
+        return Math.floor(Math.random() * 1000000);
+      }
 
       function loadState() {
         const fallback = {
@@ -1007,12 +777,13 @@
           search: "",
           savedIds: [],
           readIds: [],
-          showMedia: true,
-          curiosityIndex: Math.floor(Math.random() * CURIOSITIES.length),
+          seenIds: [],
+          curiosityIndex: 0,
           remoteTodayByKey: {},
           remoteCuriosities: [],
           remoteCards: [],
-          rotationNonce: Math.floor(Math.random() * 1000)
+          lastFeedFetchAt: 0,
+          sessionSeed: randomSeed()
         };
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -1024,21 +795,16 @@
             search: typeof parsed.search === "string" ? parsed.search : "",
             savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
             readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
-            showMedia: typeof parsed.showMedia === "boolean" ? parsed.showMedia : true,
-            curiosityIndex:
-              typeof parsed.curiosityIndex === "number" && parsed.curiosityIndex >= 0
-                ? parsed.curiosityIndex
-                : Math.floor(Math.random() * CURIOSITIES.length),
+            seenIds: Array.isArray(parsed.seenIds) ? parsed.seenIds : [],
+            curiosityIndex: typeof parsed.curiosityIndex === "number" && parsed.curiosityIndex >= 0 ? parsed.curiosityIndex : 0,
             remoteTodayByKey:
               parsed.remoteTodayByKey && typeof parsed.remoteTodayByKey === "object"
                 ? parsed.remoteTodayByKey
                 : {},
             remoteCuriosities: Array.isArray(parsed.remoteCuriosities) ? parsed.remoteCuriosities : [],
             remoteCards: Array.isArray(parsed.remoteCards) ? parsed.remoteCards : [],
-            rotationNonce:
-              typeof parsed.rotationNonce === "number"
-                ? parsed.rotationNonce
-                : Math.floor(Math.random() * 1000)
+            lastFeedFetchAt: typeof parsed.lastFeedFetchAt === "number" ? parsed.lastFeedFetchAt : 0,
+            sessionSeed: randomSeed()
           };
         } catch (_) {
           return fallback;
@@ -1046,17 +812,30 @@
       }
 
       let state = loadState();
-      state.rotationNonce = (state.rotationNonce + 1 + Math.floor(Math.random() * 5)) % 100000;
-      state.curiosityIndex = (state.curiosityIndex + 1) % Math.max(1, getCuriosityPool().length);
 
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              tab: state.tab,
+              category: state.category,
+              search: state.search,
+              savedIds: state.savedIds,
+              readIds: state.readIds,
+              seenIds: state.seenIds,
+              curiosityIndex: state.curiosityIndex,
+              remoteTodayByKey: state.remoteTodayByKey,
+              remoteCuriosities: state.remoteCuriosities,
+              remoteCards: state.remoteCards,
+              lastFeedFetchAt: state.lastFeedFetchAt
+            })
+          );
         } catch (_) {}
       }
 
       function escapeHtml(str) {
-        return String(str)
+        return String(str || "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
@@ -1068,24 +847,29 @@
       }
 
       function getCuriosityPool() {
-        const freshRemote = Array.isArray(state.remoteCuriosities) ? state.remoteCuriosities : [];
-        return [...CURIOSITIES, ...freshRemote];
+        return Array.isArray(state.remoteCuriosities) ? state.remoteCuriosities : [];
       }
 
       function getCardsPool() {
-        const freshRemote = Array.isArray(state.remoteCards) ? state.remoteCards : [];
-        return [...CARDS, ...freshRemote];
+        return Array.isArray(state.remoteCards) ? state.remoteCards : [];
       }
 
-      function rotateListSmart(list, seed) {
+      function orderFreshFirst(list, seed) {
         if (!Array.isArray(list) || list.length <= 1) return Array.isArray(list) ? [...list] : [];
         const shift = ((seed % list.length) + list.length) % list.length;
         const rotated = [...list.slice(shift), ...list.slice(0, shift)];
         return rotated.sort((a, b) => {
-          const aRead = state.readIds.includes(a.id) ? 1 : 0;
-          const bRead = state.readIds.includes(b.id) ? 1 : 0;
-          return aRead - bRead;
+          const aScore = (state.readIds.includes(a.id) ? 2 : 0) + (state.seenIds.includes(a.id) ? 1 : 0);
+          const bScore = (state.readIds.includes(b.id) ? 2 : 0) + (state.seenIds.includes(b.id) ? 1 : 0);
+          return aScore - bScore;
         });
+      }
+
+      function markSeen(id) {
+        if (!id) return;
+        if (!state.seenIds.includes(id)) {
+          state.seenIds = [...state.seenIds.slice(-119), id];
+        }
       }
 
       function renderMedia(media) {
@@ -1138,33 +922,35 @@
       function getTodayInfo() {
         const { key, year, monthNum, dayNum, formatted } = getDateKeyAndParts();
         const cached = state.remoteTodayByKey[key];
-        const isCacheFresh =
-          cached &&
-          Date.now() - cached.fetchedAt < CACHE_TTL_MS &&
-          Array.isArray(cached.events) &&
-          cached.events.length > 0;
+        const list = cached && Array.isArray(cached.events) ? cached.events : [];
 
-        let baseEvent;
-        let sourceLabel = "Archivio";
-
-        if (isCacheFresh) {
-          const idx = (state.rotationNonce + dayNum) % cached.events.length;
-          baseEvent = cached.events[idx];
-          sourceLabel = "Wikipedia On This Day";
-        } else {
-          baseEvent = TODAY_EVENTS[key] || TODAY_EVENTS.default;
+        if (!list.length) {
+          return {
+            key,
+            monthNum,
+            dayNum,
+            formatted,
+            year,
+            sourceLabel: "Online",
+            event: null
+          };
         }
 
-        const yearsAgo = Math.max(1, year - baseEvent.year);
+        const ordered = orderFreshFirst(list, state.sessionSeed);
+        const chosen = ordered[0];
+        const evYear = typeof chosen.year === "number" ? chosen.year : year;
+        const yearsAgo = Math.max(1, year - evYear);
+
         return {
           key,
           monthNum,
           dayNum,
           formatted,
           year,
-          sourceLabel,
+          sourceLabel: "Wikipedia",
           event: {
-            ...baseEvent,
+            ...chosen,
+            year: evYear,
             yearsAgo
           }
         };
@@ -1188,8 +974,8 @@
           category,
           title,
           fact: cleanExtract,
-          detail: `Voce enciclopedica aggiornata dalla rete per l'area ${category}.`,
-          whyToday: `Utile per inquadrare concetti, termini e dinamiche legati a ${category.toLowerCase()}.`,
+          detail: `Sintesi aggiornata dalla rete per l'area ${category}.`,
+          whyToday: `Utile per leggere con più chiarezza temi e snodi legati a ${category.toLowerCase()}.`,
           media: thumb
             ? {
                 src: thumb,
@@ -1241,6 +1027,11 @@
           Array.isArray(cachedToday.events) &&
           cachedToday.events.length > 0;
 
+        const feedFresh =
+          Date.now() - state.lastFeedFetchAt < CACHE_TTL_MS &&
+          getCardsPool().length >= 6 &&
+          getCuriosityPool().length >= 4;
+
         const tasks = [];
 
         if (!todayFresh) {
@@ -1254,7 +1045,7 @@
 
               const normalized = data.events
                 .filter((item) => typeof item.year === "number" && item.year > 0 && typeof item.text === "string" && item.text.trim())
-                .slice(0, 8)
+                .slice(0, 12)
                 .map((item, idx) => {
                   const firstPage = Array.isArray(item.pages) && item.pages.length ? item.pages[0] : null;
                   const thumb = firstPage && firstPage.thumbnail && firstPage.thumbnail.source ? firstPage.thumbnail.source : null;
@@ -1272,8 +1063,8 @@
                     year: item.year,
                     title: shortTitle,
                     fact: item.text.trim(),
-                    before: `Prima del ${item.year}, questo snodo non aveva ancora inciso sull'assetto successivo.`,
-                    after: `Dal ${item.year} entra nella cronologia legata al ${dayNum}/${monthNum} (${Math.max(1, new Date().getFullYear() - item.year)} anni fa).`,
+                    before: `Prima del ${item.year}, questo evento non aveva ancora prodotto i suoi effetti storici.`,
+                    after: `Dal ${item.year} entra nella memoria del ${dayNum}/${monthNum} (${Math.max(1, new Date().getFullYear() - item.year)} anni fa).`,
                     media: thumb
                       ? {
                           src: thumb,
@@ -1296,39 +1087,40 @@
           );
         }
 
-        tasks.push(
-          (async () => {
-            const topicSeeds = [
-              { query: "Effetto_Doppler", category: "Scienza" },
-              { query: "Trattato_di_Westfalia", category: "Storia" },
-              { query: "Corrente_del_Golfo", category: "Geografia" },
-              { query: "Zona_economica_esclusiva", category: "Geopolitica" }
-            ];
+        if (!feedFresh) {
+          tasks.push(
+            (async () => {
+              const rotatedSeeds = orderFreshFirst(ONLINE_TOPICS, state.sessionSeed).slice(0, 8);
+              const fetchedCards = [];
+              const fetchedCuriosities = [];
 
-            const fetchedCards = [];
-            const fetchedCuriosities = [];
+              for (let i = 0; i < rotatedSeeds.length; i++) {
+                const seed = rotatedSeeds[i];
+                const res = await fetch(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(seed.query)}`, {
+                  headers: { Accept: "application/json" }
+                });
+                if (!res.ok) continue;
+                const page = await res.json();
+                const cardItem = mapWikiPageToCard(page, seed.category, i);
+                if (cardItem) fetchedCards.push(cardItem);
+                const curItem = mapWikiPageToCuriosity(page, seed.category, i);
+                if (curItem) fetchedCuriosities.push(curItem);
+              }
 
-            for (let i = 0; i < topicSeeds.length; i++) {
-              const seed = topicSeeds[i];
-              const res = await fetch(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(seed.query)}`, {
-                headers: { Accept: "application/json" }
-              });
-              if (!res.ok) continue;
-              const page = await res.json();
-              const cardItem = mapWikiPageToCard(page, seed.category, i);
-              if (cardItem) fetchedCards.push(cardItem);
-              const curItem = mapWikiPageToCuriosity(page, seed.category, i);
-              if (curItem) fetchedCuriosities.push(curItem);
-            }
+              if (fetchedCards.length > 0) {
+                state.remoteCards = fetchedCards;
+              }
+              if (fetchedCuriosities.length > 0) {
+                state.remoteCuriosities = fetchedCuriosities;
+              }
+              if (fetchedCards.length > 0 || fetchedCuriosities.length > 0) {
+                state.lastFeedFetchAt = Date.now();
+              }
+            })()
+          );
+        }
 
-            if (fetchedCards.length > 0) {
-              state.remoteCards = fetchedCards;
-            }
-            if (fetchedCuriosities.length > 0) {
-              state.remoteCuriosities = fetchedCuriosities;
-            }
-          })()
-        );
+        if (!tasks.length) return;
 
         try {
           await Promise.allSettled(tasks);
@@ -1337,15 +1129,8 @@
         } catch (_) {}
       }
 
-      function rotateAllNow() {
-        state.rotationNonce = (state.rotationNonce + 1) % 100000;
-        const pool = getCuriosityPool();
-        state.curiosityIndex = (state.curiosityIndex + 1) % Math.max(1, pool.length);
-        saveState();
-        render();
-      }
-
       function toggleSaved(id) {
+        if (!id) return;
         if (state.savedIds.includes(id)) {
           state.savedIds = state.savedIds.filter((item) => item !== id);
         } else {
@@ -1356,6 +1141,7 @@
       }
 
       function toggleRead(id) {
+        if (!id) return;
         if (state.readIds.includes(id)) {
           state.readIds = state.readIds.filter((item) => item !== id);
         } else {
@@ -1366,22 +1152,18 @@
       }
 
       function nextCuriosity() {
-        const ordered = rotateListSmart(getCuriosityPool(), state.rotationNonce + state.curiosityIndex + 1);
+        const ordered = orderFreshFirst(getCuriosityPool(), state.sessionSeed);
         if (!ordered.length) return;
+        const current = ordered[state.curiosityIndex % ordered.length];
+        if (current) markSeen(current.id);
         state.curiosityIndex = (state.curiosityIndex + 1) % ordered.length;
         saveState();
         render();
       }
 
-      function toggleShowMedia() {
-        state.showMedia = !state.showMedia;
-        saveState();
-        render();
-      }
-
       function getActiveCuriosity() {
-        const ordered = rotateListSmart(getCuriosityPool(), state.rotationNonce);
-        if (!ordered.length) return { item: CURIOSITIES[0], index: 0, total: CURIOSITIES.length };
+        const ordered = orderFreshFirst(getCuriosityPool(), state.sessionSeed);
+        if (!ordered.length) return { item: null, index: 0, total: 0 };
         const safeIndex = ((state.curiosityIndex % ordered.length) + ordered.length) % ordered.length;
         return {
           item: ordered[safeIndex],
@@ -1400,11 +1182,29 @@
           return haystack.includes(q);
         });
 
-        return rotateListSmart(base, state.rotationNonce);
+        return orderFreshFirst(base, state.sessionSeed);
       }
 
       function renderTodayCard(todayInfo) {
         const ev = todayInfo.event;
+        if (!ev) {
+          return `
+            <section class="zone-block" aria-labelledby="today-heading">
+              <div class="section-head">
+                <div class="section-title-group">
+                  <span class="zone-dot today" aria-hidden="true"></span>
+                  <h2 class="section-label" id="today-heading">In questo giorno</h2>
+                </div>
+                <span class="section-meta">${todayInfo.formatted}</span>
+              </div>
+              <div class="gemini-glow-wrap">
+                <article class="card">
+                  <p class="card-body">Caricamento eventi storici del giorno dalla rete...</p>
+                </article>
+              </div>
+            </section>`;
+        }
+
         const isSaved = state.savedIds.includes(ev.id);
         const isRead = state.readIds.includes(ev.id);
 
@@ -1452,7 +1252,7 @@
                   <span class="fact-kicker">Accadimento storico</span>
                   <p class="card-body">${escapeHtml(ev.fact)}</p>
                 </div>
-                ${state.showMedia && ev.media ? renderMedia(ev.media) : ""}
+                ${ev.media ? renderMedia(ev.media) : ""}
                 <div class="delta-strip">
                   <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
                   <div class="delta-line"><strong>Dopo:</strong> ${escapeHtml(ev.after)}</div>
@@ -1465,6 +1265,22 @@
       function renderCuriosityCard() {
         const active = getActiveCuriosity();
         const cur = active.item;
+        if (!cur) {
+          return `
+            <section class="zone-block" aria-labelledby="curiosity-heading">
+              <div class="section-head">
+                <div class="section-title-group">
+                  <span class="zone-dot curiosity" aria-hidden="true"></span>
+                  <h2 class="section-label" id="curiosity-heading">Curiosità a caso</h2>
+                </div>
+                <span class="section-meta">Online</span>
+              </div>
+              <article class="card is-curiosity">
+                <p class="card-body">Recupero curiosità aggiornate dalla rete...</p>
+              </article>
+            </section>`;
+        }
+
         const isSaved = state.savedIds.includes(cur.id);
         const isRead = state.readIds.includes(cur.id);
 
@@ -1519,7 +1335,7 @@
                 <span class="fact-kicker">Dettaglio curioso</span>
                 <p class="card-body">${escapeHtml(cur.text)}</p>
               </div>
-              ${state.showMedia && cur.media ? renderMedia(cur.media) : ""}
+              ${cur.media ? renderMedia(cur.media) : ""}
             </article>
           </section>`;
       }
@@ -1563,7 +1379,7 @@
               <p class="card-body">${escapeHtml(card.fact)}</p>
             </div>
             <p class="card-sub">${escapeHtml(card.detail)}</p>
-            ${state.showMedia && card.media ? renderMedia(card.media) : ""}
+            ${card.media ? renderMedia(card.media) : ""}
             <div class="why-today">
               <strong>Perché conta oggi:</strong> ${escapeHtml(card.whyToday)}
             </div>
@@ -1576,9 +1392,8 @@
         );
 
         const allItems = [
-          todayInfo.event,
+          ...(todayInfo.event ? [todayInfo.event] : []),
           ...cachedEvents,
-          ...Object.values(TODAY_EVENTS),
           ...getCuriosityPool().map((cur) => ({
             id: cur.id,
             category: cur.category,
@@ -1649,6 +1464,11 @@
         const filteredTopics = getRotatedTopics();
         const savedItems = getSavedItems(todayInfo);
 
+        if (todayInfo.event) markSeen(todayInfo.event.id);
+        const activeCur = getActiveCuriosity();
+        if (activeCur.item) markSeen(activeCur.item.id);
+        filteredTopics.slice(0, 2).forEach((c) => markSeen(c.id));
+
         const feedHtml = `
           ${renderTodayCard(todayInfo)}
           ${renderCuriosityCard()}
@@ -1695,7 +1515,7 @@
               ${
                 filteredTopics.length
                   ? filteredTopics.map(renderTopicCard).join("")
-                  : `<div class="empty-state">Nessuna scheda corrisponde al filtro selezionato.</div>`
+                  : `<div class="empty-state">${getCardsPool().length ? "Nessuna scheda corrisponde al filtro selezionato." : "Caricamento schede aggiornate dalla rete..."}</div>`
               }
             </div>
           </section>`;
@@ -1722,28 +1542,9 @@
           <header class="topbar">
             <div class="brand">
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v3.7</span>
+              <span class="version-badge">v3.8</span>
             </div>
             <div class="topbar-right">
-              <button
-                type="button"
-                class="icon-toggle"
-                data-action="rotate-all"
-                aria-label="Ruota contenuti ora"
-              >
-                ${svgIcon("refresh", 14)}
-                <span>Ruota</span>
-              </button>
-              <button
-                type="button"
-                class="icon-toggle ${state.showMedia ? "active" : ""}"
-                data-action="toggle-media"
-                aria-pressed="${state.showMedia ? "true" : "false"}"
-                aria-label="Mostra o nascondi immagini"
-              >
-                ${svgIcon("image", 14)}
-                <span>${state.showMedia ? "Foto ON" : "Foto OFF"}</span>
-              </button>
               <span class="date-pill">${todayInfo.formatted}</span>
             </div>
           </header>
@@ -1807,10 +1608,6 @@
           toggleRead(btn.getAttribute("data-id"));
         } else if (action === "next-curiosity") {
           nextCuriosity();
-        } else if (action === "rotate-all") {
-          rotateAllNow();
-        } else if (action === "toggle-media") {
-          toggleShowMedia();
         } else if (action === "set-category") {
           state.category = btn.getAttribute("data-category");
           saveState();
