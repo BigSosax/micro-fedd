@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MicroFeed — Microinformazioni essenziali</title>
+
+  <!-- Caricamento del font Inter per un'ottima leggibilità tipografica su schermi OLED -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN per utility responsive e styling di precisione -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            void: '#09090b',
+            graphite: '#111114',
+            elevated: '#17171c',
+            accent: '#34d399', // Verde menta sobrio e calibrato per OLED
+            accentMuted: 'rgba(52, 211, 153, 0.12)',
+          },
+          boxShadow: {
+            card: '0 12px 32px -12px rgba(0, 0, 0, 0.65)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Variabili di safe area per Dynamic Island / notch e home bar di iPhone */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Nasconde la scrollbar orizzontale sui filtri categoria mantenendo lo scorrimento fluido */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Bordi sottili ad alta precisione per dark mode */
+    .hairline-border {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hairline-top {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hairline-bottom {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Transizioni morbide per schede e avvisi */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-enter {
+      animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Contenitore principale dimensionato per un'ottima esperienza su mobile (es. 393px) e centrato su schermi ampi */
+    .device-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: #09090b;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header fisso con supporto safe-area-inset-top */
+    .top-safe-header {
+      padding-top: calc(var(--sat) + 12px);
+    }
+
+    /* Bottom bar fissa nativa con supporto safe-area-inset-bottom */
+    .bottom-safe-bar {
+      padding-bottom: calc(var(--sab) + 10px);
+    }
+
+    /* Spazio inferiore per non far coprire i contenuti dalla bottom bar */
+    .content-bottom-pad {
+      padding-bottom: calc(var(--sab) + 92px);
+    }
+  </style>
+</head>
+<body class="bg-void text-zinc-100 selection:bg-emerald-400/20 selection:text-emerald-200">
+  <!-- Contenitore applicativo principale -->
+  <div id="app" class="device-shell">
+    <!-- Header Superiore con Safe Area -->
+    <header class="top-safe-header sticky top-0 z-30 bg-void/90 backdrop-blur-md hairline-bottom px-4 pb-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+            <h1 class="text-[17px] font-semibold tracking-tight text-zinc-100">MicroFeed</h1>
+          </div>
+          <p id="header-subtitle" class="text-[12px] text-zinc-400 mt-0.5">
+            Segnale utile · Zero rumore sociale
+          </p>
+        </div>
+
+        <!-- Indicatore rapido schede lette / totale -->
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-random-card"
+            type="button"
+            title="Scheda casuale (R)"
+            aria-label="Apri scheda casuale"
+            class="px-2.5 py-1.5 rounded-lg bg-graphite hairline-border text-[12px] font-medium text-zinc-300 hover:text-white hover:border-white/20 active:scale-[0.98] transition"
+          >
+            Casuale
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra filtri categorie (visibile nella vista Feed) -->
+      <nav
+        id="category-bar"
+        aria-label="Filtri categoria"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3 pt-0.5"
+      ></nav>
+    </header>
+
+    <!-- Area Contenuto Principale -->
+    <main id="main-content" class="flex-1 px-4 pt-4 content-bottom-pad"></main>
+
+    <!-- Avviso non intrusivo (sostituisce alert/confirm) -->
+    <div
+      id="toast-banner"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-200 opacity-0 translate-y-2 max-w-[360px] w-[calc(100%-32px)]"
+      style="bottom: calc(var(--sab) + 78px);"
+    >
+      <div class="bg-elevated/95 backdrop-blur-md text-zinc-100 text-[13px] font-medium px-3.5 py-2.5 rounded-xl hairline-border shadow-xl flex items-center justify-between gap-2">
+        <span id="toast-text">Operazione completata</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar fissa stile iOS -->
+    <nav
+      aria-label="Navigazione principale"
+      class="bottom-safe-bar fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-graphite/95 backdrop-blur-xl hairline-top pt-2 px-3"
+    >
+      <div class="grid grid-cols-3 gap-1">
+        <button
+          id="nav-feed"
+          type="button"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-[0.97]"
+        >
+          <!-- Icona Feed (Inline SVG) -->
+          <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="6" rx="2"></rect>
+            <rect x="3" y="14" width="18" height="6" rx="2"></rect>
+          </svg>
+          <span class="text-[11px] font-medium tracking-tight">Feed</span>
+        </button>
+
+        <button
+          id="nav-saved"
+          type="button"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-[0.97]"
+        >
+          <!-- Icona Salvati (Inline SVG) -->
+          <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="text-[11px] font-medium tracking-tight flex items-center gap-1">
+            Salvati
+            <span id="saved-badge-count" class="text-[10px] px-1.5 py-0.2 rounded-full bg-white/10 text-zinc-300">0</span>
+          </span>
+        </button>
+
+        <button
+          id="nav-focus"
+          type="button"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-[0.97]"
+        >
+          <!-- Icona Focus / Stats (Inline SVG) -->
+          <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"></path>
+            <path d="M7 14l4-4 3 3 5-6"></path>
+          </svg>
+          <span class="text-[11px] font-medium tracking-tight">Focus</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * MICROFEED — ARCHITETTURA E STATO APPLICATIVO
+     * ============================================================================
+     * Tutte le microinformazioni sono curatorialmente scritte in italiano, dense e
+     * prive di enfasi promozionale o rumore sociale. Lo stato utente è persistito
+     * in localStorage con gestione difensiva degli errori (try/catch).
+     */
+
+    const STORAGE_KEY = 'microfeed_v1_state';
+
+    const CATEGORIES = [
+      'Tutte',
+      'Scienza & Logica',
+      'Mente & Decisioni',
+      'Praticità & Finanza',
+      'Storia & Società'
+    ];
+
+    // Dataset di 20 microinformazioni originali, varie e concrete
+    const MICRO_CARDS = [
+      {
+        id: 'mf-01',
+        category: 'Mente & Decisioni',
+        readTime: '45 sec',
+        title: 'La regola del rimpianto a 10 anni',
+        fact: 'Quando dobbiamo scegliere tra due opzioni sicure o incerte, il cervello sovrastima il dolore immediato dell’incertezza e sottovaluta l’apatia di non aver mai tentato. Chiedersi come guarderai quella scelta tra dieci anni riduce il peso emotivo del presente.',
+        application: 'Usala prima di rifiutare un cambio di ruolo, una trasferta o un progetto per pura pigrizia o paura del giudizio immediato.'
+      },
+      {
+        id: 'mf-02',
+        category: 'Praticità & Finanza',
+        readTime: '50 sec',
+        title: 'L’inflazione personale non è la media ISTAT',
+        fact: 'L’inflazione ufficiale pesa un paniere nazionale standard. Il tuo tasso d’inflazione reale dipende da quanto incide sul tuo budget ciò che consumi davvero: affitto, energia, alimentari, trasporti e abbonamenti ricorrenti.',
+        application: 'Rivedi ogni trimestre solo le 4 voci di spesa che assorbono più del 60% delle tue uscite mensili: lì si gioca il vero risparmio.'
+      },
+      {
+        id: 'mf-03',
+        category: 'Scienza & Logica',
+        readTime: '45 sec',
+        title: 'Il paradosso dell’ispezione casuale',
+        fact: 'Se un autobus passa in media ogni 20 minuti, non aspetti in media 10 minuti. Se gli arrivi sono irregolari, ti capiterà più spesso di arrivare in intervalli lunghi: il tempo medio d’attesa può superare la metà dell’intervallo medio.',
+        application: 'Vale per i tempi di risposta, le code e le scadenze non cadenzate: non giudicare la frequenza dalla tua ultima esperienza.'
+      },
+      {
+        id: 'mf-04',
+        category: 'Storia & Società',
+        readTime: '55 sec',
+        title: 'Perché i binari ferroviari avevano una larghezza fissa',
+        fact: 'Le infrastrutture nate per vincoli tecnici locali o compromessi storici tendono a restare invariate anche quando la tecnologia cambia, perché il costo di conversione dell’intero sistema supera il beneficio immediato.',
+        application: 'In lavoro e organizzazione, chiediti se una procedura esiste perché serve oggi o solo perché nessuno ha pagato il costo di cambiarla.'
+      },
+      {
+        id: 'mf-05',
+        category: 'Mente & Decisioni',
+        readTime: '40 sec',
+        title: 'L’illusione della competenza da lettura veloce',
+        fact: 'Rileggere un testo o sottolinearlo crea familiarità visiva con le parole. Il cervello scambia quella sensazione di fluidità ("lo conosco già") per capacità di richiamo attivo e comprensione profonda.',
+        application: 'Chiudi la pagina e scrivi in 3 righe cosa hai capito senza guardare lo schermo: se ti blocchi, non era ancora tuo.'
+      },
+      {
+        id: 'mf-06',
+        category: 'Scienza & Logica',
+        readTime: '50 sec',
+        title: 'La legge di Hick nelle scelte quotidiane',
+        fact: 'All’aumentare del numero di opzioni disponibili, il tempo necessario per prendere una decisione cresce in modo logaritmico, ma la probabilità di rinviare o restare insoddisfatti sale rapidamente.',
+        application: 'Quando prepari un menu, una valigia o una lista di cose da fare, imponi un tetto massimo rigido di alternative prima di decidere.'
+      },
+      {
+        id: 'mf-07',
+        category: 'Praticità & Finanza',
+        readTime: '45 sec',
+        title: 'Il costo nascosto delle micro-rate',
+        fact: 'Spezzare una spesa in piccole rate mensili rende accettabile l’impatto sul mese corrente, ma frammenta la visione complessiva e immobilizza liquidità futura su oggetti che spesso perdono valore in fretta.',
+        application: 'Somma sempre il totale finale e verifica se compreresti quell’oggetto pagandolo in un’unica soluzione oggi stesso.'
+      },
+      {
+        id: 'mf-08',
+        category: 'Storia & Società',
+        readTime: '50 sec',
+        title: 'La memoria selettiva delle epoche passate',
+        fact: 'Ciò che sopravvive dei secoli scorsi è filtrato da materiali durevoli, archivi ufficiali e opere ritenute degne di conservazione. La vita quotidiana ordinaria, rumorosa e imperfetta è in gran parte invisibile.',
+        application: 'Diffida dei confronti nostalgici tra "come si viveva una volta" e oggi: stai confrontando un archivio selezionato con il presente reale.'
+      },
+      {
+        id: 'mf-09',
+        category: 'Mente & Decisioni',
+        readTime: '45 sec',
+        title: 'L’effetto ancoraggio sul primo numero',
+        fact: 'Il primo numero menzionato in una trattativa o su un cartellino—anche se arbitrario—condiziona le stime successive, anche quando sai perfettamente che quel numero non ha un legame oggettivo con il valore.',
+        application: 'Prima di guardare un prezzo o una proposta, fissa mentalmente la tua soglia massima o il tuo range equo.'
+      },
+      {
+        id: 'mf-10',
+        category: 'Scienza & Logica',
+        readTime: '55 sec',
+        title: 'Perché l’umidità cambia la percezione del caldo',
+        fact: 'Il corpo umano si raffredda soprattutto tramite l’evaporazione del sudore, che sottrae calore latente alla pelle. Quando l’aria è già satura di vapore acqueo, l’evaporazione rallenta e il calore percepito sale anche a parità di gradi.',
+        application: 'In estate o in ambienti chiusi, deumidificare o creare ricircolo d’aria riduce il disagio termico più di quanto dica il termometro.'
+      },
+      {
+        id: 'mf-11',
+        category: 'Praticità & Finanza',
+        readTime: '45 sec',
+        title: 'Asimmetria tra guadagno e perdita',
+        fact: 'Per la maggior parte delle persone, perdere 100 euro genera un disagio psicologico superiore alla soddisfazione di trovarne 100. Questa asimmetria spinge a difendere posizioni perdenti pur di non registrare la perdita.',
+        application: 'Valuta una scelta partendo da zero ("se oggi avessi solo liquidità, comprerei questo?") invece di proteggere ciò che hai già speso.'
+      },
+      {
+        id: 'mf-12',
+        category: 'Storia & Società',
+        readTime: '45 sec',
+        title: 'L’origine pratica della stretta di mano',
+        fact: 'Porgere la mano destra aperta e vuota nasce come segnale non verbale di assenza di armi nascoste e disponibilità al contatto leale, rafforzato dal gesto di stringere per impedire un’estrazione improvvisa.',
+        application: 'Nelle interazioni ad alta tensione, la postura aperta e prevedibile riduce la difesa implicita dell’altro prima ancora delle parole.'
+      },
+      {
+        id: 'mf-13',
+        category: 'Mente & Decisioni',
+        readTime: '50 sec',
+        title: 'La trappola della conferma rapida',
+        fact: 'Quando formuli un’ipotesi ("questa persona è poco affidabile" o "questo metodo non funziona"), tendi inconsciamente a notare e ricordare solo i dati che la confermano, ignorando le eccezioni.',
+        application: 'Prima di chiudere un giudizio, cerca deliberatamente due prove che dimostrerebbero il contrario.'
+      },
+      {
+        id: 'mf-14',
+        category: 'Scienza & Logica',
+        readTime: '40 sec',
+        title: 'La regressione verso la media',
+        fact: 'Dopo un risultato eccezionalmente alto o insolitamente basso dovuto anche al caso, la misurazione successiva tende naturalmente ad avvicinarsi alla media. Scambiarla per "effetto di un intervento" è un errore frequentissimo.',
+        application: 'Non premiare o punire in modo drastico una singola prestazione estrema senza osservare il trend.'
+      },
+      {
+        id: 'mf-15',
+        category: 'Praticità & Finanza',
+        readTime: '50 sec',
+        title: 'La regola del buffer di attrito',
+        fact: 'Quasi ogni attività complessa richiede più tempo e risorse del previsto a causa dei passaggi intermedi: spostamenti, attese, revisioni, imprevisti tecnici.',
+        application: 'Moltiplica per 1,5 la stima ottimistica per un compito nuovo o fissa la tua deadline personale almeno 24 ore prima.'
+      },
+      {
+        id: 'mf-16',
+        category: 'Storia & Società',
+        readTime: '45 sec',
+        title: 'Perché i fusi orari sono nati con i treni',
+        fact: 'Prima delle ferrovie e del telegrafo, ogni città regolava l’ora sul mezzogiorno solare locale. Quando i treni hanno collegato rapidamente centri distanti, orari locali diversi rendevano pericoloso e caotico il traffico ferroviario.',
+        application: 'Le convenzioni standard nascono quasi sempre quando la velocità di connessione supera la tolleranza all’ambiguità.'
+      },
+      {
+        id: 'mf-17',
+        category: 'Mente & Decisioni',
+        readTime: '45 sec',
+        title: 'Stanchezza decisionale a fine giornata',
+        fact: 'Prendere decine di micro-scelte durante il giorno consuma attenzione e pazienza cognitiva. Verso sera aumenta la tendenza a scegliere l’opzione predefinita, rimandare o chiudere in fretta.',
+        application: 'Sposta le decisioni importanti o delicate al mattino e lascia alle ore serali compiti esecutivi a basso attrito.'
+      },
+      {
+        id: 'mf-18',
+        category: 'Scienza & Logica',
+        readTime: '50 sec',
+        title: 'Correlazione non significa leva causale',
+        fact: 'Due fenomeni possono muoversi insieme perché entrambi dipendono da un terzo fattore (stagionalità, reddito, dimensione). Agire su uno non sposta necessariamente l’altro.',
+        application: 'Prima di investire energia su una variabile visibile, chiediti quale meccanismo fisico o pratico la lega davvero al risultato.'
+      },
+      {
+        id: 'mf-19',
+        category: 'Praticità & Finanza',
+        readTime: '45 sec',
+        title: 'Il valore dell’opzionalità',
+        fact: 'Mantenere margine di manovra—liquidità, tempo libero, competenze non vincolate a un solo canale—ha un valore concreto perché ti permette di cogliere opportunità o assorbire urti senza svendere.',
+        application: 'Evita di saturare il 100% del tuo tempo o del tuo budget: lascia sempre una riserva non allocata.'
+      },
+      {
+        id: 'mf-20',
+        category: 'Storia & Società',
+        readTime: '50 sec',
+        title: 'La differenza tra rumore e segnale',
+        fact: 'Il rumore è una variazione casuale o irrilevante che sembra significativa solo perché è vicina o rumorosa. Il segnale è una regolarità persistente che mantiene valore anche al variare del contesto.',
+        application: 'Riduci le notifiche e le fonti quotidiane: meno rumore in ingresso significa più lucidità per riconoscere il segnale.'
+      }
+    ];
+
+    /**
+     * Restituisce la data locale odierna in formato YYYY-MM-DD per il calcolo della streak.
+     */
+    function getTodayKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    /**
+     * Stato predefinito dell'applicazione.
+     */
+    function getDefaultState() {
+      return {
+        activeTab: 'feed',         // 'feed' | 'saved' | 'focus'
+        selectedCategory: 'Tutte', // Categoria attiva nel Feed
+        currentIndex: 0,           // Indice scheda corrente all'interno della lista filtrata
+        readIds: [],               // Array di id schede segnate come lette
+        savedIds: ['mf-01', 'mf-06'], // Preferiti iniziali utili
+        streakCount: 0,            // Giorni consecutivi con almeno una scheda letta
+        lastReadDate: null,        // Ultima data (YYYY-MM-DD) con lettura registrata
+        focusFilter: 'all'         // 'all' | 'unread' | 'read'
+      };
+    }
+
+    /**
+     * Carica lo stato da localStorage in modo sicuro.
+     */
+    function loadState() {
+      const fallback = getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+
+        const state = {
+          ...fallback,
+          ...parsed,
+          readIds: Array.isArray(parsed.readIds) ? parsed.readIds : fallback.readIds,
+          savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : fallback.savedIds
+        };
+
+        // Se l'utente non ha letto nulla oggi e l'ultima lettura era prima di ieri, azzera la streak visiva
+        const today = getTodayKey(0);
+        const yesterday = getTodayKey(-1);
+        if (state.lastReadDate && state.lastReadDate !== today && state.lastReadDate !== yesterday) {
+          state.streakCount = 0;
+        }
+
+        return state;
+      } catch (err) {
+        console.warn('Errore durante il caricamento da localStorage:', err);
+        return fallback;
+      }
+    }
+
+    /**
+     * Salva lo stato corrente su localStorage.
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Errore durante il salvataggio su localStorage:', err);
+      }
+    }
+
+    let appState = loadState();
+    let toastTimer = null;
+
+    /**
+     * Mostra un messaggio breve e discreto in basso senza bloccare l'interfaccia.
+     */
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const textEl = document.getElementById('toast-text');
+      if (!banner || !textEl) return;
+
+      textEl.textContent = message;
+      banner.classList.remove('opacity-0', 'translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-2');
+      }, 1900);
+    }
+
+    /**
+     * Restituisce le schede filtrate per la categoria selezionata.
+     */
+    function getFilteredCards() {
+      if (appState.selectedCategory === 'Tutte') {
+        return MICRO_CARDS;
+      }
+      return MICRO_CARDS.filter(card => card.category === appState.selectedCategory);
+    }
+
+    /**
+     * Registra la lettura di una scheda e aggiorna la streak giornaliera.
+     */
+    function markCardAsRead(cardId, silent = false) {
+      let newlyRead = false;
+      if (!appState.readIds.includes(cardId)) {
+        appState.readIds.push(cardId);
+        newlyRead = true;
+      }
+
+      const today = getTodayKey(0);
+      const yesterday = getTodayKey(-1);
+
+      if (appState.lastReadDate !== today) {
+        if (appState.lastReadDate === yesterday) {
+          appState.streakCount = (appState.streakCount || 0) + 1;
+        } else {
+          appState.streakCount = 1;
+        }
+        appState.lastReadDate = today;
+      } else if (!appState.streakCount || appState.streakCount < 1) {
+        appState.streakCount = 1;
+      }
+
+      saveState();
+      if (!silent) {
+        showToast(newlyRead ? 'Segnata come letta' : 'Già segnata come letta');
+      }
+    }
+
+    /**
+     * Aggiunge o rimuove una scheda dai Preferiti.
+     */
+    function toggleSaveCard(cardId) {
+      const idx = appState.savedIds.indexOf(cardId);
+      if (idx >= 0) {
+        appState.savedIds.splice(idx, 1);
+        showToast('Rimosso dai Salvati');
+      } else {
+        appState.savedIds.unshift(cardId);
+        showToast('Salvato nei Preferiti');
+      }
+      saveState();
+      render();
+    }
+
+    /**
+     * Copia il testo completo della scheda negli appunti con fallback per iFrame.
+     */
+    function copyCardText(card) {
+      const formatted = [
+        `[${card.category} · ${card.readTime}]`,
+        card.title,
+        '',
+        `Il fatto: ${card.fact}`,
+        '',
+        `A cosa ti serve: ${card.application}`
+      ].join('\n');
+
+      const onSuccess = () => showToast('Testo copiato negli appunti');
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(formatted).then(onSuccess).catch(() => {
+          fallbackCopy(formatted, onSuccess);
+        });
+      } else {
+        fallbackCopy(formatted, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        onSuccess();
+      } catch (err) {
+        showToast('Impossibile copiare in questo contesto');
+      }
+    }
+
+    /**
+     * Passa alla scheda successiva nel Feed e segna quella corrente come letta.
+     */
+    function nextCard(markCurrentRead = true) {
+      const cards = getFilteredCards();
+      if (!cards.length) return;
+
+      const current = cards[appState.currentIndex % cards.length];
+      if (markCurrentRead && current) {
+        markCardAsRead(current.id, true);
+      }
+
+      appState.currentIndex = (appState.currentIndex + 1) % cards.length;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Passa alla scheda precedente nel Feed.
+     */
+    function prevCard() {
+      const cards = getFilteredCards();
+      if (!cards.length) return;
+
+      appState.currentIndex = (appState.currentIndex - 1 + cards.length) % cards.length;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Apre una scheda casuale nella vista Feed.
+     */
+    function openRandomCard() {
+      appState.activeTab = 'feed';
+      const cards = getFilteredCards();
+      if (!cards.length) return;
+
+      if (cards.length === 1) {
+        appState.currentIndex = 0;
+      } else {
+        let nextIdx = Math.floor(Math.random() * cards.length);
+        if (nextIdx === appState.currentIndex) {
+          nextIdx = (nextIdx + 1) % cards.length;
+        }
+        appState.currentIndex = nextIdx;
+      }
+
+      saveState();
+      render();
+      showToast('Scheda casuale selezionata');
+    }
+
+    /**
+     * Escapa caratteri HTML per prevenire injection durante il rendering dinamico.
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Renderizza i pulsanti di categoria nella barra superiore (solo per la tab Feed).
+     */
+    function renderCategoryBar() {
+      const bar = document.getElementById('category-bar');
+      if (!bar) return;
+
+      if (appState.activeTab !== 'feed') {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const active = appState.selectedCategory === cat;
+        return `
+          <button
+            type="button"
+            data-category="${escapeHtml(cat)}"
+            class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium transition active:scale-[0.97] ${
+              active
+                ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/40'
+                : 'bg-graphite text-zinc-400 hairline-border hover:text-zinc-200'
+            }"
+          >
+            ${escapeHtml(cat)}
+          </button>
+        `;
+      }).join('');
+
+      bar.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-category');
+          appState.selectedCategory = cat;
+          appState.currentIndex = 0;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    /**
+     * Aggiorna lo stato visivo della bottom bar nativa.
+     */
+    function updateBottomNav() {
+      const navFeed = document.getElementById('nav-feed');
+      const navSaved = document.getElementById('nav-saved');
+      const navFocus = document.getElementById('nav-focus');
+      const badge = document.getElementById('saved-badge-count');
+
+      if (badge) {
+        badge.textContent = String(appState.savedIds.length);
+      }
+
+      const map = [
+        { el: navFeed, key: 'feed' },
+        { el: navSaved, key: 'saved' },
+        { el: navFocus, key: 'focus' }
+      ];
+
+      map.forEach(({ el, key }) => {
+        if (!el) return;
+        const isActive = appState.activeTab === key;
+        el.className = `nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-[0.97] ${
+          isActive ? 'text-emerald-300 bg-emerald-400/10' : 'text-zinc-400 hover:text-zinc-200'
+        }`;
+      });
+    }
+
+    /**
+     * Costruisce il markup HTML di una scheda di microinformazione.
+     */
+    function buildCardHtml(card, options = {}) {
+      const { indexLabel = '', showFeedNav = false } = options;
+      const isRead = appState.readIds.includes(card.id);
+      const isSaved = appState.savedIds.includes(card.id);
+
+      return `
+        <article
+          id="active-micro-card"
+          data-card-id="${escapeHtml(card.id)}"
+          class="card-enter bg-graphite rounded-2xl hairline-border shadow-card p-4 sm:p-5 select-text"
+        >
+          <!-- Intestazione scheda: categoria, tempo di lettura e stato lettura -->
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-400/10 text-emerald-300 border border-emerald-400/20">
+                ${escapeHtml(card.category)}
+              </span>
+              <span class="text-[12px] text-zinc-400 font-medium">
+                ${escapeHtml(card.readTime)}
+              </span>
+              ${indexLabel ? `<span class="text-[11px] text-zinc-500">${escapeHtml(indexLabel)}</span>` : ''}
+            </div>
+
+            ${
+              isRead
+                ? `<span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-300/90 bg-emerald-400/10 px-2 py-0.5 rounded-full">
+                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                     Letta
+                   </span>`
+                : `<span class="text-[11px] font-medium text-zinc-500">Da leggere</span>`
+            }
+          </div>
+
+          <!-- Titolo -->
+          <h2 class="text-[19px] sm:text-[20px] font-semibold leading-[1.3] tracking-tight text-zinc-50 mb-4">
+            ${escapeHtml(card.title)}
+          </h2>
+
+          <!-- Sezione 1: Il fatto -->
+          <div class="bg-elevated/80 rounded-xl hairline-border p-3.5 mb-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              Il fatto
+            </div>
+            <p class="text-[14.5px] leading-[1.6] text-zinc-200">
+              ${escapeHtml(card.fact)}
+            </p>
+          </div>
+
+          <!-- Sezione 2: A cosa ti serve -->
+          <div class="bg-void/60 rounded-xl hairline-border p-3.5 mb-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/90 mb-1.5">
+              A cosa ti serve
+            </div>
+            <p class="text-[14px] leading-[1.58] text-zinc-300">
+              ${escapeHtml(card.application)}
+            </p>
+          </div>
+
+          <!-- Azioni essenziali -->
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button
+              type="button"
+              data-action="save"
+              data-id="${escapeHtml(card.id)}"
+              class="card-action-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-[12.5px] font-medium transition active:scale-[0.97] ${
+                isSaved
+                  ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/35'
+                  : 'bg-elevated text-zinc-200 hairline-border hover:border-white/20'
+              }"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>${isSaved ? 'Salvata' : 'Salva'}</span>
+            </button>
+
+            <button
+              type="button"
+              data-action="copy"
+              data-id="${escapeHtml(card.id)}"
+              class="card-action-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl bg-elevated text-zinc-200 hairline-border hover:border-white/20 text-[12.5px] font-medium transition active:scale-[0.97]"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copia</span>
+            </button>
+
+            <button
+              type="button"
+              data-action="read-next"
+              data-id="${escapeHtml(card.id)}"
+              class="card-action-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl bg-emerald-400 text-zinc-950 hover:bg-emerald-300 text-[12.5px] font-semibold transition active:scale-[0.97]"
+            >
+              <span>${showFeedNav ? 'Letta · Avanti' : 'Segna letta'}</span>
+              ${
+                showFeedNav
+                  ? `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                       <path d="M5 12h14"></path>
+                       <path d="M12 5l7 7-7 7"></path>
+                     </svg>`
+                  : ''
+              }
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * Collega gli eventi ai pulsanti interni di una scheda renderizzata.
+     */
+    function bindCardActions(container, { advanceOnRead = false } = {}) {
+      container.querySelectorAll('.card-action-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-action');
+          const id = btn.getAttribute('data-id');
+          const card = MICRO_CARDS.find(c => c.id === id);
+          if (!card) return;
+
+          if (action === 'save') {
+            toggleSaveCard(id);
+          } else if (action === 'copy') {
+            copyCardText(card);
+          } else if (action === 'read-next') {
+            if (advanceOnRead) {
+              nextCard(true);
+            } else {
+              markCardAsRead(id, false);
+              render();
+            }
+          }
+        });
+      });
+    }
+
+    /**
+     * Renderizza la vista Feed principale con navigazione a pulsanti, tastiera e swipe orizzontale.
+     */
+    function renderFeedView(mainEl) {
+      const cards = getFilteredCards();
+      if (!cards.length) {
+        mainEl.innerHTML = `
+          <div class="bg-graphite rounded-2xl hairline-border p-6 text-center mt-4">
+            <p class="text-[15px] font-medium text-zinc-200">Nessuna scheda in questa categoria</p>
+            <button id="reset-cat-btn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-emerald-400/15 text-emerald-300 text-[13px] font-medium">
+              Mostra tutte
+            </button>
+          </div>
+        `;
+        const resetBtn = document.getElementById('reset-cat-btn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            appState.selectedCategory = 'Tutte';
+            appState.currentIndex = 0;
+            saveState();
+            render();
+          });
+        }
+        return;
+      }
+
+      if (appState.currentIndex >= cards.length) {
+        appState.currentIndex = 0;
+      }
+
+      const currentCard = cards[appState.currentIndex];
+      const progressPct = Math.round(((appState.currentIndex + 1) / cards.length) * 100);
+
+      mainEl.innerHTML = `
+        <!-- Barra di avanzamento sottile nella categoria corrente -->
+        <div class="mb-3">
+          <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1.5">
+            <span>Scheda ${appState.currentIndex + 1} di ${cards.length}</span>
+            <span>Scorri o usa i pulsanti</span>
+          </div>
+          <div class="w-full h-1 rounded-full bg-zinc-900 overflow-hidden">
+            <div class="h-full bg-emerald-400/80 transition-all duration-300" style="width: ${progressPct}%"></div>
+          </div>
+        </div>
+
+        <!-- Scheda attiva -->
+        <div id="feed-card-slot">
+          ${buildCardHtml(currentCard, { showFeedNav: true })}
+        </div>
+
+        <!-- Controlli rapidi Precedente / Successiva -->
+        <div class="grid grid-cols-2 gap-2.5 mt-3">
+          <button
+            id="btn-prev-card"
+            type="button"
+            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-graphite hairline-border text-[13px] font-medium text-zinc-300 hover:text-white hover:border-white/20 active:scale-[0.98] transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"></path>
+              <path d="M12 19l-7-7 7-7"></path>
+            </svg>
+            <span>Precedente</span>
+          </button>
+
+          <button
+            id="btn-skip-card"
+            type="button"
+            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-graphite hairline-border text-[13px] font-medium text-zinc-300 hover:text-white hover:border-white/20 active:scale-[0.98] transition"
+          >
+            <span>Prossima</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      `;
+
+      bindCardActions(mainEl, { advanceOnRead: true });
+
+      const prevBtn = document.getElementById('btn-prev-card');
+      const skipBtn = document.getElementById('btn-skip-card');
+      if (prevBtn) prevBtn.addEventListener('click', prevCard);
+      if (skipBtn) skipBtn.addEventListener('click', () => nextCard(false));
+
+      // Supporto swipe orizzontale su touch screen per passare tra le schede
+      const cardEl = document.getElementById('active-micro-card');
+      if (cardEl) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        cardEl.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length === 0) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        cardEl.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || e.changedTouches.length === 0) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+
+          // Considera lo swipe solo se il movimento orizzontale domina quello verticale
+          if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) {
+              nextCard(true);
+            } else {
+              prevCard();
+            }
+          }
+        }, { passive: true });
+      }
+    }
+
+    /**
+     * Renderizza la vista "Salvati" per rivedere le microinformazioni archiviate.
+     */
+    function renderSavedView(mainEl) {
+      const savedCards = appState.savedIds
+        .map(id => MICRO_CARDS.find(c => c.id === id))
+        .filter(Boolean);
+
+      if (!savedCards.length) {
+        mainEl.innerHTML = `
+          <div class="bg-graphite rounded-2xl hairline-border p-6 text-center mt-2">
+            <h2 class="text-[16px] font-semibold text-zinc-100 mb-1.5">Nessuna scheda salvata</h2>
+            <p class="text-[13.5px] text-zinc-400 leading-relaxed mb-4">
+              Salva le microinformazioni che vuoi rileggere o applicare nel tempo. Restano sempre disponibili in locale.
+            </p>
+            <button
+              id="go-feed-from-saved"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-emerald-400 text-zinc-950 text-[13px] font-semibold active:scale-[0.98] transition"
+            >
+              Vai al Feed
+            </button>
+          </div>
+        `;
+        const goFeed = document.getElementById('go-feed-from-saved');
+        if (goFeed) {
+          goFeed.addEventListener('click', () => {
+            appState.activeTab = 'feed';
+            saveState();
+            render();
+          });
+        }
+        return;
+      }
+
+      mainEl.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[12px] font-medium text-zinc-400">
+            ${savedCards.length} ${savedCards.length === 1 ? 'scheda salvata' : 'schede salvate'}
+          </span>
+        </div>
+        <div class="space-y-4" id="saved-list">
+          ${savedCards.map((card, idx) => buildCardHtml(card, {
+            indexLabel: `#${idx + 1}`,
+            showFeedNav: false
+          })).join('')}
+        </div>
+      `;
+
+      bindCardActions(mainEl, { advanceOnRead: false });
+    }
+
+    /**
+     * Renderizza la vista "Focus / Stats" minimalista con contatori, streak e filtri.
+     */
+    function renderFocusView(mainEl) {
+      const totalCards = MICRO_CARDS.length;
+      const readCount = appState.readIds.length;
+      const completionPct = Math.round((readCount / totalCards) * 100);
+      const streak = appState.streakCount || 0;
+
+      // Applica il filtro scelto all'elenco delle schede
+      const filtered = MICRO_CARDS.filter(card => {
+        const isRead = appState.readIds.includes(card.id);
+        if (appState.focusFilter === 'read') return isRead;
+        if (appState.focusFilter === 'unread') return !isRead;
+        return true;
+      });
+
+      mainEl.innerHTML = `
+        <!-- Metriche essenziali -->
+        <section class="grid grid-cols-3 gap-2.5 mb-4" aria-label="Statistiche di lettura">
+          <div class="bg-graphite rounded-2xl hairline-border p-3.5">
+            <div class="text-[11px] text-zinc-400 font-medium">Lette</div>
+            <div class="text-[22px] font-bold text-zinc-50 mt-1 tabular-nums">
+              ${readCount}<span class="text-[13px] font-normal text-zinc-500">/${totalCards}</span>
+            </div>
+            <div class="text-[11px] text-emerald-300 mt-0.5">${completionPct}%</div>
+          </div>
+
+          <div class="bg-graphite rounded-2xl hairline-border p-3.5">
+            <div class="text-[11px] text-zinc-400 font-medium">Streak</div>
+            <div class="text-[22px] font-bold text-zinc-50 mt-1 tabular-nums">
+              ${streak}
+            </div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">${streak === 1 ? 'giorno' : 'giorni'}</div>
+          </div>
+
+          <div class="bg-graphite rounded-2xl hairline-border p-3.5">
+            <div class="text-[11px] text-zinc-400 font-medium">Salvati</div>
+            <div class="text-[22px] font-bold text-zinc-50 mt-1 tabular-nums">
+              ${appState.savedIds.length}
+            </div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">archivio</div>
+          </div>
+        </section>
+
+        <!-- Barra progresso globale -->
+        <section class="bg-graphite rounded-2xl hairline-border p-4 mb-4">
+          <div class="flex items-center justify-between text-[12px] mb-2">
+            <span class="font-medium text-zinc-200">Copertura archivio</span>
+            <span class="text-zinc-400 tabular-nums">${readCount} di ${totalCards} lette</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
+            <div class="h-full bg-emerald-400 transition-all duration-300" style="width: ${completionPct}%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-3 pt-3 hairline-top">
+            <span class="text-[11.5px] text-zinc-400">
+              Ultima lettura: ${appState.lastReadDate ? escapeHtml(appState.lastReadDate) : 'nessuna'}
+            </span>
+            <button
+              id="btn-reset-progress"
+              type="button"
+              class="text-[11.5px] font-medium text-zinc-400 hover:text-zinc-200 underline underline-offset-2"
+            >
+              Azzera letture
+            </button>
+          </div>
+        </section>
+
+        <!-- Filtri stato lettura -->
+        <div class="flex items-center gap-2 mb-3" role="group" aria-label="Filtro stato lettura">
+          ${[
+            { key: 'all', label: 'Tutte' },
+            { key: 'unread', label: 'Da leggere' },
+            { key: 'read', label: 'Già lette' }
+          ].map(item => {
+            const active = appState.focusFilter === item.key;
+            return `
+              <button
+                type="button"
+                data-focus-filter="${item.key}"
+                class="focus-filter-btn px-3 py-1.5 rounded-full text-[12px] font-medium transition ${
+                  active
+                    ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/40'
+                    : 'bg-graphite text-zinc-400 hairline-border hover:text-zinc-200'
+                }"
+              >
+                ${item.label}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Elenco compatto per aprire direttamente una scheda nel Feed -->
+        <div class="space-y-2" id="focus-card-list">
+          ${filtered.map(card => {
+            const isRead = appState.readIds.includes(card.id);
+            return `
+              <button
+                type="button"
+                data-open-card="${escapeHtml(card.id)}"
+                class="focus-open-btn w-full text-left bg-graphite hover:bg-elevated rounded-xl hairline-border p-3.5 transition flex items-center justify-between gap-3 active:scale-[0.99]"
+              >
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 text-[11px] text-zinc-400 mb-1">
+                    <span class="text-emerald-300/90 font-medium">${escapeHtml(card.category)}</span>
+                    <span>·</span>
+                    <span>${escapeHtml(card.readTime)}</span>
+                  </div>
+                  <div class="text-[14px] font-medium text-zinc-100 truncate">
+                    ${escapeHtml(card.title)}
+                  </div>
+                </div>
+
+                <span class="shrink-0 text-[11px] font-medium px-2 py-1 rounded-md ${
+                  isRead
+                    ? 'bg-emerald-400/10 text-emerald-300'
+                    : 'bg-zinc-900 text-zinc-400'
+                }">
+                  ${isRead ? 'Letta' : 'Apri'}
+                </span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // Eventi filtri Focus
+      mainEl.querySelectorAll('.focus-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.focusFilter = btn.getAttribute('data-focus-filter');
+          saveState();
+          render();
+        });
+      });
+
+      // Apertura diretta della scheda selezionata nella vista Feed
+      mainEl.querySelectorAll('.focus-open-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-open-card');
+          appState.activeTab = 'feed';
+          appState.selectedCategory = 'Tutte';
+          const idx = MICRO_CARDS.findIndex(c => c.id === targetId);
+          appState.currentIndex = idx >= 0 ? idx : 0;
+          saveState();
+          render();
+        });
+      });
+
+      // Azzeramento letture e streak
+      const resetBtn = document.getElementById('btn-reset-progress');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          appState.readIds = [];
+          appState.streakCount = 0;
+          appState.lastReadDate = null;
+          saveState();
+          render();
+          showToast('Cronologia letture azzerata');
+        });
+      }
+    }
+
+    /**
+     * Aggiorna il sottotitolo dell'header in base alla vista attiva.
+     */
+    function updateHeaderSubtitle() {
+      const sub = document.getElementById('header-subtitle');
+      if (!sub) return;
+
+      if (appState.activeTab === 'feed') {
+        sub.textContent = `${MICRO_CARDS.length} schede · ${appState.readIds.length} lette`;
+      } else if (appState.activeTab === 'saved') {
+        sub.textContent = 'Archivio personale · Salvate in locale';
+      } else {
+        sub.textContent = 'Focus e progressione · Senza metriche sociali';
+      }
+    }
+
+    /**
+     * Rendering principale dell'intera interfaccia.
+     */
+    function render() {
+      try {
+        updateHeaderSubtitle();
+        renderCategoryBar();
+        updateBottomNav();
+
+        const mainEl = document.getElementById('main-content');
+        if (!mainEl) return;
+
+        if (appState.activeTab === 'feed') {
+          renderFeedView(mainEl);
+        } else if (appState.activeTab === 'saved') {
+          renderSavedView(mainEl);
+        } else {
+          renderFocusView(mainEl);
+        }
+      } catch (err) {
+        console.error('Errore durante il rendering:', err);
+        const mainEl = document.getElementById('main-content');
+        if (mainEl) {
+          mainEl.innerHTML = `
+            <div class="bg-graphite rounded-2xl hairline-border p-5 text-center">
+              <p class="text-[14px] text-zinc-200">Si è verificato un imprevisto nella visualizzazione.</p>
+            </div>
+          `;
+        }
+      }
+    }
+
+    /**
+     * Inizializzazione degli eventi globali (bottom bar, tasto casuale, tastiera).
+     */
+    function initEvents() {
+      document.getElementById('nav-feed')?.addEventListener('click', () => {
+        appState.activeTab = 'feed';
+        saveState();
+        render();
+      });
+
+      document.getElementById('nav-saved')?.addEventListener('click', () => {
+        appState.activeTab = 'saved';
+        saveState();
+        render();
+      });
+
+      document.getElementById('nav-focus')?.addEventListener('click', () => {
+        appState.activeTab = 'focus';
+        saveState();
+        render();
+      });
+
+      document.getElementById('btn-random-card')?.addEventListener('click', openRandomCard);
+
+      // Navigazione rapida da tastiera su desktop o tastiera esterna
+      window.addEventListener('keydown', (e) => {
+        if (appState.activeTab !== 'feed') return;
+        if (e.key === 'ArrowRight' || e.key === 'l' || e.key === 'L') {
+          nextCard(false);
+        } else if (e.key === 'ArrowLeft' || e.key === 'h' || e.key === 'H') {
+          prevCard();
+        } else if (e.key === 'r' || e.key === 'R') {
+          openRandomCard();
+        }
+      });
+    }
+
+    // Avvio dell'applicazione al caricamento del documento
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      render();
+    });
+  </script>
+</body>
+</html>
