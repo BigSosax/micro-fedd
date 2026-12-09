@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v3.3</title>
+  <title>ALMANAC v3.4</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -174,7 +174,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px;
+      padding: 15px;
       transition: transform 0.22s ease, border-color 0.22s ease, opacity 0.22s ease;
     }
 
@@ -187,7 +187,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .tag-row {
@@ -256,28 +256,32 @@
       border-color: rgba(63, 185, 80, 0.32);
     }
 
+    /* Gerarchia visiva interna della scheda */
     .card-title {
-      margin: 0 0 6px;
-      font-size: 1.03rem;
+      margin: 0 0 8px;
+      font-size: 1.05rem;
       font-weight: 700;
-      line-height: 1.32;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
       color: var(--text-primary);
     }
 
     .card-body {
       margin: 0;
-      font-size: 0.92rem;
+      font-size: 0.9375rem;
+      line-height: 1.52;
       color: var(--text-primary);
     }
 
     .card-sub {
       margin: 8px 0 0;
       font-size: 0.84rem;
+      line-height: 1.48;
       color: var(--text-secondary);
     }
 
     .media-box {
-      margin-top: 10px;
+      margin-top: 12px;
       border-radius: var(--radius-md);
       background: var(--bg-card-alt);
       border: 1px solid var(--border);
@@ -293,11 +297,34 @@
       overflow: hidden;
     }
 
+    .media-frame.is-loading::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(242, 244, 247, 0.06) 45%,
+        rgba(88, 166, 255, 0.09) 50%,
+        rgba(242, 244, 247, 0.06) 55%,
+        transparent 100%
+      );
+      transform: translateX(-100%);
+      animation: mediaShimmer 1.35s ease-in-out infinite;
+      pointer-events: none;
+    }
+
     .media-frame img {
       display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .media-frame.is-ready img {
+      opacity: 1;
     }
 
     .media-fallback {
@@ -345,7 +372,7 @@
     }
 
     .delta-strip {
-      margin-top: 10px;
+      margin-top: 12px;
       padding: 10px 12px;
       border-radius: var(--radius-md);
       background: var(--bg-elevated);
@@ -356,6 +383,7 @@
 
     .delta-line {
       font-size: 0.8125rem;
+      line-height: 1.45;
       color: var(--text-secondary);
     }
 
@@ -365,15 +393,18 @@
     }
 
     .why-today {
-      margin-top: 10px;
-      padding-top: 9px;
-      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(88, 166, 255, 0.06);
+      border-left: 2.5px solid var(--accent);
       font-size: 0.8125rem;
+      line-height: 1.45;
       color: var(--text-secondary);
     }
 
     .why-today strong {
-      color: var(--accent);
+      color: var(--text-primary);
       font-weight: 600;
     }
 
@@ -524,6 +555,15 @@
       background: rgba(255, 255, 255, 0.07);
     }
 
+    @keyframes mediaShimmer {
+      0% {
+        transform: translateX(-100%);
+      }
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
     @keyframes fadeSlideIn {
       from {
         opacity: 0;
@@ -541,7 +581,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v3_3_state";
+      const STORAGE_KEY = "almanac_v3_4_state";
 
       function svgIcon(name, size = 16) {
         const icons = {
@@ -779,7 +819,7 @@
         if (!media || !media.src) return "";
         return `
           <div class="media-box">
-            <div class="media-frame" data-media-frame>
+            <div class="media-frame is-loading" data-media-frame>
               <img
                 src="${escapeAttr(media.src)}"
                 alt="${escapeAttr(media.alt || media.caption)}"
@@ -1051,11 +1091,31 @@
 
       function bindMediaFallbacks() {
         document.querySelectorAll("[data-media-img]").forEach((img) => {
+          const frame = img.closest("[data-media-frame]");
+          if (!frame) return;
+
+          if (img.complete && img.naturalWidth > 0) {
+            frame.classList.remove("is-loading");
+            frame.classList.add("is-ready");
+            return;
+          }
+
+          frame.classList.add("is-loading");
+
+          img.addEventListener(
+            "load",
+            () => {
+              frame.classList.remove("is-loading");
+              frame.classList.add("is-ready");
+            },
+            { once: true }
+          );
+
           img.addEventListener(
             "error",
             () => {
-              const frame = img.closest("[data-media-frame]");
-              if (frame) frame.classList.add("is-broken");
+              frame.classList.remove("is-loading", "is-ready");
+              frame.classList.add("is-broken");
             },
             { once: true }
           );
@@ -1134,7 +1194,7 @@
           <header class="topbar">
             <div class="brand">
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v3.3</span>
+              <span class="version-badge">v3.4</span>
             </div>
             <div class="topbar-right">
               <button
