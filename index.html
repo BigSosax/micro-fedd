@@ -6,16 +6,18 @@
     name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
   />
-  <meta name="theme-color" content="#0B0E14" />
+  <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SVOLTA" />
-  <title>SVOLTA — Micro-apprendimento essenziale</title>
+  <meta name="apple-mobile-web-app-title" content="ALMANAC" />
+  <title>ALMANAC — Scienza, Storia, Geografia e Geopolitica</title>
 
+  <!-- Font Inter per leggibilità pulita su iOS -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -27,14 +29,13 @@
             mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
           },
           colors: {
-            canvas: '#0B0E14',
-            panel: '#131822',
-            lift: '#19202E',
-            hair: '#242D3D',
-            copper: '#D9822B',
-            mint: '#4FD1A5',
-            ink: '#F1F5F9',
-            muted: '#94A3B8'
+            bg: '#090B0E',
+            card: '#11151C',
+            surface: '#181E28',
+            line: '#232B3A',
+            accent: '#58A6FF',
+            ink: '#F2F4F7',
+            sub: '#9AA3B2'
           }
         }
       }
@@ -47,8 +48,7 @@
       --sab: env(safe-area-inset-bottom, 0px);
       --sal: env(safe-area-inset-left, 0px);
       --sar: env(safe-area-inset-right, 0px);
-      --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-spring: cubic-bezier(0.25, 1.18, 0.32, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *, *::before, *::after {
@@ -60,7 +60,7 @@
     html {
       height: 100%;
       height: -webkit-fill-available;
-      background-color: #0B0E14;
+      background-color: #090B0E;
       overscroll-behavior-y: none;
       overflow-x: hidden;
     }
@@ -71,8 +71,8 @@
       min-height: 100dvh;
       min-height: -webkit-fill-available;
       width: 100%;
-      background-color: #0B0E14;
-      color: #F1F5F9;
+      background-color: #090B0E;
+      color: #F2F4F7;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
       font-size: 16px;
       line-height: 1.5;
@@ -81,7 +81,8 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    input, button, select {
+    /* Font-size minimo 16px su controlli interattivi per evitare auto-zoom su iOS Safari */
+    button, select, input {
       font-size: 16px;
       touch-action: manipulation;
     }
@@ -94,56 +95,42 @@
       scrollbar-width: none;
     }
 
-    .svolta-shell {
+    /* Contenitore calibrato sul profilo iPhone 14 Pro (393x852) e schermi mobili */
+    .almanac-wrap {
       width: 100%;
-      max-width: 430px;
+      max-width: 393px;
       min-height: 100dvh;
       min-height: -webkit-fill-available;
       margin: 0 auto;
-      background-color: #0B0E14;
+      background-color: #090B0E;
       display: flex;
       flex-direction: column;
       position: relative;
       overflow-x: hidden;
     }
 
-    .top-pill-zone {
-      padding-top: calc(var(--sat) + 10px);
+    .safe-top {
+      padding-top: calc(var(--sat) + 12px);
       padding-left: calc(var(--sal) + 16px);
       padding-right: calc(var(--sar) + 16px);
     }
 
-    .main-stream {
+    .safe-main {
       padding-left: calc(var(--sal) + 16px);
       padding-right: calc(var(--sar) + 16px);
-      padding-bottom: calc(var(--sab) + 104px);
+      padding-bottom: calc(var(--sab) + 86px);
     }
 
-    .dock-zone {
-      padding-bottom: calc(var(--sab) + 10px);
+    .safe-nav {
+      padding-bottom: calc(var(--sab) + 8px);
       padding-left: calc(var(--sal) + 16px);
       padding-right: calc(var(--sar) + 16px);
     }
 
-    /* Espansione fluida a griglia CSS senza layout thrashing */
-    .accordion-shell {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition: grid-template-rows 0.32s var(--ease-fluid), opacity 0.24s var(--ease-fluid);
-    }
-    .accordion-shell.is-open {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
-    .accordion-body {
-      overflow: hidden;
-    }
-
-    @keyframes rowSpring {
+    @keyframes cardFadeUp {
       from {
         opacity: 0;
-        transform: translate3d(0, 10px, 0);
+        transform: translate3d(0, 8px, 0);
       }
       to {
         opacity: 1;
@@ -151,34 +138,9 @@
       }
     }
 
-    @keyframes sheetRise {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 26px, 0);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
-    }
-
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(217, 130, 43, 0.45); }
-      70% { box-shadow: 0 0 0 8px rgba(217, 130, 43, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(217, 130, 43, 0); }
-    }
-
-    .row-anim {
-      animation: rowSpring 0.3s var(--ease-spring) both;
+    .anim-card {
+      animation: cardFadeUp 0.28s var(--ease-out) both;
       will-change: transform, opacity;
-    }
-
-    .sheet-anim {
-      animation: sheetRise 0.26s var(--ease-fluid) both;
-    }
-
-    .target-pulse {
-      animation: pulseRing 0.9s var(--ease-fluid) 1;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -190,126 +152,72 @@
     }
   </style>
 </head>
-<body class="bg-canvas text-ink selection:bg-copper/25 selection:text-ink">
-  <div id="svolta-app" class="svolta-shell">
-    <!-- 1. Switcher superiore compatto a 2 sole modalità -->
-    <header class="top-pill-zone sticky top-0 z-30 bg-canvas/85 backdrop-blur-xl pb-2.5 border-b border-hair/70">
-      <div class="flex items-center justify-between gap-3">
+<body class="bg-bg text-ink selection:bg-accent/25 selection:text-ink">
+  <div id="app" class="almanac-wrap">
+    <!-- Intestazione compatta con data del dispositivo -->
+    <header class="safe-top sticky top-0 z-20 bg-bg/90 backdrop-blur-md pb-3 border-b border-line/80">
+      <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <svg class="w-4 h-4 text-copper shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 17l6-6 4 4 6-7"></path>
-            <path d="M15 8h5v5"></path>
+          <!-- Icona SVG essenziale: meridiano/almanacco -->
+          <svg class="w-4 h-4 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18"></path>
+            <path d="M12 3a14 14 0 0 1 0 18"></path>
+            <path d="M12 3a14 14 0 0 0 0 18"></path>
           </svg>
-          <span class="text-[15px] font-bold tracking-wider text-ink">SVOLTA</span>
-          <span id="header-track-label" class="text-[12px] text-muted truncate">Tutti i percorsi</span>
+          <span class="text-[15px] font-bold tracking-wider text-ink">ALMANAC</span>
         </div>
-
-        <!-- Pillola a 2 modalità -->
-        <div
-          role="tablist"
-          aria-label="Modalità"
-          class="relative grid grid-cols-2 bg-panel p-1 rounded-full border border-hair shrink-0 w-[184px]"
-        >
-          <span
-            id="mode-thumb"
-            class="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-copper transition-transform duration-250"
-            style="transition-timing-function: var(--ease-spring);"
-          ></span>
-          <button
-            type="button"
-            role="tab"
-            data-mode="learn"
-            class="mode-btn relative z-10 py-1.5 text-[12.5px] font-semibold rounded-full text-canvas transition-colors"
-          >
-            Apprendi
-          </button>
-          <button
-            type="button"
-            role="tab"
-            data-mode="archive"
-            class="mode-btn relative z-10 py-1.5 text-[12.5px] font-semibold rounded-full text-muted transition-colors"
-          >
-            Archivio
-          </button>
-        </div>
+        <span id="device-date-badge" class="font-mono text-[12px] text-sub truncate tabular-nums"></span>
       </div>
     </header>
 
-    <!-- Area di lavoro dinamica -->
-    <main id="svolta-main" class="main-stream flex-1 pt-3"></main>
+    <!-- Area contenuti -->
+    <main id="main-content" class="safe-main flex-1 pt-3.5"></main>
 
-    <!-- Toast compatto sopra il dock -->
+    <!-- Notifica toast -->
     <div
-      id="svolta-toast"
+      id="toast"
       role="status"
       aria-live="polite"
-      class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-[390px] opacity-0 translate-y-2 transition-all duration-200"
-      style="bottom: calc(var(--sab) + 74px);"
+      class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[361px] opacity-0 translate-y-2 transition-all duration-200"
+      style="bottom: calc(var(--sab) + 72px);"
     >
-      <div class="bg-lift/95 backdrop-blur-md text-ink text-[13px] font-medium px-3.5 py-2.5 rounded-2xl border border-mint/40 flex items-center justify-between gap-2">
-        <span id="svolta-toast-text" class="truncate">Salvato</span>
-        <span class="w-2 h-2 rounded-full bg-mint shrink-0"></span>
+      <div class="bg-surface border border-accent/40 text-ink text-[13px] font-medium px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
+        <span id="toast-msg" class="truncate"></span>
+        <span class="w-2 h-2 rounded-full bg-accent shrink-0"></span>
       </div>
     </div>
 
-    <!-- Bottom Sheet Filtri -->
-    <div
-      id="filter-sheet"
-      class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 backdrop-blur-sm p-3"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="filter-sheet-title"
-    >
-      <div
-        id="filter-sheet-panel"
-        class="sheet-anim w-full max-w-[402px] max-h-[82dvh] overflow-y-auto no-scrollbar bg-panel rounded-3xl border border-hair p-4 mb-1"
-      ></div>
-    </div>
-
-    <!-- 4. Dock flottante in vetro con 3 azioni rapide -->
+    <!-- Barra di navigazione inferiore: Almanacco / Salvati -->
     <nav
-      aria-label="Azioni rapide"
-      class="dock-zone fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 pointer-events-none"
+      aria-label="Navigazione principale"
+      class="safe-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[393px] z-30 bg-bg/92 backdrop-blur-md border-t border-line pt-2"
     >
-      <div class="pointer-events-auto bg-lift/88 backdrop-blur-xl border border-hair rounded-full px-2 py-1.5 flex items-center justify-between gap-1.5">
-        <!-- Trigger filtri -->
+      <div class="grid grid-cols-2 gap-2 bg-card p-1 rounded-2xl border border-line">
         <button
-          id="dock-filter"
+          id="nav-almanac"
           type="button"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-panel hover:bg-canvas border border-hair text-[13px] font-medium text-ink active:scale-[0.97] transition shrink-0"
+          class="py-2 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98]"
         >
-          <svg class="w-4 h-4 text-copper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="4" y1="6" x2="20" y2="6"></line>
-            <line x1="7" y1="12" x2="17" y2="12"></line>
-            <line x1="10" y1="18" x2="14" y2="18"></line>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <path d="M16 2v4"></path>
+            <path d="M8 2v4"></path>
+            <path d="M3 10h18"></path>
           </svg>
-          <span id="dock-filter-label">Filtri</span>
+          <span>Almanacco</span>
         </button>
 
-        <!-- Salto alla prossima non letta -->
         <button
-          id="dock-next-unread"
+          id="nav-saved"
           type="button"
-          class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-copper hover:bg-[#e38d36] text-canvas text-[13px] font-semibold active:scale-[0.97] transition truncate"
+          class="py-2 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98]"
         >
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14"></path>
-            <path d="M13 6l6 6-6 6"></path>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span class="truncate">Prossima non letta</span>
-        </button>
-
-        <!-- Pillola contatore appresi -->
-        <button
-          id="dock-learned-pill"
-          type="button"
-          aria-label="Lezioni apprese"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-panel border border-mint/35 text-mint font-mono text-[12.5px] font-semibold tabular-nums active:scale-[0.97] transition shrink-0"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span id="dock-learned-count">0/24</span>
+          <span>Salvati</span>
+          <span id="nav-saved-count" class="font-mono text-[12px] px-1.5 py-0.2 rounded-md bg-surface text-sub tabular-nums">0</span>
         </button>
       </div>
     </nav>
@@ -318,517 +226,314 @@
   <script>
     /**
      * =========================================================================
-     * SVOLTA — 24 MICRO-LEZIONI, STATO LOCALE E STREAM A MATRICE ESPANDIBILE
+     * ALMANAC — IN QUESTO GIORNO, SCIENZA, STORIA, GEOGRAFIA E GEOPOLITICA
+     * Anno di riferimento per il calcolo degli scarti temporali: 2026
      * =========================================================================
      */
 
-    const STORAGE_KEY = 'svolta_v1_state';
+    const REFERENCE_YEAR = 2026;
+    const STORAGE_KEY = 'almanac_iphone_v1';
 
-    const TRACKS = [
-      'Tutti',
-      'Decisioni & Logica',
-      'Corpo & Mente',
-      'Soldi & Valore',
-      'Scienza & Realtà'
+    const MONTHS = [
+      { num: 1, name: 'Gennaio', short: 'Gen', days: 31 },
+      { num: 2, name: 'Febbraio', short: 'Feb', days: 29 },
+      { num: 3, name: 'Marzo', short: 'Mar', days: 31 },
+      { num: 4, name: 'Aprile', short: 'Apr', days: 30 },
+      { num: 5, name: 'Maggio', short: 'Mag', days: 31 },
+      { num: 6, name: 'Giugno', short: 'Giu', days: 30 },
+      { num: 7, name: 'Luglio', short: 'Lug', days: 31 },
+      { num: 8, name: 'Agosto', short: 'Ago', days: 31 },
+      { num: 9, name: 'Settembre', short: 'Set', days: 30 },
+      { num: 10, name: 'Ottobre', short: 'Ott', days: 31 },
+      { num: 11, name: 'Novembre', short: 'Nov', days: 30 },
+      { num: 12, name: 'Dicembre', short: 'Dic', days: 31 }
     ];
 
-    const LESSONS = [
-      {
-        id: 'sv-01',
-        num: '01',
-        track: 'Decisioni & Logica',
-        hook: 'Decidi in fretta ciò che è reversibile; pesa ciò che lascia vincoli.',
-        claim: 'Trattare ogni scelta come definitiva blocca l’azione o porta a rimandare all’infinito.',
-        mechanism: 'Separare il costo di ingresso dal costo di uscita permette di testare con un perimetro contenuto e correggere in corsa.',
-        trap: 'Confondere una prova temporanea con un impegno a vita per paura di sbagliare.',
-        application: 'Prima di decidere, chiediti: "Se tra 14 giorni torno indietro, cosa ho perso davvero?"',
-        check: {
-          prompt: 'Verifica rapida: su una scelta facilmente reversibile conviene...',
-          options: [
-            { text: 'Agire con un test rapido e osservare i fatti', correct: true },
-            { text: 'Analizzare ogni scenario possibile per settimane', correct: false }
-          ],
-          feedback: 'Esatto: la reversibilità riduce il costo dell’errore e premia l’apprendimento sul campo.'
+    const CATEGORIES = ['Tutte', 'Scienza', 'Storia', 'Geografia', 'Geopolitica'];
+
+    // Eventi storici indicizzati per "M-G" (mese-giorno), incluso il 9 dicembre (12-9) e altri giorni chiave
+    const HISTORICAL_EVENTS = {
+      '12-9': [
+        {
+          id: 'ev-12-9-1',
+          year: 1968,
+          title: 'La "Mother of All Demos" di Douglas Engelbart',
+          detail: 'A San Francisco viene presentata in pubblico un’unica sessione di 90 minuti che introduce il mouse, l’ipertesto, la finestra interattiva e la collaborazione video in tempo reale.',
+          place: 'San Francisco, Stati Uniti'
+        },
+        {
+          id: 'ev-12-9-2',
+          year: 2006,
+          title: 'L’annuncio della politica di "don’t be evil" e l’evoluzione delle piattaforme digitali',
+          detail: 'Nel dicembre 2006 il dibattito sull’indicizzazione globale e sui diritti d’autore segna una fase cruciale per la regolazione della rete e dell’informazione.',
+          place: 'Global'
+        },
+        {
+          id: 'ev-12-9-3',
+          year: 1990,
+          title: 'Lech Wałęsa eletto presidente della Polonia dopo la fine del regime monopartitico',
+          detail: 'Il leader di Solidarność assume la presidenza nella prima elezione diretta post-comunista, consolidando la transizione istituzionale dell’Europa centro-orientale.',
+          place: 'Varsavia, Polonia'
+        },
+        {
+          id: 'ev-12-9-4',
+          year: 1961,
+          title: 'Il Tanganika ottiene l’indipendenza dal Regno Unito',
+          detail: 'Guidato da Julius Nyerere, il territorio diventa sovrano prima di unirsi a Zanzibar nel 1964 per formare la Repubblica Unita di Tanzania.',
+          place: 'Dar es Salaam, Tanzania'
         }
+      ],
+      '1-1': [
+        {
+          id: 'ev-1-1-1',
+          year: 2002,
+          title: 'Entrata in circolazione delle banconote e monete in euro',
+          detail: 'Dodici paesi dell’area euro avviano l’uso fisico della moneta comune, sostituendo le valute nazionali nella vita quotidiana.',
+          place: 'Area euro'
+        },
+        {
+          id: 'ev-1-1-2',
+          year: 1993,
+          title: 'Scioglimento pacifico della Cecoslovacchia',
+          detail: 'Nascono due Stati indipendenti, la Repubblica Ceca e la Slovacchia, ridefinendo i confini dell’Europa centrale.',
+          place: 'Praga / Bratislava'
+        }
+      ],
+      '4-25': [
+        {
+          id: 'ev-4-25-1',
+          year: 1974,
+          title: 'La Rivoluzione dei garofani in Portogallo',
+          detail: 'Un colpo di Stato militare incruento pone fine a 48 anni di regime autoritario (Estado Novo) e avvia la transizione democratica.',
+          place: 'Lisbona, Portogallo'
+        },
+        {
+          id: 'ev-4-25-2',
+          year: 1953,
+          title: 'Pubblicazione del modello della doppia elica del DNA',
+          detail: 'Watson e Crick pubblicano su Nature la struttura a doppia elica del DNA, aprendo la biologia molecolare moderna.',
+          place: 'Cambridge, Regno Unito'
+        }
+      ],
+      '7-20': [
+        {
+          id: 'ev-7-20-1',
+          year: 1969,
+          title: 'Primo allunaggio con equipaggio dell’Apollo 11',
+          detail: 'Il modulo lunare Eagle tocca il Mare della Tranquillità, portando esseri umani sulla superficie lunare per la prima volta.',
+          place: 'Mare della Tranquillità, Luna'
+        }
+      ],
+      '11-9': [
+        {
+          id: 'ev-11-9-1',
+          year: 1989,
+          title: 'Caduta del muro di Berlino',
+          detail: 'Dopo settimane di proteste e l’allentamento dei controlli, i varchi tra Berlino Est e Berlino Ovest vengono aperti.',
+          place: 'Berlino, Germania'
+        }
+      ]
+    };
+
+    // Fallback tematico quando una data non ha voci dedicate nell'indice
+    const FALLBACK_EVENTS_BY_MONTH = {
+      12: [
+        {
+          id: 'ev-dec-a',
+          year: 1901,
+          title: 'Prima cerimonia dei premi Nobel a Stoccolma',
+          detail: 'Vengono assegnati i primi riconoscimenti in fisica, chimica, medicina, letteratura e pace secondo il testamento di Alfred Nobel.',
+          place: 'Stoccolma, Svezia'
+        },
+        {
+          id: 'ev-dec-b',
+          year: 1991,
+          title: 'Accordi di Belaveža e dissoluzione formale dell’URSS',
+          detail: 'Si chiude l’assetto geopolitico bipolare della Guerra fredda, ridisegnando l’equilibrio strategico in Eurasia.',
+          place: 'Minsk / Mosca'
+        }
+      ],
+      default: [
+        {
+          id: 'ev-gen-a',
+          year: 1957,
+          title: 'Lancio del satellite artificiale Sputnik 1',
+          detail: 'Entra in orbita terrestre bassa il primo oggetto costruito dall’uomo, inaugurando l’era spaziale e il monitoraggio orbitale.',
+          place: 'Orbita terrestre bassa'
+        },
+        {
+          id: 'ev-gen-b',
+          year: 1945,
+          title: 'Nascita delle Nazioni Unite dopo la Seconda guerra mondiale',
+          detail: 'L’entrata in vigore della Carta ONU istituisce un foro multilaterale permanente per sicurezza collettiva e diritto internazionale.',
+          place: 'New York, Stati Uniti'
+        }
+      ]
+    };
+
+    // Schede brevi e concrete su Scienza, Storia, Geografia e Geopolitica
+    const CARDS = [
+      {
+        id: 'c-sci-1',
+        category: 'Scienza',
+        tag: 'Termodinamica',
+        title: 'Perché il calore non fluisce mai spontaneamente da un corpo freddo a uno caldo',
+        summary: 'Il secondo principio della termodinamica stabilisce una direzione naturale ai processi: l’energia tende a distribuirsi e l’entropia complessiva di un sistema isolato non diminuisce.',
+        keyFact: 'Il trasferimento termico netto avviene sempre verso l’equilibrio.'
       },
       {
-        id: 'sv-02',
-        num: '02',
-        track: 'Soldi & Valore',
-        hook: 'Il costo vero di una spesa include ciò a cui rinunci nello stesso mese.',
-        claim: 'Guardare solo il prezzo di cartellino nasconde il costo opportunità delle risorse bloccate.',
-        mechanism: 'Ogni euro o ora destinato a una voce non è più disponibile per altre opzioni o per il margine di sicurezza.',
-        trap: 'Giustificare una spesa perché "è in offerta", ignorando che non era prevista.',
-        application: 'Confronta l’acquisto con la seconda cosa più utile che potresti fare con quella stessa cifra.',
-        check: {
-          prompt: 'Verifica rapida: cos’è il costo opportunità?',
-          options: [
-            { text: 'Il valore della miglior alternativa a cui rinunci', correct: true },
-            { text: 'Lo sconto percentuale applicato al prezzo pieno', correct: false }
-          ],
-          feedback: 'Corretto: scegliere una strada significa sempre lasciare da parte un’altra possibilità.'
-        }
+        id: 'c-sci-2',
+        category: 'Scienza',
+        tag: 'Ottica & Spazio',
+        title: 'Guardare lontano significa guardare nel passato',
+        summary: 'La luce viaggia a circa 300.000 km al secondo ma ha un limite finito. Il Sole appare com’era circa 8 minuti fa, mentre la galassia di Andromeda mostra la luce partita oltre 2,5 milioni di anni fa.',
+        keyFact: 'La distanza astronomica si misura anche in tempo luce.'
       },
       {
-        id: 'sv-03',
-        num: '03',
-        track: 'Corpo & Mente',
-        hook: 'La familiarità con un testo non garantisce la capacità di spiegarlo.',
-        claim: 'Rileggere più volte crea fluidità visiva, ma spesso non costruisce un richiamo autonomo.',
-        mechanism: 'Il cervello scambia il riconoscimento facile della pagina con la padronanza del concetto.',
-        trap: 'Evidenziare o rileggere all’infinito pensando di aver fissato l’idea.',
-        application: 'Chiudi lo schermo e formula in due frasi essenziali ciò che hai appena letto.',
-        check: {
-          prompt: 'Verifica rapida: come alleni davvero il richiamo attivo?',
-          options: [
-            { text: 'Provando a ricostruire l’idea senza guardare', correct: true },
-            { text: 'Passando l’evidenziatore su altre righe', correct: false }
-          ],
-          feedback: 'Esatto: lo sforzo di recupero a memoria consolida la traccia più della rilettura passiva.'
-        }
+        id: 'c-sci-3',
+        category: 'Scienza',
+        tag: 'Biologia',
+        title: 'A cosa serve la mielina lungo gli assoni nervosi',
+        summary: 'La guaina mielinica isola elettricamente le fibre nervose e concentra l’impulso nei nodi di Ranvier, permettendo una conduzione a "salti" molto più rapida e meno dispendiosa.',
+        keyFact: 'Aumenta la velocità di trasmissione senza ispessire all’eccesso il nervo.'
       },
       {
-        id: 'sv-04',
-        num: '04',
-        track: 'Scienza & Realtà',
-        hook: 'Due curve che salgono insieme possono essere figlie di una terza variabile.',
-        claim: 'La correlazione mostra un legame statistico, non la prova che A provochi B.',
-        mechanism: 'Fattori stagionali, trend generali o variabili nascoste possono far muovere due fenomeni in parallelo.',
-        trap: 'Intervenire su un effetto apparente senza verificare la causa reale.',
-        application: 'Chiediti sempre quale terzo elemento potrebbe spingere entrambi i valori nello stesso verso.',
-        check: {
-          prompt: 'Verifica rapida: se due dati crescono insieme...',
-          options: [
-            { text: 'Serve verificare il nesso causale e terzi fattori', correct: true },
-            { text: 'Il primo dato ha certamente causato il secondo', correct: false }
-          ],
-          feedback: 'Esatto: coincidenza di andamento non equivale automaticamente a causalità.'
-        }
+        id: 'c-sto-1',
+        category: 'Storia',
+        tag: 'Economia antica',
+        title: 'Come la scrittura cuneiforme nacque per la contabilità',
+        summary: 'Prima di raccontare miti o leggi, le tavolette d’argilla in Mesopotamia servivano a registrare raccolti, bestiame, razioni e scambi commerciali nei grandi complessi templari e palatini.',
+        keyFact: 'L’amministrazione fiscale ha preceduto la narrazione scritta.'
       },
       {
-        id: 'sv-05',
-        num: '05',
-        track: 'Decisioni & Logica',
-        hook: 'Troppe opzioni molto simili rallentano la scelta e aumentano il dubbio.',
-        claim: 'Espandere l’elenco delle alternative oltre una soglia riduce la chiarezza invece di aumentarla.',
-        mechanism: 'Confrontare troppe varianti quasi equivalenti moltiplica i criteri e affatica il giudizio.',
-        trap: 'Aprire decine di schede o confronti per cercare l’opzione "perfetta".',
-        application: 'Fissa tre criteri minimi, scarta ciò che non li supera e scegli tra i primi tre.',
-        check: {
-          prompt: 'Verifica rapida: quando conviene limitare le opzioni?',
-          options: [
-            { text: 'Quando le alternative sono molte e simili', correct: true },
-            { text: 'Solo quando non esiste alcuna opzione valida', correct: false }
-          ],
-          feedback: 'Corretto: una scrematura a monte evita di perdersi in confronti marginali.'
-        }
+        id: 'c-sto-2',
+        category: 'Storia',
+        tag: 'Comunicazione',
+        title: 'Cosa cambiò davvero con i caratteri mobili in Europa a metà Quattrocento',
+        summary: 'Riducendo drasticamente il costo e il tempo di riproduzione dei testi, la stampa accelerò la circolazione di mappe, trattati scientifici e controversie religiose su scala continentale.',
+        keyFact: 'La standardizzazione dei testi rese più facile verificare e confrontare i dati.'
       },
       {
-        id: 'sv-06',
-        num: '06',
-        track: 'Soldi & Valore',
-        hook: 'Un cuscinetto liquido compra tempo e libertà quando arriva un imprevisto.',
-        claim: 'La liquidità disponibile riduce la pressione di dover vendere o decidere in emergenza.',
-        mechanism: 'Avere margine separa la gestione ordinaria dagli urti improvvisi del bilancio.',
-        trap: 'Immobilizzare ogni risorsa senza lasciare una riserva pronta all’uso.',
-        application: 'Mantieni una quota separata dedicata solo alle spese impreviste o alle urgenze reali.',
-        check: {
-          prompt: 'Verifica rapida: a cosa serve la riserva di liquidità?',
-          options: [
-            { text: 'Ad assorbire imprevisti senza forzare scelte', correct: true },
-            { text: 'A restare ferma senza alcun criterio', correct: false }
-          ],
-          feedback: 'Esatto: il margine protegge la capacità di scelta nei momenti stretti.'
-        }
+        id: 'c-sto-3',
+        category: 'Storia',
+        tag: 'Infrastrutture',
+        title: 'Perché le ferrovie imposero l’ora standard',
+        summary: 'Fino all’Ottocento ogni città regolava l’orologio sul mezzogiorno solare locale. La coincidenza dei treni su binari unici rese indispensabile sincronizzare gli orari lungo le linee.',
+        keyFact: 'La puntualità ferroviaria trasformò il tempo locale in tempo coordinato.'
       },
       {
-        id: 'sv-07',
-        num: '07',
-        track: 'Corpo & Mente',
-        hook: 'La sera cala la pazienza per i compromessi complessi: sposta le scelte pesanti.',
-        claim: 'La stanchezza mentale accumulata riduce la qualità delle valutazioni a fine giornata.',
-        mechanism: 'Dopo ore di stimoli e micro-decisioni, tende a prevalere la ricerca di chiusura rapida.',
-        trap: 'Firmare accordi, pianificare impegni gravosi o discutere questioni delicate quando sei esausto.',
-        application: 'Segna un orario limite oltre il quale rimandi al mattino le decisioni non urgenti.',
-        check: {
-          prompt: 'Verifica rapida: a fine giornata con stanchezza elevata conviene...',
-          options: [
-            { text: 'Rimandare le scelte complesse a mente fresca', correct: true },
-            { text: 'Chiudere subito ogni trattativa per stanchezza', correct: false }
-          ],
-          feedback: 'Corretto: proteggere le decisioni impegnative dalle ore di calo energetico evita errori.'
-        }
+        id: 'c-geo-1',
+        category: 'Geografia',
+        tag: 'Clima & Rilievo',
+        title: 'L’effetto ombra pluviometrica dietro le catene montuose',
+        summary: 'Le masse d’aria umida sospinte contro un rilievo salgono, si raffreddano e rilasciano pioggia o neve sul versante sopravento; superata la cresta, scendono più secche sul lato opposto.',
+        keyFact: 'Una stessa latitudine può avere versanti umidi e bacini aridi a pochi chilometri.'
       },
       {
-        id: 'sv-08',
-        num: '08',
-        track: 'Scienza & Realtà',
-        hook: 'Se aumenti la scala di un oggetto, volume e peso crescono più della superficie.',
-        claim: 'Cambiare dimensione non scala in modo lineare tutte le proprietà fisiche di un sistema.',
-        mechanism: 'Le grandezze legate all’area crescono col quadrato, quelle legate al volume col cubo.',
-        trap: 'Proiettare in grande un modello pensando che regga con le stesse proporzioni.',
-        application: 'Quando ingrandisci un progetto o una struttura, controlla i punti di carico e dispersione.',
-        check: {
-          prompt: 'Verifica rapida: raddoppiando le dimensioni lineari di un cubo...',
-          options: [
-            { text: 'Il volume cresce molto più della superficie', correct: true },
-            { text: 'Volume e superficie crescono nello stesso modo', correct: false }
-          ],
-          feedback: 'Esatto: la legge quadrato-cubo cambia i rapporti interni al crescere della scala.'
-        }
+        id: 'c-geo-2',
+        category: 'Geografia',
+        tag: 'Idrografia',
+        title: 'Cos’è uno spartiacque e perché definisce i bacini fluviali',
+        summary: 'È la linea di cresta o rilievo che separa due bacini idrografici contigui: una goccia d’acqua che cade da un lato finirà in un fiume o mare diverso rispetto a chi cade dall’altro.',
+        keyFact: 'I confini naturali spesso seguono crinali o corsi d’acqua, ma i bacini restano sistemi fisici distinti.'
       },
       {
-        id: 'sv-09',
-        num: '09',
-        track: 'Decisioni & Logica',
-        hook: 'Il primo numero che senti tende a trascinare le stime successive.',
-        claim: 'Un ancoraggio iniziale influenza il giudizio anche quando è privo di fondamento.',
-        mechanism: 'La mente usa il valore iniziale come punto di riferimento da aggiustare, spesso in modo insufficiente.',
-        trap: 'Lasciare che sia un dato casuale o un prezzo iniziale a definire il tuo range.',
-        application: 'Scrivi la tua stima o soglia prima di leggere cifre esterne o proposte.',
-        check: {
-          prompt: 'Verifica rapida: come riduci l’effetto ancoraggio?',
-          options: [
-            { text: 'Formando una stima autonoma in anticipo', correct: true },
-            { text: 'Partendo sempre dal numero più alto proposto', correct: false }
-          ],
-          feedback: 'Esatto: avere un riferimento proprio limita il traino del primo numero.'
-        }
+        id: 'c-geo-3',
+        category: 'Geografia',
+        tag: 'Cartografia',
+        title: 'Perché le proiezioni cartografiche distorcono sempre qualcosa',
+        summary: 'È matematicamente impossibile appiattire una sfera su un piano senza alterare almeno una proprietà: o si conservano le aree, o gli angoli locali, o le distanze.',
+        keyFact: 'Ogni mappa è una scelta geometrica adeguata a uno scopo preciso.'
       },
       {
-        id: 'sv-10',
-        num: '10',
-        track: 'Soldi & Valore',
-        hook: 'Le rate piccole sembrano leggere, ma sommate riducono il margine futuro.',
-        claim: 'Spezzare un importo in più mesi attenua la percezione del costo totale.',
-        mechanism: 'Il cervello pesa di più l’esborso immediato rispetto a una serie di impegni futuri.',
-        trap: 'Valutare un acquisto solo dalla rata mensile senza guardare la somma finale.',
-        application: 'Calcola sempre il totale complessivo e verifica quante rate resteranno attive insieme.',
-        check: {
-          prompt: 'Verifica rapida: cosa rende insidiosa una rata leggera?',
-          options: [
-            { text: 'Il cumulo nel tempo e la perdita di flessibilità', correct: true },
-            { text: 'Il fatto che sia scritta in numeri piccoli', correct: false }
-          ],
-          feedback: 'Corretto: più impegni ricorrenti riducono la libertà di manovra futura.'
-        }
+        id: 'c-geop-1',
+        category: 'Geopolitica',
+        tag: 'Rotte marittime',
+        title: 'Il peso strategico degli stretti e dei canali artificiali',
+        summary: 'Passaggi obbligati come Hormuz, Bab el-Mandeb, Malacca o i canali di Suez e Panama concentrano flussi energetici e merci. Un rallentamento locale si ripercuote su tempi e costi globali.',
+        keyFact: 'La geografia dei colli di bottiglia marittimi rende i traffici sensibili alle crisi regionali.'
       },
       {
-        id: 'sv-11',
-        num: '11',
-        track: 'Corpo & Mente',
-        hook: 'L’ambiente intorno guida l’azione più della semplice forza di volontà.',
-        claim: 'Ridurre l’attrito per le abitudini utili e aumentarlo per le distrazioni è più stabile.',
-        mechanism: 'La volontà è variabile; la disposizione degli oggetti e delle abitudini agisce ogni giorno.',
-        trap: 'Affidarsi solo all’autodisciplina tenendo lo stimolo di distrazione a portata di mano.',
-        application: 'Prepara il contesto prima: metti in vista ciò che vuoi fare e allontana ciò che distrae.',
-        check: {
-          prompt: 'Verifica rapida: progettare bene l’ambiente significa...',
-          options: [
-            { text: 'Rendere facile il passo giusto e scomodo l’errore', correct: true },
-            { text: 'Ripetersi di avere più forza di volontà', correct: false }
-          ],
-          feedback: 'Esatto: un buon ambiente alleggerisce il carico sulle decisioni quotidiane.'
-        }
+        id: 'c-geop-2',
+        category: 'Geopolitica',
+        tag: 'Catene del valore',
+        title: 'Perché estrazione, raffinazione e manifattura non coincidono quasi mai',
+        summary: 'Nelle materie prime critiche e nei semiconduttori il potere negoziale dipende non solo dal sottosuolo, ma dalla capacità industriale di raffinare, trasformare e assemblare componenti complessi.',
+        keyFact: 'La dipendenza strategica nasce spesso nei passaggi intermedi della filiera.'
       },
       {
-        id: 'sv-12',
-        num: '12',
-        track: 'Scienza & Realtà',
-        hook: 'Dopo un risultato estremo, il dato successivo tende ad avvicinarsi alla media.',
-        claim: 'Le fluttuazioni casuali estreme sono spesso seguite da valori più vicini alla norma.',
-        mechanism: 'Quando un esito include una componente aleatoria alta, è improbabile che si ripeta identico.',
-        trap: 'Scambiare un normale rientro verso la media per un crollo o un miracolo permanente.',
-        application: 'Osserva una serie di dati, non un singolo picco verso l’alto o verso il basso.',
-        check: {
-          prompt: 'Verifica rapida: la regressione verso la media indica che...',
-          options: [
-            { text: 'Un estremo dovuto anche al caso tende a rientrare', correct: true },
-            { text: 'Ogni risultato futuro sarà sempre identico', correct: false }
-          ],
-          feedback: 'Esatto: evitare reazioni emotive sul singolo dato estremo mantiene la prospettiva.'
-        }
-      },
-      {
-        id: 'sv-13',
-        num: '13',
-        track: 'Decisioni & Logica',
-        hook: 'Cercare solo conferme rafforza l’errore: prova a smentire la tua ipotesi.',
-        claim: 'L’attenzione tende a selezionare prove favorevoli e a trascurare i segnali contrari.',
-        mechanism: 'Difendere una convinzione già formata richiede meno fatica che metterla alla prova.',
-        trap: 'Leggere solo i dati che danno ragione al tuo punto di vista iniziale.',
-        application: 'Prima di chiudere un giudizio, scrivi una ragione solida per cui potresti sbagliarti.',
-        check: {
-          prompt: 'Verifica rapida: per contrastare il bias di conferma conviene...',
-          options: [
-            { text: 'Cercare attivamente prove o casi contrari', correct: true },
-            { text: 'Ignorare le obiezioni per restare convinti', correct: false }
-          ],
-          feedback: 'Corretto: mettere alla prova la propria tesi riduce i punti ciechi.'
-        }
-      },
-      {
-        id: 'sv-14',
-        num: '14',
-        track: 'Soldi & Valore',
-        hook: 'Perdere una somma pesa più che guadagnare la stessa cifra.',
-        claim: 'L’avversione alle perdite può spingere a difendere scelte ormai superate.',
-        mechanism: 'Il dolore di una perdita percepita supera il piacere di un guadagno equivalente.',
-        trap: 'Insistere su un percorso o una spesa solo per "non aver buttato via" quanto già messo.',
-        application: 'Valuta la mossa da fare oggi partendo dalla situazione attuale, non dal passato.',
-        check: {
-          prompt: 'Verifica rapida: come gestire i costi già sostenuti?',
-          options: [
-            { text: 'Decidere in base ai costi e benefici futuri', correct: true },
-            { text: 'Aggiungere altre risorse per recuperare il passato', correct: false }
-          ],
-          feedback: 'Esatto: i costi già sostenuti non cambiano le opzioni disponibili da questo momento.'
-        }
-      },
-      {
-        id: 'sv-15',
-        num: '15',
-        track: 'Corpo & Mente',
-        hook: 'Una pausa breve e autentica vale più di mezz’ora passata a scorrere.',
-        claim: 'Il recupero mentale richiede stacco dagli stimoli densi, non un altro flusso continuo.',
-        mechanism: 'Passare da uno schermo all’altro mantiene attivo il carico attentivo senza far riposare la mente.',
-        trap: 'Usare il feed per "riposare" e ritrovarsi più stanco e frammentato di prima.',
-        application: 'Fai tre minuti di camminata, aria o sguardo lontano senza leggere né scorrere.',
-        check: {
-          prompt: 'Verifica rapida: una pausa rigenerante efficace prevede...',
-          options: [
-            { text: 'Ridurre il sovraccarico di stimoli e schermi', correct: true },
-            { text: 'Aumentare la velocità dello scroll', correct: false }
-          ],
-          feedback: 'Corretto: staccare dal flusso continuo aiuta a ripristinare l’attenzione.'
-        }
-      },
-      {
-        id: 'sv-16',
-        num: '16',
-        track: 'Scienza & Realtà',
-        hook: 'Quando l’aria è molto umida, il sudore evapora più lentamente e il caldo pesa di più.',
-        claim: 'La temperatura percepita dipende dall’interazione tra gradi, umidità e ventilazione.',
-        mechanism: 'L’evaporazione del sudore sottrae calore alla pelle; se l’aria è satura, quel raffreddamento cala.',
-        trap: 'Guardare solo i gradi sul termometro senza considerare l’umidità relativa.',
-        application: 'Con alta umidità, favorisci il ricambio d’aria e l’idratazione costante.',
-        check: {
-          prompt: 'Verifica rapida: perché l’alta umidità aumenta il disagio termico?',
-          options: [
-            { text: 'Rallenta l’evaporazione del sudore dalla pelle', correct: true },
-            { text: 'Fa scendere la temperatura reale dell’aria', correct: false }
-          ],
-          feedback: 'Esatto: meno evaporazione significa minore dispersione di calore.'
-        }
-      },
-      {
-        id: 'sv-17',
-        num: '17',
-        track: 'Decisioni & Logica',
-        hook: 'Se l’effetto arriva in ritardo, spingere troppo forte fa oscillare il sistema.',
-        claim: 'Le correzioni eccessive su sistemi con ritardo di risposta generano instabilità.',
-        mechanism: 'Non vedendo subito l’effetto, si tende ad aumentare l’intervento oltre il punto necessario.',
-        trap: 'Cambiare continuamente parametro o strategia prima che il sistema abbia risposto.',
-        application: 'Applica una modifica misurata e attendi una finestra temporale definita prima di ritoccare.',
-        check: {
-          prompt: 'Verifica rapida: in un sistema con risposta lenta conviene...',
-          options: [
-            { text: 'Fare correzioni misurate e attendere l’esito', correct: true },
-            { text: 'Raddoppiare la spinta ogni pochi secondi', correct: false }
-          ],
-          feedback: 'Corretto: le correzioni graduali evitano oscillazioni fuori bersaglio.'
-        }
-      },
-      {
-        id: 'sv-18',
-        num: '18',
-        track: 'Soldi & Valore',
-        hook: 'Segui l’incentivo: spesso spiega il comportamento meglio delle parole.',
-        claim: 'Gli incentivi concreti orientano le azioni più delle dichiarazioni formali.',
-        mechanism: 'Chi opera in un sistema risponde a ciò che viene premiato, penalizzato o misurato.',
-        trap: 'Valutare una proposta o un processo solo dalle intenzioni dichiarate.',
-        application: 'Chiediti qual è il criterio di convenienza o premio per chi propone una certa regola.',
-        check: {
-          prompt: 'Verifica rapida: analizzare gli incentivi serve a...',
-          options: [
-            { text: 'Capire come si muoveranno davvero i comportamenti', correct: true },
-            { text: 'Ignorare i vincoli pratici di un accordo', correct: false }
-          ],
-          feedback: 'Esatto: gli incentivi mostrano le forze reali in gioco.'
-        }
-      },
-      {
-        id: 'sv-19',
-        num: '19',
-        track: 'Corpo & Mente',
-        hook: 'Dare un nome preciso a un problema riduce la nebbia e chiarisce il passo.',
-        claim: 'Formulare il problema in modo specifico apre soluzioni che restano invisibili se è vago.',
-        mechanism: 'Un’etichetta generica come "è un casino" mescola cause diverse; definirla separa i pezzi.',
-        trap: 'Restare su una descrizione generica senza isolare il punto che si può muovere.',
-        application: 'Completa la frase: "Il blocco specifico oggi è... e il primo passo minimo è..."',
-        check: {
-          prompt: 'Verifica rapida: riformulare un problema in modo concreto aiuta perché...',
-          options: [
-            { text: 'Isola il punto d’azione reale e riduce l’attrito', correct: true },
-            { text: 'Elimina la necessità di fare qualsiasi passo', correct: false }
-          ],
-          feedback: 'Esatto: la precisione trasforma un disagio diffuso in un’azione gestibile.'
-        }
-      },
-      {
-        id: 'sv-20',
-        num: '20',
-        track: 'Scienza & Realtà',
-        hook: 'Un collo di bottiglia comanda il ritmo dell’intero flusso, anche se è piccolo.',
-        claim: 'La capacità complessiva di una sequenza è limitata dal suo punto più stretto.',
-        mechanism: 'Accelerare le fasi a monte di un collo di bottiglia crea accumulo, non maggiore uscita finale.',
-        trap: 'Ottimizzare parti già veloci ignorando il passaggio che trattiene tutto il resto.',
-        application: 'Individua dove si forma la coda o il blocco principale e alleggerisci quel punto.',
-        check: {
-          prompt: 'Verifica rapida: per aumentare la portata di un flusso conviene...',
-          options: [
-            { text: 'Intervenire sul collo di bottiglia limitante', correct: true },
-            { text: 'Accumulare più input prima del blocco', correct: false }
-          ],
-          feedback: 'Corretto: è il vincolo più stretto a determinare il ritmo del sistema.'
-        }
-      },
-      {
-        id: 'sv-21',
-        num: '21',
-        track: 'Decisioni & Logica',
-        hook: 'Osservare solo chi ce l’ha fatta distorce la probabilità reale di riuscita.',
-        claim: 'Giudicare un percorso solo dai casi sopravvissuti o visibili nasconde i tentativi falliti.',
-        mechanism: 'Chi non arriva in fondo o non resta visibile esce dal campione sotto i nostri occhi.',
-        trap: 'Copiare una mossa estrema pensando che sia la norma solo perché chi l’ha fatta è visibile.',
-        application: 'Chiediti quanti hanno provato la stessa cosa con esito diverso o non visibile.',
-        check: {
-          prompt: 'Verifica rapida: il bias del sopravvissuto porta a...',
-          options: [
-            { text: 'Sottostimare i rischi guardando solo i casi riusciti', correct: true },
-            { text: 'Contare sempre anche i casi non visibili', correct: false }
-          ],
-          feedback: 'Esatto: guardare solo i casi visibili falsifica la percezione delle probabilità.'
-        }
-      },
-      {
-        id: 'sv-22',
-        num: '22',
-        track: 'Soldi & Valore',
-        hook: 'Una regola chiara prima riduce discussioni e fraintendimenti dopo.',
-        claim: 'Esplicitare tempi, criteri e confini all’inizio abbassa il costo di coordinamento.',
-        mechanism: 'Quando le aspettative restano implicite, ognuno riempie i vuoti con la propria idea.',
-        trap: 'Dare per scontato che l’altro intenda le stesse priorità o scadenze.',
-        application: 'Riassumi in tre righe cosa è incluso, cosa no e qual è la prossima verifica.',
-        check: {
-          prompt: 'Verifica rapida: definire confini chiari in anticipo serve a...',
-          options: [
-            { text: 'Allineare le aspettative ed evitare attriti', correct: true },
-            { text: 'Rendere impossibile ogni adattamento', correct: false }
-          ],
-          feedback: 'Esatto: la chiarezza preventiva previene incomprensioni costose.'
-        }
-      },
-      {
-        id: 'sv-23',
-        num: '23',
-        track: 'Corpo & Mente',
-        hook: 'Iniziare costa più che continuare: riduci la soglia del primo minuto.',
-        claim: 'Superare l’avvio richiede più spinta che proseguire una volta entrati nel ritmo.',
-        mechanism: 'La transizione tra riposo e azione incontra resistenza; una volta avviato, il passo è più fluido.',
-        trap: 'Aspettare di avere "la voglia giusta" o un blocco lungo libero per cominciare.',
-        application: 'Imposta un micro-avvio di cinque minuti su un solo punto concreto.',
-        check: {
-          prompt: 'Verifica rapida: per vincere l’inerzia iniziale conviene...',
-          options: [
-            { text: 'Abbassare la soglia di partenza a un passo minimo', correct: true },
-            { text: 'Rimandare finché non hai ore libere', correct: false }
-          ],
-          feedback: 'Esatto: partire con poco attrito sblocca il movimento.'
-        }
-      },
-      {
-        id: 'sv-24',
-        num: '24',
-        track: 'Scienza & Realtà',
-        hook: 'Piccoli impulsi cadenzati al momento giusto amplificano più di un colpo isolato.',
-        claim: 'La regolarità del ritmo moltiplica l’effetto di azioni contenute ma costanti.',
-        mechanism: 'Interventi frequenti e ben sincronizzati superano gli sforzi intensi ma sporadici.',
-        trap: 'Alternare giorni di sovraccarico a lunghe pause di completo abbandono.',
-        application: 'Scegli una cadenza breve e sostenibile che puoi ripetere anche nelle giornate piene.',
-        check: {
-          prompt: 'Verifica rapida: nel tempo, cosa costruisce solidità?',
-          options: [
-            { text: 'Una cadenza regolare e sostenibile', correct: true },
-            { text: 'Uno sforzo isolato ed estremo ogni tanto', correct: false }
-          ],
-          feedback: 'Esatto: la costanza ben calibrata batte i picchi discontinui.'
-        }
+        id: 'c-geop-3',
+        category: 'Geopolitica',
+        tag: 'Diritto del mare',
+        title: 'Zona Economica Esclusiva (ZEE) e sovranità sulle risorse',
+        summary: 'Fino a 200 miglia nautiche dalla linea di base costiera, uno Stato costiero ha diritti sovrani sull’esplorazione e sfruttamento delle risorse marine, pur restando ferma la libertà di navigazione.',
+        keyFact: 'Il mare non è solo spazio di transito, ma area di giurisdizione economica.'
       }
     ];
 
-    function getDefaultState() {
+    function getDeviceDateParts() {
+      const now = new Date();
       return {
-        mode: 'learn', // 'learn' | 'archive'
-        track: 'Tutti',
-        statusFilter: 'all', // 'all' | 'unlearned' | 'learned'
-        expandedId: 'sv-01',
-        learnedIds: [],
-        savedIds: ['sv-01', 'sv-06'],
-        quizAnswers: {}, // { [lessonId]: { chosenIdx, isCorrect } }
-        archiveQuery: '',
-        archiveOnlySaved: false,
-        pulseId: null
+        day: now.getDate(),
+        month: now.getMonth() + 1,
+        year: now.getFullYear()
       };
     }
 
-    function loadState() {
-      const fallback = getDefaultState();
+    function loadSavedState() {
+      const today = getDeviceDateParts();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return fallback;
-        const data = JSON.parse(raw);
-        const validIds = new Set(LESSONS.map(l => l.id));
+        if (!raw) {
+          return {
+            view: 'almanac', // 'almanac' | 'saved'
+            category: 'Tutte',
+            selectedMonth: today.month,
+            selectedDay: Math.min(today.day, MONTHS[today.month - 1].days),
+            savedIds: ['ev-12-9-1', 'c-sci-1', 'c-geop-1']
+          };
+        }
+        const parsed = JSON.parse(raw);
+        const m = Number(parsed.selectedMonth);
+        const validMonth = m >= 1 && m <= 12 ? m : today.month;
+        const maxDays = MONTHS[validMonth - 1].days;
+        const d = Number(parsed.selectedDay);
+        const validDay = d >= 1 && d <= maxDays ? d : Math.min(today.day, maxDays);
 
         return {
-          ...fallback,
-          ...data,
-          mode: data.mode === 'archive' ? 'archive' : 'learn',
-          track: TRACKS.includes(data.track) ? data.track : 'Tutti',
-          statusFilter: ['all', 'unlearned', 'learned'].includes(data.statusFilter) ? data.statusFilter : 'all',
-          expandedId: validIds.has(data.expandedId) ? data.expandedId : fallback.expandedId,
-          learnedIds: Array.isArray(data.learnedIds) ? data.learnedIds.filter(id => validIds.has(id)) : [],
-          savedIds: Array.isArray(data.savedIds) ? data.savedIds.filter(id => validIds.has(id)) : fallback.savedIds,
-          quizAnswers: data.quizAnswers && typeof data.quizAnswers === 'object' ? data.quizAnswers : {},
-          archiveQuery: typeof data.archiveQuery === 'string' ? data.archiveQuery : '',
-          archiveOnlySaved: Boolean(data.archiveOnlySaved),
-          pulseId: null
+          view: parsed.view === 'saved' ? 'saved' : 'almanac',
+          category: CATEGORIES.includes(parsed.category) ? parsed.category : 'Tutte',
+          selectedMonth: validMonth,
+          selectedDay: validDay,
+          savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds.map(String) : []
         };
-      } catch (e) {
-        return fallback;
+      } catch (err) {
+        return {
+          view: 'almanac',
+          category: 'Tutte',
+          selectedMonth: today.month,
+          selectedDay: Math.min(today.day, MONTHS[today.month - 1].days),
+          savedIds: []
+        };
       }
     }
 
-    function saveState() {
+    function persistState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          mode: state.mode,
-          track: state.track,
-          statusFilter: state.statusFilter,
-          expandedId: state.expandedId,
-          learnedIds: state.learnedIds,
-          savedIds: state.savedIds,
-          quizAnswers: state.quizAnswers,
-          archiveQuery: state.archiveQuery,
-          archiveOnlySaved: state.archiveOnlySaved
+          view: state.view,
+          category: state.category,
+          selectedMonth: state.selectedMonth,
+          selectedDay: state.selectedDay,
+          savedIds: state.savedIds
         }));
-      } catch (e) {
-        // Ignora errori di storage
+      } catch (err) {
+        // Ignora errori di quota o modalità privata restrittiva
       }
     }
 
-    let state = loadState();
-    let toastTimer = null;
+    let state = loadSavedState();
+    let toastTimeout = null;
 
     function esc(str) {
       return String(str)
@@ -839,761 +544,481 @@
         .replace(/'/g, '&#39;');
     }
 
-    function showToast(message) {
-      const toast = document.getElementById('svolta-toast');
-      const label = document.getElementById('svolta-toast-text');
-      if (!toast || !label) return;
-      label.textContent = message;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-msg');
+      if (!toast || !msg) return;
+      msg.textContent = text;
       toast.classList.remove('opacity-0', 'translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
         toast.classList.add('opacity-0', 'translate-y-2');
-      }, 1800);
+      }, 1700);
     }
 
-    function getFilteredLessons() {
-      return LESSONS.filter(item => {
-        if (state.track !== 'Tutti' && item.track !== state.track) return false;
-        const isLearned = state.learnedIds.includes(item.id);
-        if (state.statusFilter === 'unlearned' && isLearned) return false;
-        if (state.statusFilter === 'learned' && !isLearned) return false;
-        return true;
-      });
-    }
-
-    function markLearned(id, silent = false) {
-      if (!state.learnedIds.includes(id)) {
-        state.learnedIds.push(id);
-        saveState();
-        if (!silent) showToast('Segnata come appresa');
-      } else if (!silent) {
-        showToast('Già appresa');
+    function getEventsForDate(month, day) {
+      const key = `${month}-${day}`;
+      if (HISTORICAL_EVENTS[key]) {
+        return HISTORICAL_EVENTS[key];
       }
+      const pool = FALLBACK_EVENTS_BY_MONTH[month] || FALLBACK_EVENTS_BY_MONTH.default;
+      return pool.map((ev, i) => ({
+        ...ev,
+        id: `${ev.id}-${month}-${day}-${i}`,
+        detail: `${ev.detail} (Riferimento almanacco per il ${day} ${MONTHS[month - 1].name.toLowerCase()}.)`
+      }));
     }
 
-    function toggleSaved(id) {
+    function getYearsElapsed(eventYear) {
+      const diff = REFERENCE_YEAR - Number(eventYear);
+      if (diff <= 0) return 'Nello stesso anno';
+      return `${diff} ${diff === 1 ? 'anno fa' : 'anni fa'} (nel ${REFERENCE_YEAR})`;
+    }
+
+    function toggleSave(id) {
       const idx = state.savedIds.indexOf(id);
       if (idx >= 0) {
         state.savedIds.splice(idx, 1);
-        showToast('Rimossa dall’archivio');
+        showToast('Rimosso dai salvati');
       } else {
         state.savedIds.unshift(id);
-        showToast('Salvata in archivio');
+        showToast('Salvato in locale');
       }
-      saveState();
+      persistState();
       render();
     }
 
-    function answerCheck(lessonId, optIdx) {
-      const lesson = LESSONS.find(l => l.id === lessonId);
-      if (!lesson) return;
-      const opt = lesson.check.options[optIdx];
-      if (!opt) return;
-
-      state.quizAnswers[lessonId] = {
-        chosenIdx: optIdx,
-        isCorrect: Boolean(opt.correct)
-      };
-
-      if (opt.correct) {
-        markLearned(lessonId, true);
-        showToast('Verifica superata · Appresa');
-      } else {
-        showToast('Rileggi il meccanismo e riprova');
-      }
-
-      saveState();
-      render();
-    }
-
-    function jumpToNextUnread() {
-      const pool = getFilteredLessons();
-      const target =
-        pool.find(l => !state.learnedIds.includes(l.id)) ||
-        LESSONS.find(l => !state.learnedIds.includes(l.id));
-
-      if (!target) {
-        showToast('Hai completato tutte le 24 lezioni');
-        return;
-      }
-
-      if (state.mode !== 'learn') {
-        state.mode = 'learn';
-      }
-      if (state.track !== 'Tutti' && state.track !== target.track) {
-        state.track = 'Tutti';
-      }
-      if (state.statusFilter === 'learned') {
-        state.statusFilter = 'all';
-      }
-
-      state.expandedId = target.id;
-      state.pulseId = target.id;
-      saveState();
-      render();
-
-      requestAnimationFrame(() => {
-        const el = document.getElementById(`lesson-${target.id}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      });
-
-      setTimeout(() => {
-        state.pulseId = null;
-      }, 1000);
-    }
-
-    function openFilterSheet() {
-      const sheet = document.getElementById('filter-sheet');
-      const panel = document.getElementById('filter-sheet-panel');
-      if (!sheet || !panel) return;
-
-      panel.innerHTML = `
-        <div class="flex items-center justify-between mb-3.5">
-          <div>
-            <div class="font-mono text-[11px] uppercase tracking-wider text-copper">Filtri rapidi</div>
-            <h2 id="filter-sheet-title" class="text-[17px] font-semibold text-ink">Percorso e stato</h2>
-          </div>
-          <button
-            id="close-filter-sheet"
-            type="button"
-            aria-label="Chiudi filtri"
-            class="w-9 h-9 rounded-full bg-lift border border-hair flex items-center justify-center text-muted hover:text-ink active:scale-95 transition"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 6L6 18"></path>
-              <path d="M6 6l12 12"></path>
-            </svg>
-          </button>
-        </div>
-
-        <div class="mb-4">
-          <div class="text-[12px] font-semibold uppercase tracking-wider text-muted mb-2">Stato apprendimento</div>
-          <div class="grid grid-cols-3 gap-1.5">
-            ${[
-              { id: 'all', label: 'Tutte' },
-              { id: 'unlearned', label: 'Da fare' },
-              { id: 'learned', label: 'Apprese' }
-            ].map(st => {
-              const active = state.statusFilter === st.id;
-              return `
-                <button
-                  type="button"
-                  data-status="${st.id}"
-                  class="sheet-status py-2 px-2 rounded-xl text-[13px] font-medium border transition ${
-                    active
-                      ? 'bg-copper/15 border-copper text-copper'
-                      : 'bg-lift border-hair text-muted hover:text-ink'
-                  }"
-                >
-                  ${st.label}
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <div class="mb-4">
-          <div class="text-[12px] font-semibold uppercase tracking-wider text-muted mb-2">Percorso tematico</div>
-          <div class="space-y-1.5">
-            ${TRACKS.map(tr => {
-              const active = state.track === tr;
-              const count = tr === 'Tutti'
-                ? LESSONS.length
-                : LESSONS.filter(l => l.track === tr).length;
-              return `
-                <button
-                  type="button"
-                  data-track="${esc(tr)}"
-                  class="sheet-track w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-[13.5px] font-medium transition ${
-                    active
-                      ? 'bg-lift border-copper text-ink'
-                      : 'bg-canvas/70 border-hair text-muted hover:text-ink'
-                  }"
-                >
-                  <span>${esc(tr)}</span>
-                  <span class="font-mono text-[12px] ${active ? 'text-copper' : 'text-muted'}">${count}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button
-            id="sheet-reset"
-            type="button"
-            class="py-2.5 px-3 rounded-xl bg-lift border border-hair text-[13px] font-medium text-muted hover:text-ink active:scale-[0.98] transition"
-          >
-            Ripristina
-          </button>
-          <button
-            id="sheet-apply"
-            type="button"
-            class="py-2.5 px-3 rounded-xl bg-copper text-canvas text-[13px] font-semibold active:scale-[0.98] transition"
-          >
-            Applica
-          </button>
-        </div>
+    function renderBookmarkButton(id) {
+      const saved = state.savedIds.includes(id);
+      return `
+        <button
+          type="button"
+          data-save="${esc(id)}"
+          aria-label="${saved ? 'Rimuovi dai salvati' : 'Salva scheda'}"
+          aria-pressed="${saved}"
+          class="save-btn shrink-0 w-9 h-9 rounded-xl border flex items-center justify-center transition active:scale-95 ${
+            saved
+              ? 'bg-accent/15 border-accent text-accent'
+              : 'bg-surface border-line text-sub hover:text-ink'
+          }"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </button>
       `;
-
-      sheet.classList.remove('hidden');
-      sheet.classList.add('flex');
-
-      document.getElementById('close-filter-sheet')?.addEventListener('click', closeFilterSheet);
-      document.getElementById('sheet-apply')?.addEventListener('click', () => {
-        closeFilterSheet();
-        render();
-      });
-
-      document.getElementById('sheet-reset')?.addEventListener('click', () => {
-        state.track = 'Tutti';
-        state.statusFilter = 'all';
-        saveState();
-        closeFilterSheet();
-        render();
-        showToast('Filtri ripristinati');
-      });
-
-      panel.querySelectorAll('.sheet-status').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.statusFilter = btn.getAttribute('data-status');
-          saveState();
-          openFilterSheet();
-        });
-      });
-
-      panel.querySelectorAll('.sheet-track').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.track = btn.getAttribute('data-track');
-          state.mode = 'learn';
-          saveState();
-          openFilterSheet();
-        });
-      });
     }
 
-    function closeFilterSheet() {
-      const sheet = document.getElementById('filter-sheet');
-      if (!sheet) return;
-      sheet.classList.add('hidden');
-      sheet.classList.remove('flex');
-    }
+    function renderOnThisDaySection() {
+      const monthObj = MONTHS[state.selectedMonth - 1];
+      const maxDays = monthObj.days;
+      if (state.selectedDay > maxDays) {
+        state.selectedDay = maxDays;
+      }
 
-    /**
-     * 2. Striscia orizzontale snap-scroll per panoramica e sequenza iniziale.
-     */
-    function renderSequenceStrip() {
-      const trackList = TRACKS.filter(t => t !== 'Tutti');
-      const cardsHtml = trackList.map((tr, idx) => {
-        const items = LESSONS.filter(l => l.track === tr);
-        const done = items.filter(l => state.learnedIds.includes(l.id)).length;
-        const firstLesson = items[0];
-        const isSelected = state.track === tr;
+      const today = getDeviceDateParts();
+      const isToday = state.selectedMonth === today.month && state.selectedDay === today.day;
+      const events = getEventsForDate(state.selectedMonth, state.selectedDay);
 
+      const dayOptions = Array.from({ length: maxDays }, (_, idx) => {
+        const d = idx + 1;
+        return `<option value="${d}" ${d === state.selectedDay ? 'selected' : ''}>${d}</option>`;
+      }).join('');
+
+      const monthOptions = MONTHS.map(m =>
+        `<option value="${m.num}" ${m.num === state.selectedMonth ? 'selected' : ''}>${m.name}</option>`
+      ).join('');
+
+      const eventsHtml = events.map((ev, i) => {
+        const elapsed = getYearsElapsed(ev.year);
         return `
-          <button
-            type="button"
-            data-strip-track="${esc(tr)}"
-            class="strip-track-btn snap-start shrink-0 w-[236px] text-left p-3 rounded-2xl border transition active:scale-[0.98] ${
-              isSelected
-                ? 'bg-lift border-copper'
-                : 'bg-panel border-hair hover:border-copper/50'
-            }"
+          <article
+            style="animation-delay: ${i * 35}ms;"
+            class="anim-card bg-surface/90 border border-line rounded-xl p-3.5"
           >
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                isSelected ? 'bg-copper text-canvas' : 'bg-lift text-copper'
-              }">
-                0${idx + 1}
-              </span>
-              <div class="flex items-center gap-1.5">
-                <span class="font-mono text-[11px] text-muted tabular-nums">${done}/${items.length}</span>
-                <span class="w-2 h-2 rounded-full ${
-                  done === items.length ? 'bg-mint' : done > 0 ? 'bg-copper' : 'bg-hair'
-                }"></span>
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 text-[12px] mb-1">
+                  <span class="font-mono font-semibold px-2 py-0.5 rounded-md bg-accent/15 text-accent tabular-nums">
+                    ${esc(ev.year)}
+                  </span>
+                  <span class="font-mono text-sub tabular-nums">${esc(elapsed)}</span>
+                </div>
+                <h3 class="text-[15px] font-semibold leading-snug text-ink">
+                  ${esc(ev.title)}
+                </h3>
               </div>
+              ${renderBookmarkButton(ev.id)}
             </div>
-            <div class="text-[13.5px] font-semibold text-ink truncate">${esc(tr)}</div>
-            <p class="text-[12px] text-muted truncate mt-0.5">${esc(firstLesson ? firstLesson.hook : '')}</p>
-          </button>
+            <p class="text-[14px] leading-[1.52] text-sub mt-2">
+              ${esc(ev.detail)}
+            </p>
+            <div class="mt-2 text-[12px] text-sub/90 font-mono">
+              ${esc(ev.place)}
+            </div>
+          </article>
         `;
       }).join('');
 
       return `
-        <section aria-label="Sequenza percorsi" class="mb-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Percorsi in sequenza</span>
-            <button
-              id="strip-all-btn"
-              type="button"
-              class="text-[12px] font-medium ${state.track === 'Tutti' ? 'text-copper' : 'text-muted hover:text-ink'}"
-            >
-              ${state.track === 'Tutti' ? 'Tutti attivi' : 'Mostra tutti'}
-            </button>
+        <section aria-labelledby="otd-heading" class="bg-card border border-line rounded-2xl p-3.5 mb-4">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-accent">
+                ${isToday ? 'Data del dispositivo' : 'Data selezionata'}
+              </div>
+              <h2 id="otd-heading" class="text-[17px] font-bold text-ink">
+                In questo giorno · ${state.selectedDay} ${monthObj.name}
+              </h2>
+            </div>
+            ${
+              !isToday
+                ? `<button
+                     id="btn-reset-today"
+                     type="button"
+                     class="px-2.5 py-1.5 rounded-lg bg-surface border border-line text-[12px] font-medium text-accent hover:border-accent transition shrink-0"
+                   >
+                     Oggi
+                   </button>`
+                : ''
+            }
           </div>
-          <div class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
-            ${cardsHtml}
+
+          <!-- Selettore giorno e mese -->
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <label class="block">
+              <span class="sr-only">Giorno</span>
+              <select
+                id="select-day"
+                class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink focus:outline-none focus:border-accent"
+              >
+                ${dayOptions}
+              </select>
+            </label>
+            <label class="block">
+              <span class="sr-only">Mese</span>
+              <select
+                id="select-month"
+                class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink focus:outline-none focus:border-accent"
+              >
+                ${monthOptions}
+              </select>
+            </label>
+          </div>
+
+          <div class="space-y-2.5">
+            ${eventsHtml}
           </div>
         </section>
       `;
     }
 
-    /**
-     * 3. Modulo / riga espandibile a matrice (1. Meccanismo, 2. Trappola mentale, 3. Applicazione pratica + verifica).
-     */
-    function renderLessonModule(lesson, index) {
-      const isOpen = state.expandedId === lesson.id;
-      const isLearned = state.learnedIds.includes(lesson.id);
-      const isSaved = state.savedIds.includes(lesson.id);
-      const qState = state.quizAnswers[lesson.id] || null;
-      const isPulsing = state.pulseId === lesson.id;
-
+    function renderTopicCard(card, index) {
       return `
         <article
-          id="lesson-${esc(lesson.id)}"
-          style="animation-delay: ${Math.min(index * 25, 200)}ms;"
-          class="row-anim rounded-2xl border transition-colors ${
-            isPulsing ? 'target-pulse' : ''
-          } ${
-            isOpen
-              ? 'bg-lift border-copper/70'
-              : 'bg-panel border-hair hover:border-hair/90'
-          }"
+          style="animation-delay: ${Math.min(index * 25, 180)}ms;"
+          class="anim-card bg-card border border-line rounded-2xl p-3.5"
         >
-          <!-- Intestazione compatta a 1 tocco -->
-          <button
-            type="button"
-            data-toggle="${esc(lesson.id)}"
-            aria-expanded="${isOpen}"
-            class="toggle-row w-full text-left p-3.5 flex items-start justify-between gap-3"
-          >
-            <div class="flex items-start gap-2.5 min-w-0">
-              <span class="font-mono text-[12px] font-semibold px-2 py-1 rounded-lg shrink-0 mt-0.5 ${
-                isLearned
-                  ? 'bg-mint/15 text-mint border border-mint/30'
-                  : 'bg-canvas text-copper border border-hair'
-              }">
-                ${esc(lesson.num)}
-              </span>
-
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 text-[11px] font-medium text-muted mb-0.5">
-                  <span class="text-copper truncate">${esc(lesson.track)}</span>
-                  ${isLearned ? '<span class="text-mint">· Appresa</span>' : ''}
-                </div>
-                <p class="text-[14.5px] font-semibold leading-[1.42] text-ink">
-                  ${esc(lesson.claim)}
-                </p>
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-[12px] mb-1">
+                <span class="font-semibold text-accent">${esc(card.category)}</span>
+                <span class="text-sub">·</span>
+                <span class="text-sub truncate">${esc(card.tag)}</span>
               </div>
+              <h3 class="text-[15.5px] font-semibold leading-snug text-ink">
+                ${esc(card.title)}
+              </h3>
             </div>
+            ${renderBookmarkButton(card.id)}
+          </div>
 
-            <span class="w-7 h-7 rounded-full bg-canvas/80 border border-hair flex items-center justify-center shrink-0 mt-0.5 text-muted">
-              <svg
-                class="w-4 h-4 transition-transform duration-250 ${isOpen ? 'rotate-180 text-copper' : ''}"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M6 9l6 6 6-6"></path>
-              </svg>
-            </span>
-          </button>
+          <p class="text-[14px] leading-[1.55] text-sub mt-2">
+            ${esc(card.summary)}
+          </p>
 
-          <!-- Pannello espandibile a 3 step + verifica rapida -->
-          <div class="accordion-shell ${isOpen ? 'is-open' : ''}">
-            <div class="accordion-body">
-              <div class="px-3.5 pb-3.5 pt-1 space-y-2 border-t border-hair/70">
-                <div class="bg-canvas/75 rounded-xl p-3 border border-hair/80">
-                  <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-copper mb-1">
-                    1. Meccanismo
-                  </div>
-                  <p class="text-[13.5px] leading-[1.52] text-ink">${esc(lesson.mechanism)}</p>
-                </div>
-
-                <div class="bg-canvas/75 rounded-xl p-3 border border-hair/80">
-                  <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted mb-1">
-                    2. Trappola mentale
-                  </div>
-                  <p class="text-[13.5px] leading-[1.52] text-muted">${esc(lesson.trap)}</p>
-                </div>
-
-                <div class="bg-canvas/75 rounded-xl p-3 border border-mint/30">
-                  <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-mint mb-1">
-                    3. Applicazione pratica
-                  </div>
-                  <p class="text-[13.5px] leading-[1.52] text-ink">${esc(lesson.application)}</p>
-                </div>
-
-                <!-- Micro-verifica a 2 opzioni -->
-                <div class="bg-panel rounded-xl p-3 border border-hair">
-                  <div class="text-[12.5px] font-semibold text-ink mb-2">
-                    ${esc(lesson.check.prompt)}
-                  </div>
-                  <div class="space-y-1.5">
-                    ${lesson.check.options.map((opt, oIdx) => {
-                      const picked = qState && qState.chosenIdx === oIdx;
-                      let cls = 'bg-lift border-hair text-ink hover:border-copper/60';
-                      if (picked) {
-                        cls = qState.isCorrect
-                          ? 'bg-mint/15 border-mint text-mint font-medium'
-                          : 'bg-copper/15 border-copper text-copper font-medium';
-                      }
-                      return `
-                        <button
-                          type="button"
-                          data-quiz-lesson="${esc(lesson.id)}"
-                          data-quiz-opt="${oIdx}"
-                          class="quiz-opt-btn w-full text-left px-3 py-2 rounded-xl border text-[13px] leading-snug transition active:scale-[0.99] ${cls}"
-                        >
-                          ${esc(opt.text)}
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-                  ${
-                    qState
-                      ? `<p class="mt-2 text-[12.5px] leading-snug ${
-                          qState.isCorrect ? 'text-mint' : 'text-copper'
-                        }">${esc(lesson.check.feedback)}</p>`
-                      : ''
-                  }
-                </div>
-
-                <!-- Azioni riga: Salva in archivio / Segna appresa -->
-                <div class="grid grid-cols-2 gap-2 pt-0.5">
-                  <button
-                    type="button"
-                    data-save-id="${esc(lesson.id)}"
-                    class="row-save-btn py-2 px-3 rounded-xl border text-[12.5px] font-medium flex items-center justify-center gap-1.5 transition active:scale-[0.98] ${
-                      isSaved
-                        ? 'bg-copper/15 border-copper text-copper'
-                        : 'bg-canvas border-hair text-muted hover:text-ink'
-                    }"
-                  >
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    <span>${isSaved ? 'In archivio' : 'Archivia'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-learn-id="${esc(lesson.id)}"
-                    class="row-learn-btn py-2 px-3 rounded-xl text-[12.5px] font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98] ${
-                      isLearned
-                        ? 'bg-mint/15 border border-mint/40 text-mint'
-                        : 'bg-canvas border border-hair text-ink hover:border-mint/50'
-                    }"
-                  >
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>${isLearned ? 'Appresa' : 'Segna appresa'}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
+          <div class="mt-2.5 pt-2.5 border-t border-line/80 text-[13px] text-ink/90">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-accent mr-1.5">Sintesi:</span>
+            <span>${esc(card.keyFact)}</span>
           </div>
         </article>
       `;
     }
 
-    function renderLearnView(main) {
-      const items = getFilteredLessons();
+    function bindSaveButtons(container) {
+      container.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-save');
+          if (id) toggleSave(id);
+        });
+      });
+    }
+
+    function renderAlmanacView(main) {
+      const filteredCards = state.category === 'Tutte'
+        ? CARDS
+        : CARDS.filter(c => c.category === state.category);
+
+      const filterChips = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        return `
+          <button
+            type="button"
+            data-cat="${esc(cat)}"
+            class="cat-chip shrink-0 px-3.5 py-2 rounded-xl text-[13px] font-semibold border transition active:scale-95 ${
+              active
+                ? 'bg-accent text-bg border-accent'
+                : 'bg-card text-sub border-line hover:text-ink'
+            }"
+          >
+            ${esc(cat)}
+          </button>
+        `;
+      }).join('');
 
       main.innerHTML = `
-        ${renderSequenceStrip()}
+        ${renderOnThisDaySection()}
 
-        <section aria-label="Stream lezioni">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-muted">
-              ${esc(state.track)} · ${
-                state.statusFilter === 'unlearned'
-                  ? 'Da fare'
-                  : state.statusFilter === 'learned'
-                  ? 'Apprese'
-                  : 'Tutte'
-              }
+        <section aria-labelledby="topics-heading">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h2 id="topics-heading" class="text-[16px] font-bold text-ink">
+              Schede rapide
+            </h2>
+            <span class="font-mono text-[12px] text-sub tabular-nums">
+              ${filteredCards.length} ${filteredCards.length === 1 ? 'scheda' : 'schede'}
             </span>
-            <span class="font-mono text-[11.5px] text-muted tabular-nums">${items.length} moduli</span>
+          </div>
+
+          <!-- Filtri per categoria -->
+          <div role="group" aria-label="Filtra per categoria" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+            ${filterChips}
+          </div>
+
+          <div class="space-y-3">
+            ${filteredCards.map((card, idx) => renderTopicCard(card, idx)).join('')}
+          </div>
+        </section>
+      `;
+
+      bindSaveButtons(main);
+
+      document.getElementById('select-month')?.addEventListener('change', (e) => {
+        const nextMonth = Number(e.target.value);
+        state.selectedMonth = nextMonth;
+        const maxD = MONTHS[nextMonth - 1].days;
+        if (state.selectedDay > maxD) state.selectedDay = maxD;
+        persistState();
+        render();
+      });
+
+      document.getElementById('select-day')?.addEventListener('change', (e) => {
+        state.selectedDay = Number(e.target.value);
+        persistState();
+        render();
+      });
+
+      document.getElementById('btn-reset-today')?.addEventListener('click', () => {
+        const today = getDeviceDateParts();
+        state.selectedMonth = today.month;
+        state.selectedDay = Math.min(today.day, MONTHS[today.month - 1].days);
+        persistState();
+        render();
+        showToast('Ripristinata la data di oggi');
+      });
+
+      main.querySelectorAll('.cat-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const cat = chip.getAttribute('data-cat');
+          if (cat && cat !== state.category) {
+            state.category = cat;
+            persistState();
+            render();
+          }
+        });
+      });
+    }
+
+    function findSavedItemById(id) {
+      const cardMatch = CARDS.find(c => c.id === id);
+      if (cardMatch) {
+        return {
+          kind: 'card',
+          card: cardMatch
+        };
+      }
+
+      // Cerca nelle ricorrenze storiche indicizzate
+      for (const [key, list] of Object.entries(HISTORICAL_EVENTS)) {
+        const found = list.find(ev => ev.id === id);
+        if (found) {
+          const [mStr, dStr] = key.split('-');
+          const mObj = MONTHS[Number(mStr) - 1];
+          return {
+            kind: 'event',
+            event: found,
+            dateLabel: mObj ? `${Number(dStr)} ${mObj.name}` : key
+          };
+        }
+      }
+
+      return null;
+    }
+
+    function renderSavedView(main) {
+      const entries = state.savedIds
+        .map(id => findSavedItemById(id))
+        .filter(Boolean);
+
+      main.innerHTML = `
+        <section aria-labelledby="saved-heading">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-accent">Archivio locale</div>
+              <h1 id="saved-heading" class="text-[18px] font-bold text-ink">Elementi salvati</h1>
+            </div>
+            <span class="font-mono text-[12px] text-sub tabular-nums">${entries.length}</span>
           </div>
 
           ${
-            !items.length
-              ? `<div class="bg-panel rounded-2xl border border-hair p-5 text-center">
-                   <p class="text-[14px] text-muted mb-3">Nessuna lezione corrisponde al filtro attivo.</p>
-                   <button id="empty-reset-btn" type="button" class="px-4 py-2 rounded-xl bg-copper text-canvas text-[13px] font-semibold">
-                     Mostra tutte le lezioni
+            !entries.length
+              ? `<div class="bg-card border border-line rounded-2xl p-5 text-center">
+                   <p class="text-[14px] text-sub mb-3">
+                     Non hai ancora salvato schede o ricorrenze su questo dispositivo.
+                   </p>
+                   <button
+                     id="btn-back-almanac"
+                     type="button"
+                     class="px-4 py-2 rounded-xl bg-accent text-bg text-[14px] font-semibold active:scale-95 transition"
+                   >
+                     Vai all’Almanacco
                    </button>
                  </div>`
-              : `<div class="space-y-2.5">
-                   ${items.map((item, idx) => renderLessonModule(item, idx)).join('')}
+              : `<div class="space-y-3">
+                   ${entries.map((entry, idx) => {
+                     if (entry.kind === 'card') {
+                       return renderTopicCard(entry.card, idx);
+                     }
+                     const ev = entry.event;
+                     return `
+                       <article
+                         style="animation-delay: ${Math.min(idx * 25, 180)}ms;"
+                         class="anim-card bg-card border border-line rounded-2xl p-3.5"
+                       >
+                         <div class="flex items-start justify-between gap-2.5">
+                           <div class="min-w-0">
+                             <div class="flex flex-wrap items-center gap-1.5 text-[12px] mb-1">
+                               <span class="font-semibold text-accent">${esc(entry.dateLabel)}</span>
+                               <span class="text-sub">·</span>
+                               <span class="font-mono text-ink tabular-nums">${esc(ev.year)}</span>
+                               <span class="text-sub">(${esc(getYearsElapsed(ev.year))})</span>
+                             </div>
+                             <h3 class="text-[15.5px] font-semibold leading-snug text-ink">
+                               ${esc(ev.title)}
+                             </h3>
+                           </div>
+                           ${renderBookmarkButton(ev.id)}
+                         </div>
+                         <p class="text-[14px] leading-[1.55] text-sub mt-2">
+                           ${esc(ev.detail)}
+                         </p>
+                       </article>
+                     `;
+                   }).join('')}
                  </div>`
           }
         </section>
       `;
 
-      bindStreamEvents(main);
+      bindSaveButtons(main);
 
-      document.getElementById('strip-all-btn')?.addEventListener('click', () => {
-        state.track = 'Tutti';
-        saveState();
-        render();
-      });
-
-      main.querySelectorAll('.strip-track-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tr = btn.getAttribute('data-strip-track');
-          state.track = state.track === tr ? 'Tutti' : tr;
-          const firstInTrack = LESSONS.find(l => state.track === 'Tutti' || l.track === state.track);
-          if (firstInTrack) state.expandedId = firstInTrack.id;
-          saveState();
-          render();
-        });
-      });
-
-      document.getElementById('empty-reset-btn')?.addEventListener('click', () => {
-        state.track = 'Tutti';
-        state.statusFilter = 'all';
-        saveState();
+      document.getElementById('btn-back-almanac')?.addEventListener('click', () => {
+        state.view = 'almanac';
+        persistState();
         render();
       });
     }
 
-    function renderArchiveView(main) {
-      const q = (state.archiveQuery || '').trim().toLowerCase();
-      const list = LESSONS.filter(item => {
-        const isSaved = state.savedIds.includes(item.id);
-        const isLearned = state.learnedIds.includes(item.id);
-        if (state.archiveOnlySaved && !isSaved) return false;
-        if (!state.archiveOnlySaved && !isSaved && !isLearned) return false;
-        if (!q) return true;
-        const hay = [item.claim, item.hook, item.track, item.mechanism, item.application].join(' ').toLowerCase();
-        return hay.includes(q);
-      });
-
-      main.innerHTML = `
-        <div class="space-y-3">
-          <!-- Barra ricerca archivio -->
-          <div class="relative">
-            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="M21 21l-4.35-4.35"></path>
-            </svg>
-            <input
-              id="archive-search"
-              type="search"
-              value="${esc(state.archiveQuery)}"
-              placeholder="Cerca nell’archivio..."
-              aria-label="Cerca nell’archivio"
-              class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-panel border border-hair text-ink placeholder:text-muted focus:outline-none focus:border-copper transition"
-            />
-          </div>
-
-          <!-- Toggle solo salvate / salvate + apprese -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <button
-                type="button"
-                data-arch-mode="all"
-                class="arch-toggle px-3 py-1.5 rounded-full text-[12px] font-medium border transition ${
-                  !state.archiveOnlySaved
-                    ? 'bg-copper/15 border-copper text-copper'
-                    : 'bg-panel border-hair text-muted'
-                }"
-              >
-                Salvate e apprese
-              </button>
-              <button
-                type="button"
-                data-arch-mode="saved"
-                class="arch-toggle px-3 py-1.5 rounded-full text-[12px] font-medium border transition ${
-                  state.archiveOnlySaved
-                    ? 'bg-copper/15 border-copper text-copper'
-                    : 'bg-panel border-hair text-muted'
-                }"
-              >
-                Solo salvate (${state.savedIds.length})
-              </button>
-            </div>
-            <span class="font-mono text-[12px] text-muted tabular-nums">${list.length}</span>
-          </div>
-
-          ${
-            !list.length
-              ? `<div class="bg-panel rounded-2xl border border-hair p-5 text-center">
-                   <p class="text-[14px] text-muted mb-3">Nessun elemento in archivio con questo filtro.</p>
-                   <button id="go-learn-btn" type="button" class="px-4 py-2 rounded-xl bg-copper text-canvas text-[13px] font-semibold">
-                     Torna ad Apprendi
-                   </button>
-                 </div>`
-              : `<div class="space-y-2.5">
-                   ${list.map((item, idx) => renderLessonModule(item, idx)).join('')}
-                 </div>`
-          }
-        </div>
-      `;
-
-      bindStreamEvents(main);
-
-      const searchEl = document.getElementById('archive-search');
-      if (searchEl) {
-        searchEl.addEventListener('input', (e) => {
-          state.archiveQuery = e.target.value;
-          saveState();
-          render();
-          const ref = document.getElementById('archive-search');
-          if (ref) {
-            ref.focus();
-            const len = ref.value.length;
-            ref.setSelectionRange(len, len);
-          }
-        });
+    function updateHeaderAndNav() {
+      const today = getDeviceDateParts();
+      const mObj = MONTHS[today.month - 1];
+      const badge = document.getElementById('device-date-badge');
+      if (badge) {
+        badge.textContent = `${today.day} ${mObj.short} ${today.year}`;
       }
 
-      main.querySelectorAll('.arch-toggle').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.archiveOnlySaved = btn.getAttribute('data-arch-mode') === 'saved';
-          saveState();
-          render();
-        });
-      });
+      const navAlmanac = document.getElementById('nav-almanac');
+      const navSaved = document.getElementById('nav-saved');
+      const countEl = document.getElementById('nav-saved-count');
 
-      document.getElementById('go-learn-btn')?.addEventListener('click', () => {
-        state.mode = 'learn';
-        saveState();
-        render();
-      });
-    }
-
-    function bindStreamEvents(container) {
-      container.querySelectorAll('.toggle-row').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-toggle');
-          state.expandedId = state.expandedId === id ? null : id;
-          saveState();
-          render();
-        });
-      });
-
-      container.querySelectorAll('.quiz-opt-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const lId = btn.getAttribute('data-quiz-lesson');
-          const oIdx = Number(btn.getAttribute('data-quiz-opt'));
-          answerCheck(lId, oIdx);
-        });
-      });
-
-      container.querySelectorAll('.row-save-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          toggleSaved(btn.getAttribute('data-save-id'));
-        });
-      });
-
-      container.querySelectorAll('.row-learn-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-learn-id');
-          if (state.learnedIds.includes(id)) {
-            state.learnedIds = state.learnedIds.filter(x => x !== id);
-            showToast('Segnata come da fare');
-          } else {
-            markLearned(id, false);
-          }
-          saveState();
-          render();
-        });
-      });
-    }
-
-    function renderChrome() {
-      const thumb = document.getElementById('mode-thumb');
-      if (thumb) {
-        thumb.style.transform = state.mode === 'archive' ? 'translateX(100%)' : 'translateX(0%)';
-      }
-
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        const m = btn.getAttribute('data-mode');
-        const active = state.mode === m;
-        btn.className = `mode-btn relative z-10 py-1.5 text-[12.5px] font-semibold rounded-full transition-colors ${
-          active ? 'text-canvas' : 'text-muted hover:text-ink'
+      if (navAlmanac) {
+        const active = state.view === 'almanac';
+        navAlmanac.className = `py-2 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+          active ? 'bg-accent text-bg' : 'text-sub hover:text-ink'
         }`;
-      });
-
-      const trackLabel = document.getElementById('header-track-label');
-      if (trackLabel) {
-        trackLabel.textContent = state.mode === 'archive'
-          ? 'Archivio personale'
-          : state.track === 'Tutti' ? '24 micro-lezioni' : state.track;
       }
 
-      const filterLabel = document.getElementById('dock-filter-label');
-      if (filterLabel) {
-        const hasCustomFilter = state.track !== 'Tutti' || state.statusFilter !== 'all';
-        filterLabel.textContent = hasCustomFilter ? 'Attivo' : 'Filtri';
-        filterLabel.className = hasCustomFilter ? 'text-copper font-semibold' : '';
+      if (navSaved) {
+        const active = state.view === 'saved';
+        navSaved.className = `py-2 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+          active ? 'bg-accent text-bg' : 'text-sub hover:text-ink'
+        }`;
       }
 
-      const learnedCount = document.getElementById('dock-learned-count');
-      if (learnedCount) {
-        learnedCount.textContent = `${state.learnedIds.length}/${LESSONS.length}`;
+      if (countEl) {
+        const validCount = state.savedIds.map(findSavedItemById).filter(Boolean).length;
+        countEl.textContent = String(validCount);
+        countEl.className = `font-mono text-[12px] px-1.5 py-0.2 rounded-md tabular-nums ${
+          state.view === 'saved' ? 'bg-bg/20 text-bg' : 'bg-surface text-sub'
+        }`;
       }
     }
 
     function render() {
       try {
-        renderChrome();
-        const main = document.getElementById('svolta-main');
+        updateHeaderAndNav();
+        const main = document.getElementById('main-content');
         if (!main) return;
-        if (state.mode === 'archive') renderArchiveView(main);
-        else renderLearnView(main);
-      } catch (e) {
-        const main = document.getElementById('svolta-main');
+        if (state.view === 'saved') {
+          renderSavedView(main);
+        } else {
+          renderAlmanacView(main);
+        }
+      } catch (err) {
+        const main = document.getElementById('main-content');
         if (main) {
-          main.innerHTML = `<div class="bg-panel rounded-2xl border border-hair p-4 text-[14px] text-muted">Errore durante il rendering.</div>`;
+          main.innerHTML = `
+            <div class="bg-card border border-line rounded-2xl p-4 text-[14px] text-sub">
+              Si è verificato un errore durante il caricamento della vista.
+            </div>
+          `;
         }
       }
     }
 
-    function bindGlobal() {
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const m = btn.getAttribute('data-mode');
-          if (m && m !== state.mode) {
-            state.mode = m;
-            saveState();
-            render();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        });
+    function bindNav() {
+      document.getElementById('nav-almanac')?.addEventListener('click', () => {
+        if (state.view !== 'almanac') {
+          state.view = 'almanac';
+          persistState();
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       });
 
-      document.getElementById('dock-filter')?.addEventListener('click', openFilterSheet);
-      document.getElementById('dock-next-unread')?.addEventListener('click', jumpToNextUnread);
-      document.getElementById('dock-learned-pill')?.addEventListener('click', () => {
-        state.mode = 'archive';
-        saveState();
-        render();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
-      document.getElementById('filter-sheet')?.addEventListener('click', (e) => {
-        if (e.target && e.target.id === 'filter-sheet') closeFilterSheet();
-      });
-
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeFilterSheet();
+      document.getElementById('nav-saved')?.addEventListener('click', () => {
+        if (state.view !== 'saved') {
+          state.view = 'saved';
+          persistState();
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      bindGlobal();
+      bindNav();
       render();
     });
   </script>
