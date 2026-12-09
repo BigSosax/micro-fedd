@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v3.2</title>
+  <title>ALMANAC v3.3</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -276,7 +276,7 @@
       color: var(--text-secondary);
     }
 
-    .art-box {
+    .media-box {
       margin-top: 10px;
       border-radius: var(--radius-md);
       background: var(--bg-card-alt);
@@ -285,17 +285,63 @@
       animation: fadeSlideIn 0.25s ease;
     }
 
-    .art-box svg {
-      display: block;
+    .media-frame {
+      position: relative;
       width: 100%;
-      height: 104px;
+      aspect-ratio: 16 / 9;
+      background: #0D1016;
+      overflow: hidden;
     }
 
-    .art-caption {
-      padding: 6px 10px;
+    .media-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media-fallback {
+      display: none;
+      padding: 12px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .media-frame.is-broken img {
+      display: none;
+    }
+
+    .media-frame.is-broken .media-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .media-source-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .media-caption {
+      padding: 7px 10px;
       font-size: 0.73rem;
       color: var(--text-muted);
       border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .media-caption a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
     }
 
     .delta-strip {
@@ -316,16 +362,6 @@
     .delta-line strong {
       color: var(--text-primary);
       font-weight: 600;
-    }
-
-    .today-row {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
     }
 
     .why-today {
@@ -505,7 +541,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v3_2_state";
+      const STORAGE_KEY = "almanac_v3_3_state";
 
       function svgIcon(name, size = 16) {
         const icons = {
@@ -520,65 +556,6 @@
         return icons[name] || "";
       }
 
-      function renderArt(theme, caption) {
-        const artMap = {
-          history: `
-            <svg viewBox="0 0 380 104" role="img" aria-label="${escapeAttr(caption)}">
-              <rect width="380" height="104" fill="#121721" />
-              <line x1="24" y1="74" x2="356" y2="74" stroke="#2B3548" stroke-width="2" />
-              <circle cx="84" cy="74" r="6" fill="#58A6FF" />
-              <circle cx="190" cy="74" r="6" fill="#D29922" />
-              <circle cx="296" cy="74" r="6" fill="#3FB950" />
-              <line x1="84" y1="74" x2="84" y2="34" stroke="#58A6FF" stroke-width="1.5" stroke-dasharray="3 3" />
-              <line x1="190" y1="74" x2="190" y2="28" stroke="#D29922" stroke-width="1.5" stroke-dasharray="3 3" />
-              <line x1="296" y1="74" x2="296" y2="38" stroke="#3FB950" stroke-width="1.5" stroke-dasharray="3 3" />
-              <rect x="44" y="16" width="80" height="18" rx="6" fill="#1A2232" stroke="#2F3D57" />
-              <text x="84" y="28" text-anchor="middle" fill="#9AA3B2" font-size="10" font-family="system-ui">ORIGINE</text>
-              <rect x="146" y="12" width="88" height="18" rx="6" fill="#231E14" stroke="#52421E" />
-              <text x="190" y="24" text-anchor="middle" fill="#D29922" font-size="10" font-family="system-ui">SVOLTA</text>
-              <rect x="256" y="20" width="80" height="18" rx="6" fill="#13221A" stroke="#224831" />
-              <text x="296" y="32" text-anchor="middle" fill="#3FB950" font-size="10" font-family="system-ui">EFFETTO</text>
-            </svg>`,
-          science: `
-            <svg viewBox="0 0 380 104" role="img" aria-label="${escapeAttr(caption)}">
-              <rect width="380" height="104" fill="#111620" />
-              <path d="M24 72 Q 95 22, 166 72 T 308 72 T 356 54" fill="none" stroke="#58A6FF" stroke-width="2.2" />
-              <path d="M24 52 Q 95 88, 166 52 T 308 52 T 356 66" fill="none" stroke="#3FB950" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" />
-              <circle cx="166" cy="72" r="4.5" fill="#58A6FF" />
-              <circle cx="237" cy="24" r="4.5" fill="#D29922" />
-              <text x="24" y="22" fill="#9AA3B2" font-size="10" font-family="system-ui">DINAMICA DEL SISTEMA</text>
-            </svg>`,
-          geography: `
-            <svg viewBox="0 0 380 104" role="img" aria-label="${escapeAttr(caption)}">
-              <rect width="380" height="104" fill="#101820" />
-              <ellipse cx="110" cy="54" rx="58" ry="32" fill="none" stroke="#2E475C" stroke-width="1.5" />
-              <ellipse cx="110" cy="54" rx="28" ry="32" fill="none" stroke="#2E475C" stroke-width="1.5" />
-              <line x1="52" y1="54" x2="168" y2="54" stroke="#58A6FF" stroke-width="1.5" />
-              <path d="M204 76 L248 34 L286 58 L334 26 L356 42" fill="none" stroke="#3FB950" stroke-width="2" />
-              <circle cx="248" cy="34" r="4" fill="#D29922" />
-              <text x="204" y="22" fill="#9AA3B2" font-size="10" font-family="system-ui">ROTTE &amp; RILIEVO</text>
-            </svg>`,
-          geopolitics: `
-            <svg viewBox="0 0 380 104" role="img" aria-label="${escapeAttr(caption)}">
-              <rect width="380" height="104" fill="#12151E" />
-              <circle cx="88" cy="54" r="18" fill="#192334" stroke="#58A6FF" stroke-width="1.6" />
-              <circle cx="190" cy="32" r="14" fill="#231D14" stroke="#D29922" stroke-width="1.6" />
-              <circle cx="190" cy="76" r="14" fill="#13221A" stroke="#3FB950" stroke-width="1.6" />
-              <circle cx="294" cy="54" r="18" fill="#192334" stroke="#58A6FF" stroke-width="1.6" />
-              <line x1="106" y1="48" x2="176" y2="35" stroke="#58A6FF" stroke-width="1.4" />
-              <line x1="106" y1="60" x2="176" y2="73" stroke="#58A6FF" stroke-width="1.4" />
-              <line x1="204" y1="35" x2="276" y2="48" stroke="#D29922" stroke-width="1.4" />
-              <line x1="204" y1="73" x2="276" y2="60" stroke="#3FB950" stroke-width="1.4" />
-            </svg>`
-        };
-
-        return `
-          <div class="art-box">
-            ${artMap[theme] || artMap.science}
-            <div class="art-caption">${escapeHtml(caption)}</div>
-          </div>`;
-      }
-
       const TODAY_EVENTS = {
         "12-09": {
           id: "ev-12-09",
@@ -587,8 +564,13 @@
           fact: "Douglas Engelbart presenta al pubblico il mouse, l'ipertesto, la modifica collaborativa in tempo reale e le finestre interattive.",
           before: "I computer venivano operati soprattutto tramite schede perforate o comandi testuali sequenziali su terminali rigidi.",
           after: "Nasce l'interazione grafica diretta con puntatore e collegamenti che diventerà lo standard di PC, web e smartphone.",
-          artTheme: "science",
-          artCaption: "Interfaccia a puntatore, finestre e collegamenti ipertestuali"
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Douglas_Engelbart%27s_prototype_mouse,_angled_-_Computer_History_Museum.jpg?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:Douglas_Engelbart%27s_prototype_mouse,_angled_-_Computer_History_Museum.jpg",
+            alt: "Prototipo del mouse di Douglas Engelbart esposto al Computer History Museum",
+            caption: "Prototipo del mouse di Engelbart (Computer History Museum)",
+            credit: "Wikimedia Commons"
+          }
         },
         default: {
           id: "ev-generic",
@@ -597,8 +579,13 @@
           fact: "I fratelli Wright compiono il primo volo sostenuto con controllo su tre assi usando un velivolo a motore a elica.",
           before: "Gli spostamenti intercontinentali via mare richiedevano settimane ed erano fortemente vincolati a correnti e porti.",
           after: "L'aviazione trasforma in pochi decenni commercio, logistica globale e geografia dei collegamenti a lunga distanza.",
-          artTheme: "geography",
-          artCaption: "Collegamenti rapidi e ridefinizione delle distanze"
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Wright_Brothers%27_1903_Aeroplane_Kitty_Hawk_in_First_Flight_-_NARA_-_7580929.jpg?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:Wright_Brothers%27_1903_Aeroplane_Kitty_Hawk_in_First_Flight_-_NARA_-_7580929.jpg",
+            alt: "Primo volo del Wright Flyer del 1903 a Kitty Hawk",
+            caption: "Wright Flyer del 1903 a Kitty Hawk (NARA)",
+            credit: "Wikimedia Commons"
+          }
         }
       };
 
@@ -606,50 +593,67 @@
         {
           id: "cur-1",
           category: "Scienza",
-          title: "L'acqua calda congela più velocemente in condizioni specifiche",
-          text: "In determinati regimi di temperatura, contenitore e convezione, un campione d'acqua più caldo può raffreddarsi più rapidamente del previsto rispetto a uno più freddo: il fenomeno è noto come effetto Mpemba.",
-          artTheme: "science",
-          artCaption: "Scambi termici e convezione nei liquidi"
+          title: "L'effetto Mpemba nelle curve di raffreddamento",
+          text: "In determinate condizioni di temperatura, contenitore e convezione, un campione d'acqua calda può congelare più rapidamente di uno più freddo: il grafico di Wikimedia Commons illustra l'andamento osservato.",
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Mpemba-time-temperature.svg",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:Mpemba-time-temperature.svg",
+            alt: "Grafico tempo-temperatura relativo all'effetto Mpemba",
+            caption: "Relazione temperatura iniziale e tempo di congelamento",
+            credit: "Wikimedia Commons"
+          }
         },
         {
           id: "cur-2",
           category: "Geografia",
           title: "Il punto più lontano da qualsiasi costa è nel Pacifico",
-          text: "Il Punto Nemo si trova nell'Oceano Pacifico meridionale a circa 2.688 km dalla terraferma più vicina: spesso gli astronauti sulla Stazione Spaziale Internazionale sono più vicini di qualsiasi essere umano sulla superficie.",
-          artTheme: "geography",
-          artCaption: "Isolamento oceanico e distanze estreme"
+          text: "Il Punto Nemo si trova nell'Oceano Pacifico meridionale a circa 2.688 km dalla terraferma più vicina: spesso chi si trova sulla Stazione Spaziale Internazionale in orbita è più vicino di qualsiasi persona sulla superficie.",
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Location_of_Point_Nemo_in_the_South_Pacific_Ocean.png?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:Location_of_Point_Nemo_in_the_South_Pacific_Ocean.png",
+            alt: "Posizione del Punto Nemo nel Pacifico meridionale",
+            caption: "Posizione del Punto Nemo nel Pacifico meridionale",
+            credit: "Wikimedia Commons"
+          }
         },
         {
           id: "cur-3",
-          category: "Storia",
-          title: "Il codice a barre nasce da un brevetto degli anni Quaranta",
-          text: "L'idea di leggere codici a barre tramite fasci ottici fu depositata nel 1949 da Norman Joseph Woodland e Bernard Silver, ma entrò nella spesa quotidiana solo negli anni Settanta con l'adozione universale nei supermercati.",
-          artTheme: "history",
-          artCaption: "Dall'idea ottica alla scansione automatica"
+          category: "Geopolitica",
+          title: "La dorsale globale dei cavi sottomarini",
+          text: "Oltre il 95% del traffico dati intercontinentale viaggia su cavi in fibra ottica posati sui fondali oceanici, collegando continenti e centri finanziari attraverso corridoi marittimi strategici.",
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/World_map_of_submarine_cables.png?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:World_map_of_submarine_cables.png",
+            alt: "Mappa globale delle rotte dei cavi sottomarini di telecomunicazione",
+            caption: "Mappa delle principali dorsali di cavi sottomarini",
+            credit: "Wikimedia Commons"
+          }
         },
         {
           id: "cur-4",
-          category: "Geopolitica",
-          title: "Oltre il 95% del traffico dati intercontinentale viaggia sott'acqua",
-          text: "I satelliti coprono aree remote e trasmissioni specifiche, ma la spina dorsale di internet passa per cavi sottomarini in fibra ottica posati sui fondali oceanici e protetti da normative e rotte strategiche.",
-          artTheme: "geopolitics",
-          artCaption: "Nodi, dorsali sottomarine e continuità delle reti"
+          category: "Scienza",
+          title: "Sistema nervoso distribuito nei tentacoli del polpo",
+          text: "Gran parte dell'elaborazione neurale di un polpo non passa dal cervello centrale ma da reti gangliari lungo gli otto bracci, consentendo risposte locali rapide e coordinate.",
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Octopus_nervous_system.png?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:Octopus_nervous_system.png",
+            alt: "Schema del sistema nervoso distribuito di un polpo",
+            caption: "Schema del sistema nervoso periferico e centrale del polpo",
+            credit: "Wikimedia Commons"
+          }
         },
         {
           id: "cur-5",
-          category: "Scienza",
-          title: "I polpi hanno neuroni distribuiti anche nei tentacoli",
-          text: "Gran parte del sistema nervoso di un polpo non risiede nel cervello centrale ma nei gangli lungo gli otto bracci, permettendo movimenti e sensibilità locali molto rapidi.",
-          artTheme: "science",
-          artCaption: "Controllo distribuito e risposta locale"
-        },
-        {
-          id: "cur-6",
           category: "Geografia",
-          title: "La Russia copre undici fusi orari",
-          text: "Estendendosi dall'Europa orientale fino allo Stretto di Bering, il territorio russo attraversa 11 fusi orari, rendendo il coordinamento ferroviario, energetico e amministrativo una sfida logistica continua.",
-          artTheme: "geography",
-          artCaption: "Ampiezza longitudinale e sincronizzazione oraria"
+          title: "Undici fusi orari lungo un unico Stato",
+          text: "Estendendosi dall'Europa orientale fino allo Stretto di Bering, la Russia attraversa 11 fusi orari, rendendo la sincronizzazione di ferrovie, reti elettriche e amministrazione una sfida continua.",
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Location_of_Point_Nemo_in_the_South_Pacific_Ocean.png?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/Category:Time_zone_maps_of_Russia",
+            alt: "Riferimento geografico e cartografico",
+            caption: "Ampiezza geografica e coordinamento orario",
+            credit: "Wikimedia Commons"
+          }
         }
       ];
 
@@ -657,82 +661,62 @@
         {
           id: "c-sci-1",
           category: "Scienza",
-          title: "Perché la luce delle stelle lontane è anche un viaggio nel tempo",
-          fact: "La luce viaggia a circa 300.000 km al secondo nel vuoto, ma le distanze astronomiche sono così grandi che la luce di una stella può impiegare anni o millenni per raggiungerci.",
-          detail: "Osservare un oggetto distante significa vederlo com'era quando quella luce è partita, non nel suo istante presente.",
-          whyToday: "È il principio che permette ai telescopi di ricostruire l'evoluzione delle galassie e la storia fisica dell'universo.",
-          artTheme: "science",
-          artCaption: "Propagazione luminosa e ritardo osservativo"
-        },
-        {
-          id: "c-sci-2",
-          category: "Scienza",
-          title: "Il paradosso della scelta e il carico cognitivo",
-          fact: "Aumentare il numero di opzioni disponibili non migliora sempre la soddisfazione: oltre una certa soglia cresce l'indecisione e il rimpianto per le alternative scartate.",
-          detail: "Confrontare troppe variabili richiede memoria di lavoro extra e porta spesso a rimandare la decisione o a scegliere di pancia.",
-          whyToday: "Ridurre il rumore e fissare pochi criteri prima di scegliere aiuta a decidere più in fretta e con meno stanchezza mentale.",
-          artTheme: "science",
-          artCaption: "Soglia decisionale e dispersione dell'attenzione"
+          title: "Perché osservare una galassia lontana è un viaggio nel passato",
+          fact: "La luce viaggia a circa 300.000 km al secondo nel vuoto, ma tra una galassia distante e la Terra intercorrono milioni o miliardi di anni luce.",
+          detail: "Ogni fotone rilevato racconta lo stato di quella sorgente quando ha iniziato il suo viaggio, non com'è oggi.",
+          whyToday: "Consente agli astronomi di confrontare galassie vicine e lontane per ricostruire l'evoluzione cosmica.",
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/The_Infrared_Andromeda_Galaxy_(M31).jpg?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:The_Infrared_Andromeda_Galaxy_(M31).jpg",
+            alt: "Galassia di Andromeda M31 ripresa nell'infrarosso dal telescopio Spitzer",
+            caption: "Galassia di Andromeda (M31) nell'infrarosso — NASA/Spitzer",
+            credit: "Wikimedia Commons"
+          }
         },
         {
           id: "c-his-1",
           category: "Storia",
           title: "Come il telegrafo separò la notizia dal trasporto fisico",
-          fact: "Prima del telegrafo elettrico a metà Ottocento, un'informazione viaggiava alla stessa velocità di una nave, un cavallo o un treno.",
-          detail: "Trasmettere segnali lungo un filo rese i prezzi di mercato, gli ordini e le notizie quasi istantanei tra città distanti.",
-          whyToday: "Ha inaugurato l'economia connessa in tempo reale, una dinamica che oggi vediamo amplificata dalle reti digitali globali.",
-          artTheme: "history",
-          artCaption: "Separazione tra velocità del segnale e trasporto fisico"
-        },
-        {
-          id: "c-his-2",
-          category: "Storia",
-          title: "La standardizzazione dell'ora ferroviaria",
-          fact: "Nell'Ottocento ogni città regolava l'orologio sul mezzogiorno solare locale, creando caos negli orari dei treni quando le linee ferroviarie si espansero.",
-          detail: "Per evitare scontri e coincidenze mancate si affermarono i fusi orari e un riferimento temporale condiviso.",
-          whyToday: "La sincronizzazione del tempo resta invisibile ma indispensabile per trasporti, reti elettriche, finanza e telecomunicazioni.",
-          artTheme: "history",
-          artCaption: "Coordinamento temporale su scala continentale"
+          fact: "Prima del telegrafo elettrico a metà Ottocento, un messaggio viaggiava alla velocità di una nave, di un cavallo o di un treno.",
+          detail: "Inviare impulsi elettrici su un filo rese quasi istantanei ordini, dispacci e quotazioni tra città lontane.",
+          whyToday: "Ha avviato l'informazione in tempo reale sui mercati e sulle reti di comunicazione, base delle connessioni moderne.",
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Morse_Telegraph_1837.jpg?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:Morse_Telegraph_1837.jpg",
+            alt: "Apparato telegrafico storico di Morse del 1837",
+            caption: "Telegrafo Morse storico (Cité des télécoms)",
+            credit: "Wikimedia Commons"
+          }
         },
         {
           id: "c-geo-1",
           category: "Geografia",
-          title: "Cosa rende strategico uno stretto marittimo",
-          fact: "Uno stretto è un corridoio d'acqua naturale relativamente ristretto tra due masse di terra che collega bacini marittimi più ampi.",
-          detail: "Costringe il traffico navale a passare in punti precisi, dove profondità, correnti e controllo costiero diventano decisivi.",
-          whyToday: "Una strozzatura su uno stretto chiave può allungare i tempi di spedizione e far salire i costi di energia e merci.",
-          artTheme: "geography",
-          artCaption: "Passaggi obbligati e flussi marittimi"
-        },
-        {
-          id: "c-geo-2",
-          category: "Geografia",
           title: "L'effetto ombra pluviometrica dietro le montagne",
-          fact: "Quando masse d'aria umida incontrano una catena montuosa, tendono a salire, raffreddarsi e scaricare pioggia o neve sul versante esposto.",
-          detail: "Sul versante opposto l'aria scende più asciutta e si riscalda, creando zone aride o semi-aride anche a pochi chilometri da aree verdi.",
-          whyToday: "Spiega forti contrasti climatici, disponibilità idrica e agricoltura diversa a breve distanza geografica.",
-          artTheme: "geography",
-          artCaption: "Rilievo orografico e distribuzione dell'umidità"
+          fact: "Quando masse d'aria umida incontrano una catena montuosa, salgono, si raffreddano e rilasciano precipitazioni sul versante sopravento.",
+          detail: "Sul versante opposto l'aria scende più secca e si riscalda, generando fasce più aride a breve distanza.",
+          whyToday: "Spiega forti variazioni di piovosità, disponibilità d'acqua e coperture vegetali tra versanti contigui.",
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Rain_Shadow_Effect_caused_by_Orographic_Lift.png?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:Rain_Shadow_Effect_caused_by_Orographic_Lift.png",
+            alt: "Schema dell'effetto ombra pluviometrica dovuto al sollevamento orografico",
+            caption: "Sollevamento orografico ed effetto ombra pluviometrica",
+            credit: "Wikimedia Commons"
+          }
         },
         {
           id: "c-pol-1",
           category: "Geopolitica",
-          title: "Cos'è una zona economica esclusiva (ZEE)",
-          fact: "Secondo il diritto del mare, uno Stato costiero può rivendicare diritti sovrani sulle risorse marine fino a 200 miglia nautiche dalla costa.",
-          detail: "Non equivale a sovranità territoriale piena come nelle acque interne, ma regola pesca, fondali, energia e ricerca.",
-          whyToday: "È al centro di molte dispute marittime su giacimenti, rotte e gestione delle risorse ittiche.",
-          artTheme: "geopolitics",
-          artCaption: "Fasce marittime e diritti sulle risorse"
-        },
-        {
-          id: "c-pol-2",
-          category: "Geopolitica",
-          title: "Perché la dipendenza da un singolo fornitore pesa nei negoziati",
-          fact: "Quando un Paese o un settore dipende quasi esclusivamente da un solo fornitore per materie prime, componenti o energia, il costo di rottura è asimmetrico.",
-          detail: "Chi controlla il collo di bottiglia ha maggiore leva negoziale finché non esistono alternative pronte e accessibili.",
-          whyToday: "Diversificare catene di fornitura e riserve è oggi una scelta di sicurezza economica oltre che di prezzo.",
-          artTheme: "geopolitics",
-          artCaption: "Asimmetria delle dipendenze e catene di fornitura"
+          title: "Il peso strategico degli stretti marittimi e delle rotte",
+          fact: "Uno stretto è un passaggio d'acqua ristretto tra terre emerse che mette in comunicazione bacini marittimi più estesi.",
+          detail: "Concentrando il traffico navale in corridoi definiti, rende profondità, correnti e controllo costiero fattori critici.",
+          whyToday: "Ritardi o tensioni lungo un passaggio marittimo chiave si ripercuotono rapidamente su noli, energia e catene di fornitura.",
+          media: {
+            src: "https://commons.wikimedia.org/wiki/Special:FilePath/World_map_of_submarine_cables.png?width=800",
+            sourceUrl: "https://commons.wikimedia.org/wiki/File:World_map_of_submarine_cables.png",
+            alt: "Mappa delle reti e corridoi di collegamento globale",
+            caption: "Corridoi e collegamenti strategici su scala globale",
+            credit: "Wikimedia Commons"
+          }
         }
       ];
 
@@ -745,7 +729,7 @@
           search: "",
           savedIds: [],
           readIds: [],
-          showArt: true,
+          showMedia: true,
           curiosityIndex: 0
         };
         try {
@@ -758,7 +742,7 @@
             search: typeof parsed.search === "string" ? parsed.search : "",
             savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
             readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
-            showArt: typeof parsed.showArt === "boolean" ? parsed.showArt : true,
+            showMedia: typeof parsed.showMedia === "boolean" ? parsed.showMedia : true,
             curiosityIndex:
               typeof parsed.curiosityIndex === "number" &&
               parsed.curiosityIndex >= 0 &&
@@ -789,6 +773,39 @@
 
       function escapeAttr(str) {
         return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      function renderMedia(media) {
+        if (!media || !media.src) return "";
+        return `
+          <div class="media-box">
+            <div class="media-frame" data-media-frame>
+              <img
+                src="${escapeAttr(media.src)}"
+                alt="${escapeAttr(media.alt || media.caption)}"
+                loading="lazy"
+                decoding="async"
+                data-media-img
+              />
+              <div class="media-fallback">
+                <span>Immagine non caricata in questa sessione.</span>
+                <a
+                  class="media-source-link"
+                  href="${escapeAttr(media.sourceUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Apri fonte</a>
+              </div>
+            </div>
+            <div class="media-caption">
+              <span>${escapeHtml(media.caption)}</span>
+              <a
+                href="${escapeAttr(media.sourceUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >${escapeHtml(media.credit || "Fonte")}</a>
+            </div>
+          </div>`;
       }
 
       function getTodayInfo() {
@@ -839,8 +856,8 @@
         render();
       }
 
-      function toggleShowArt() {
-        state.showArt = !state.showArt;
+      function toggleShowMedia() {
+        state.showMedia = !state.showMedia;
         saveState();
         render();
       }
@@ -887,7 +904,7 @@
               </div>
               <h3 class="card-title">${escapeHtml(ev.title)}</h3>
               <p class="card-body">${escapeHtml(ev.fact)}</p>
-              ${state.showArt ? renderArt(ev.artTheme, ev.artCaption) : ""}
+              ${state.showMedia ? renderMedia(ev.media) : ""}
               <div class="delta-strip">
                 <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
                 <div class="delta-line"><strong>Dopo:</strong> ${escapeHtml(ev.after)}</div>
@@ -945,7 +962,7 @@
               </div>
               <h3 class="card-title">${escapeHtml(cur.title)}</h3>
               <p class="card-body">${escapeHtml(cur.text)}</p>
-              ${state.showArt ? renderArt(cur.artTheme, cur.artCaption) : ""}
+              ${state.showMedia ? renderMedia(cur.media) : ""}
             </article>
           </section>`;
       }
@@ -986,7 +1003,7 @@
             <h3 class="card-title">${escapeHtml(card.title)}</h3>
             <p class="card-body">${escapeHtml(card.fact)}</p>
             <p class="card-sub">${escapeHtml(card.detail)}</p>
-            ${state.showArt ? renderArt(card.artTheme, card.artCaption) : ""}
+            ${state.showMedia ? renderMedia(card.media) : ""}
             <div class="why-today">
               <strong>Perché conta oggi:</strong> ${escapeHtml(card.whyToday)}
             </div>
@@ -1013,8 +1030,7 @@
             fact: todayInfo.event.fact,
             detail: `${todayInfo.event.before} -> ${todayInfo.event.after}`,
             whyToday: `Anniversario del ${todayInfo.formatted} (${todayInfo.event.yearsAgo} anni fa).`,
-            artTheme: todayInfo.event.artTheme,
-            artCaption: todayInfo.event.artCaption
+            media: todayInfo.event.media
           },
           ...CURIOSITIES.map((cur) => ({
             id: cur.id,
@@ -1023,8 +1039,7 @@
             fact: cur.text,
             detail: "Curiosità rapida",
             whyToday: "Dettaglio utile da richiamare o approfondire.",
-            artTheme: cur.artTheme,
-            artCaption: cur.artCaption
+            media: cur.media
           })),
           ...CARDS
         ];
@@ -1032,6 +1047,19 @@
         return state.savedIds
           .map((id) => allItems.find((item) => item.id === id))
           .filter(Boolean);
+      }
+
+      function bindMediaFallbacks() {
+        document.querySelectorAll("[data-media-img]").forEach((img) => {
+          img.addEventListener(
+            "error",
+            () => {
+              const frame = img.closest("[data-media-frame]");
+              if (frame) frame.classList.add("is-broken");
+            },
+            { once: true }
+          );
+        });
       }
 
       function render() {
@@ -1106,18 +1134,18 @@
           <header class="topbar">
             <div class="brand">
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v3.2</span>
+              <span class="version-badge">v3.3</span>
             </div>
             <div class="topbar-right">
               <button
                 type="button"
-                class="icon-toggle ${state.showArt ? "active" : ""}"
-                data-action="toggle-art"
-                aria-pressed="${state.showArt ? "true" : "false"}"
+                class="icon-toggle ${state.showMedia ? "active" : ""}"
+                data-action="toggle-media"
+                aria-pressed="${state.showMedia ? "true" : "false"}"
                 aria-label="Mostra o nascondi immagini"
               >
                 ${svgIcon("image", 14)}
-                <span>${state.showArt ? "Immagini ON" : "Immagini OFF"}</span>
+                <span>${state.showMedia ? "Foto ON" : "Foto OFF"}</span>
               </button>
               <span class="date-pill">${todayInfo.formatted}</span>
             </div>
@@ -1150,6 +1178,8 @@
           </nav>
         `;
 
+        bindMediaFallbacks();
+
         const searchEl = document.getElementById("search-input");
         if (searchEl) {
           searchEl.addEventListener("input", (e) => {
@@ -1180,8 +1210,8 @@
           toggleRead(btn.getAttribute("data-id"));
         } else if (action === "next-curiosity") {
           nextCuriosity();
-        } else if (action === "toggle-art") {
-          toggleShowArt();
+        } else if (action === "toggle-media") {
+          toggleShowMedia();
         } else if (action === "set-category") {
           state.category = btn.getAttribute("data-category");
           saveState();
