@@ -661,6 +661,28 @@
       background: var(--accent-soft);
     }
 
+    .news-meta-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(242, 244, 247, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .news-ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
     .era-bar {
       display: flex;
       gap: 6px;
@@ -838,25 +860,29 @@
     .bottom-nav-inner {
       max-width: 440px;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 0 12px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1.25fr 0.95fr 1fr;
+      gap: 7px;
     }
 
     .nav-btn {
       position: relative;
       min-height: 46px;
+      padding: 0 8px;
       border-radius: var(--radius-md);
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      font-size: 0.875rem;
+      font-size: 0.78rem;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
@@ -867,8 +893,8 @@
     }
 
     .nav-count {
-      font-size: 0.75rem;
-      padding: 1px 7px;
+      font-size: 0.7rem;
+      padding: 1px 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
     }
@@ -983,6 +1009,15 @@
         ]
       };
 
+      const WORLD_NEWS_QUERIES = [
+        "geopolitica",
+        "economia globale",
+        "energia",
+        "tecnologia",
+        "relazioni internazionali",
+        "clima"
+      ];
+
       const CATEGORIES = ["Tutte", "Scienza", "Storia", "Geografia", "Geopolitica"];
       const ERAS = [
         { id: "all", label: "Tutte le epoche" },
@@ -1003,6 +1038,7 @@
           spark: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9L12 3z"/></svg>`,
           compass: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
           feed: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/><line x1="7" y1="17" x2="13" y2="17"/></svg>`,
+          globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
           chevDown: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
           chevUp: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
           link: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`
@@ -1019,8 +1055,19 @@
         return Math.floor(Math.random() * 1000000);
       }
 
+      function stripHtmlTags(raw) {
+        return String(raw || "")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/&nbsp;/gi, " ")
+          .replace(/&amp;/gi, "&")
+          .replace(/&quot;/gi, '"')
+          .replace(/&#39;/gi, "'")
+          .replace(/&lt;/gi, "<")
+          .replace(/&gt;/gi, ">");
+      }
+
       function normalizeSentence(text) {
-        const cleaned = String(text || "")
+        const cleaned = stripHtmlTags(text)
           .replace(/\s+/g, " ")
           .replace(/\s*([.,;:!?])/g, "$1")
           .trim();
@@ -1029,7 +1076,7 @@
       }
 
       function formatCompleteExcerpt(rawText, maxChars = 220) {
-        const cleaned = String(rawText || "")
+        const cleaned = stripHtmlTags(rawText)
           .replace(/\s+/g, " ")
           .replace(/\s*([.,;:!?])/g, "$1")
           .trim();
@@ -1071,6 +1118,16 @@
         return trimmed.startsWith("https://") ? trimmed : null;
       }
 
+      function sanitizeHttpUrl(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== "string") return null;
+        const trimmed = rawUrl.trim();
+        if (!trimmed) return null;
+        if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+          return trimmed;
+        }
+        return null;
+      }
+
       function fnv1aHash(str) {
         let hash = 0x811c9dc5;
         const s = String(str || "");
@@ -1107,6 +1164,12 @@
         return t ? `tk:${fnv1aHash(t)}` : "";
       }
 
+      function normalizeTab(rawTab) {
+        if (rawTab === "saved") return "saved";
+        if (rawTab === "news") return "news";
+        return "feed";
+      }
+
       function loadState() {
         const freshSeed = randomSeed();
         const fallback = {
@@ -1122,6 +1185,8 @@
           remoteTodayByKey: {},
           remoteCuriosities: [],
           remoteCards: [],
+          remoteNews: [],
+          newsFetchedAt: 0,
           categoryOffsets: {
             Tutte: 0,
             Scienza: 0,
@@ -1138,7 +1203,7 @@
           const prevShown = Array.isArray(parsed.shownHistory) ? parsed.shownHistory : [];
           const prevFingerprints = Array.isArray(parsed.seenFingerprints) ? parsed.seenFingerprints : [];
           return {
-            tab: parsed.tab === "saved" ? "saved" : "feed",
+            tab: normalizeTab(parsed.tab),
             category: CATEGORIES.includes(parsed.category) ? parsed.category : "Tutte",
             era: ERAS.some((e) => e.id === parsed.era) ? parsed.era : "all",
             search: typeof parsed.search === "string" ? parsed.search : "",
@@ -1153,6 +1218,8 @@
                 : {},
             remoteCuriosities: Array.isArray(parsed.remoteCuriosities) ? parsed.remoteCuriosities : [],
             remoteCards: Array.isArray(parsed.remoteCards) ? parsed.remoteCards : [],
+            remoteNews: Array.isArray(parsed.remoteNews) ? parsed.remoteNews.slice(-60) : [],
+            newsFetchedAt: typeof parsed.newsFetchedAt === "number" ? parsed.newsFetchedAt : 0,
             categoryOffsets:
               parsed.categoryOffsets && typeof parsed.categoryOffsets === "object"
                 ? { ...fallback.categoryOffsets, ...parsed.categoryOffsets }
@@ -1168,6 +1235,7 @@
       let rotationTimer = null;
       let visibleIds = new Set();
       let isFetching = false;
+      let isFetchingNews = false;
       let isExpandingStream = false;
       let visibleLimit = PAGE_STEP;
       const searchCursorByCategory = {
@@ -1177,8 +1245,6 @@
         Geopolitica: 0
       };
 
-      // Pin esplicito su evento del giorno e curiosita attiva:
-      // restano bloccati mentre leggi e scorri, finche non cambia epoca o non scatta il ciclo programmato.
       let pinnedTodayIdByEra = new Map();
       let pinnedCuriosityId = null;
       let currentDisplayedTodayEvent = null;
@@ -1212,6 +1278,8 @@
           remoteTodayByKey: state.remoteTodayByKey,
           remoteCuriosities: state.remoteCuriosities.slice(-80),
           remoteCards: trimmedCards,
+          remoteNews: (state.remoteNews || []).slice(-45),
+          newsFetchedAt: state.newsFetchedAt || 0,
           categoryOffsets: state.categoryOffsets
         });
       }
@@ -1249,6 +1317,10 @@
 
       function getCardsPool() {
         return Array.isArray(state.remoteCards) ? state.remoteCards : [];
+      }
+
+      function getNewsPool() {
+        return Array.isArray(state.remoteNews) ? state.remoteNews : [];
       }
 
       function isCardInViewport(el) {
@@ -1342,7 +1414,6 @@
         const result = [];
         const usedIds = new Set();
 
-        // Mantieni stabili le schede gia mostrate nei topic in modo che non cambino sotto gli occhi
         previousList.forEach((prevItem) => {
           if (prevItem && nextById.has(prevItem.id) && !usedIds.has(prevItem.id)) {
             result.push(nextById.get(prevItem.id));
@@ -1465,6 +1536,18 @@
           month: "short"
         });
         return { key, year, monthNum, dayNum, formatted, sourceLabel: "Wikipedia" };
+      }
+
+      function formatNewsDateLabel(isoString) {
+        if (!isoString) return "Aggiornata";
+        const parsed = new Date(isoString);
+        if (Number.isNaN(parsed.getTime())) return "Aggiornata";
+        return parsed.toLocaleString("it-IT", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
       }
 
       function matchesEra(year, era) {
@@ -1685,6 +1768,110 @@
           }
         });
         state.remoteCuriosities = deduplicateByTitleAndContent(Array.from(existingMap.values())).slice(-80);
+      }
+
+      function mergeNewsIntoPool(incomingNews) {
+        if (!Array.isArray(incomingNews) || !incomingNews.length) return;
+        const existingMap = new Map(getNewsPool().map((item) => [item.id, item]));
+        incomingNews.forEach((n) => {
+          if (n && n.id && !existingMap.has(n.id)) {
+            existingMap.set(n.id, n);
+          }
+        });
+        const merged = deduplicateByTitleAndContent(Array.from(existingMap.values())).sort((a, b) => {
+          const ta = Date.parse(a.publishedAt || "") || 0;
+          const tb = Date.parse(b.publishedAt || "") || 0;
+          return tb - ta;
+        });
+        state.remoteNews = merged.slice(0, 45);
+        state.newsFetchedAt = Date.now();
+      }
+
+      async function fetchWorldNews(force = false) {
+        if (isFetchingNews) return;
+        const ageMs = Date.now() - (state.newsFetchedAt || 0);
+        if (!force && getNewsPool().length > 0 && ageMs < 1000 * 60 * 15) {
+          return;
+        }
+
+        isFetchingNews = true;
+        try {
+          const collected = [];
+          const selectedQueries = WORLD_NEWS_QUERIES.slice(0, 3);
+
+          const gdeltPromises = selectedQueries.map(async (q) => {
+            const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(
+              `(${q}) sourcelang:italian`
+            )}&mode=ArtList&maxrecords=12&format=json&sort=DateDesc`;
+            const res = await fetch(url, {
+              headers: { Accept: "application/json" },
+              cache: "no-store"
+            });
+            if (!res.ok) return [];
+            const data = await res.json();
+            if (!data || !Array.isArray(data.articles)) return [];
+
+            return data.articles
+              .filter((art) => art && art.title && art.url)
+              .map((art) => {
+                const cleanTitle = stripHtmlTags(art.title).replace(/\s+/g, " ").trim();
+                const sourceName = art.domain ? String(art.domain).replace(/^www\./, "") : "Fonte mondo";
+                const safeUrl = sanitizeHttpUrl(art.url);
+                const safeThumb = sanitizeImageUrl(art.socialimage);
+                const rawSeendate = art.seendate || "";
+                const isoDate =
+                  rawSeendate.length >= 14
+                    ? `${rawSeendate.slice(0, 4)}-${rawSeendate.slice(4, 6)}-${rawSeendate.slice(6, 8)}T${rawSeendate.slice(9, 11)}:${rawSeendate.slice(11, 13)}:00Z`
+                    : "";
+                const summary = formatCompleteExcerpt(
+                  `Aggiornamento internazionale su ${q} riportato da ${sourceName}: ${cleanTitle}.`,
+                  210
+                );
+                const id = `news-${fnv1aHash(`${cleanTitle}|${safeUrl || sourceName}`)}`;
+
+                return {
+                  id,
+                  category: "Mondo",
+                  topicLabel: q.charAt(0).toUpperCase() + q.slice(1),
+                  sourceName,
+                  url: safeUrl,
+                  publishedAt: isoDate,
+                  title: cleanTitle,
+                  fact: summary,
+                  extendedFact: "",
+                  detail: `Aggiornamento reale · Fonte: ${sourceName}`,
+                  whyToday: `Seguire gli sviluppi su "${q}" aiuta a comprendere come eventi globali incidano su mercati, istituzioni e vita quotidiana.`,
+                  media: safeThumb
+                    ? {
+                        src: safeThumb,
+                        sourceUrl: safeUrl,
+                        alt: cleanTitle,
+                        caption: cleanTitle,
+                        credit: sourceName
+                      }
+                    : null
+                };
+              });
+          });
+
+          const results = await Promise.allSettled(gdeltPromises);
+          results.forEach((r) => {
+            if (r.status === "fulfilled" && Array.isArray(r.value)) {
+              collected.push(...r.value);
+            }
+          });
+
+          if (collected.length > 0) {
+            mergeNewsIntoPool(collected);
+            saveState();
+          }
+        } catch (_) {
+        } finally {
+          isFetchingNews = false;
+          if (state.tab === "news") {
+            render();
+          }
+        }
       }
 
       async function fetchCategoryExpansionBatch(targetCategory, batchCount = 8) {
@@ -1948,7 +2135,6 @@
         try {
           await Promise.allSettled(tasks);
           saveState();
-          // Aggiorna solo lo stream dei topic senza cambiare l'evento bloccato o la curiosita bloccata
           updateTopicsOnly();
           if (!currentDisplayedTodayEvent || !currentDisplayedCuriosity) {
             render();
@@ -1969,6 +2155,10 @@
         const topicMatch = currentDisplayedTopics.find((c) => c.id === id);
         if (topicMatch) {
           return { type: "topic", item: topicMatch };
+        }
+        const newsMatch = getNewsPool().find((n) => n.id === id);
+        if (newsMatch) {
+          return { type: "news", item: newsMatch };
         }
         const poolMatch = getCardsPool().find((c) => c.id === id);
         if (poolMatch) {
@@ -2001,6 +2191,8 @@
           const pool = getCuriosityPool();
           const idx = Math.max(0, pool.findIndex((c) => c.id === id));
           newHtml = renderCuriosityCardInner(found.item, idx, pool.length);
+        } else if (found.type === "news") {
+          newHtml = renderNewsCardInner(found.item);
         } else {
           newHtml = renderTopicCardInner(found.item);
         }
@@ -2051,7 +2243,6 @@
           state.expandedIds = [...state.expandedIds, id];
         }
         saveState();
-        // Aggiorna esclusivamente la card cliccata, senza rigenerare tutta la pagina
         rerenderSingleCardInDom(id);
       }
 
@@ -2363,6 +2554,58 @@
           </section>`;
       }
 
+      function renderNewsCardInner(newsItem) {
+        const isSaved = state.savedIds.includes(newsItem.id);
+        const isRead = state.readIds.includes(newsItem.id);
+        const dateLabel = formatNewsDateLabel(newsItem.publishedAt);
+
+        return `
+          <article class="card is-topic ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(newsItem.id)}">
+            <div class="card-top">
+              <div class="tag-row">
+                <span class="tag warm">${svgIcon("globe", 12)} Mondo</span>
+                <span class="tag">${escapeHtml(newsItem.topicLabel || newsItem.sourceName || "Notizia")}</span>
+                ${isRead ? `<span class="tag read">${svgIcon("check", 12)} Già letta</span>` : ""}
+              </div>
+              <div class="card-actions-inline">
+                <button
+                  type="button"
+                  class="mini-btn ${isRead ? "done" : ""}"
+                  data-action="toggle-read"
+                  data-id="${escapeAttr(newsItem.id)}"
+                  aria-label="Segna notizia come già letta"
+                >
+                  ${svgIcon("check", 14)}
+                  <span>${isRead ? "Letta" : "Letta?"}</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn ${isSaved ? "active" : ""}"
+                  data-action="toggle-save"
+                  data-id="${escapeAttr(newsItem.id)}"
+                  aria-label="Salva notizia"
+                >
+                  ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
+                </button>
+              </div>
+            </div>
+            <h3 class="card-title">${escapeHtml(newsItem.title)}</h3>
+            ${renderExpandableFact(newsItem.id, "globe", "Sintesi globale", newsItem.fact, newsItem.extendedFact)}
+            ${newsItem.media ? renderMedia(newsItem.media) : ""}
+            <div class="news-meta-footer">
+              <span>${escapeHtml(newsItem.sourceName || "Fonte")} · ${escapeHtml(dateLabel)}</span>
+              ${
+                newsItem.url
+                  ? `<a class="news-ext-link" href="${escapeAttr(newsItem.url)}" target="_blank" rel="noopener noreferrer">
+                      <span>Apri fonte</span>
+                      ${svgIcon("link", 12)}
+                    </a>`
+                  : ""
+              }
+            </div>
+          </article>`;
+      }
+
       function renderTopicCardInner(card) {
         const isSaved = state.savedIds.includes(card.id);
         const isRead = state.readIds.includes(card.id);
@@ -2451,6 +2694,7 @@
             whyToday: buildDynamicWhyToday(cur.title, cur.category, cur.text, 7),
             media: cur.media
           })),
+          ...getNewsPool(),
           ...getCardsPool()
         ];
 
@@ -2587,6 +2831,38 @@
         setupVisibilityObserver();
       }
 
+      function renderNewsHtml() {
+        const newsList = getNewsPool();
+        const statusLabel = isFetchingNews
+          ? "Aggiornamento in corso..."
+          : `${newsList.length} notizie`;
+
+        const bodyHtml = newsList.length
+          ? `<div class="cards-stack">${newsList.map(renderNewsCardInner).join("")}</div>`
+          : `<div class="empty-state">${
+              isFetchingNews
+                ? "Recupero notizie reali e aggiornate sul mondo..."
+                : "Nessuna notizia caricata al momento. Tocca Aggiorna per interrogare la rete."
+            }</div>`;
+
+        return `
+          <section class="zone-block" aria-labelledby="news-heading">
+            <div class="section-head tier-topics">
+              <div class="section-title-group">
+                <span class="zone-dot topics" aria-hidden="true"></span>
+                <h2 class="section-label" id="news-heading">Notizie dal mondo</h2>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="section-meta">${statusLabel}</span>
+                <button type="button" class="load-more-btn" data-action="refresh-news">
+                  ${isFetchingNews ? "Aggiorno..." : "Aggiorna"}
+                </button>
+              </div>
+            </div>
+            ${bodyHtml}
+          </section>`;
+      }
+
       function render() {
         const todayInfo = getDateKeyAndParts();
         const todayEv = buildTodayEventItem(todayInfo);
@@ -2671,6 +2947,13 @@
             </div>
           </section>`;
 
+        let mainContentHtml = feedHtml;
+        if (state.tab === "saved") {
+          mainContentHtml = savedHtml;
+        } else if (state.tab === "news") {
+          mainContentHtml = renderNewsHtml();
+        }
+
         document.getElementById("app").innerHTML = `
           <header class="topbar">
             <div class="brand">
@@ -2684,7 +2967,7 @@
           </header>
 
           <main>
-            ${state.tab === "feed" ? feedHtml : savedHtml}
+            ${mainContentHtml}
           </main>
 
           <nav class="bottom-nav" aria-label="Navigazione principale">
@@ -2695,8 +2978,17 @@
                 data-action="set-tab"
                 data-tab="feed"
               >
-                ${svgIcon("feed", 16)}
-                <span>Oggi &amp; Schede</span>
+                ${svgIcon("feed", 15)}
+                <span>Curiosità ed eventi</span>
+              </button>
+              <button
+                type="button"
+                class="nav-btn ${state.tab === "news" ? "active" : ""}"
+                data-action="set-tab"
+                data-tab="news"
+              >
+                ${svgIcon("globe", 15)}
+                <span>Notizie</span>
               </button>
               <button
                 type="button"
@@ -2704,7 +2996,7 @@
                 data-action="set-tab"
                 data-tab="saved"
               >
-                ${svgIcon("bookmark", 16)}
+                ${svgIcon("bookmark", 15)}
                 <span>Salvati</span>
                 <span class="nav-count">${savedItems.length}</span>
               </button>
@@ -2758,6 +3050,9 @@
           retryImage(btn);
         } else if (action === "load-more-force") {
           loadMoreStream(true);
+        } else if (action === "refresh-news") {
+          fetchWorldNews(true);
+          render();
         } else if (action === "set-era") {
           state.era = btn.getAttribute("data-era") || "all";
           saveState();
@@ -2794,16 +3089,23 @@
           btn.remove();
           updateTopicsOnly();
         } else if (action === "set-tab") {
-          state.tab = btn.getAttribute("data-tab") === "saved" ? "saved" : "feed";
+          const nextTab = normalizeTab(btn.getAttribute("data-tab"));
+          state.tab = nextTab;
           saveState();
           window.scrollTo({ top: 0, behavior: "smooth" });
           render();
+          if (nextTab === "news") {
+            fetchWorldNews(false);
+          }
         }
       });
 
       render();
       startTenMinuteCycle();
       fetchDynamicFeedItems();
+      if (state.tab === "news") {
+        fetchWorldNews(false);
+      }
     })();
   </script>
 </body>
