@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v3.4</title>
+  <title>ALMANAC v3.5</title>
   <style>
     :root {
       --bg-app: #090B0E;
       --bg-card: #11151C;
-      --bg-card-alt: #161B24;
+      --bg-card-alt: #151A23;
       --bg-elevated: #181E28;
       --border: rgba(242, 244, 247, 0.09);
       --border-strong: rgba(242, 244, 247, 0.16);
@@ -24,12 +24,20 @@
       --ok-soft: rgba(63, 185, 80, 0.13);
       --warn: #D29922;
       --warn-soft: rgba(210, 153, 34, 0.14);
+      --violet: #A855F7;
+      --coral: #F97316;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --radius-lg: 18px;
       --radius-md: 13px;
       --radius-sm: 9px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    }
+
+    @property --glow-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
     }
 
     * {
@@ -74,7 +82,7 @@
       margin: 0 auto;
       min-height: 100dvh;
       padding-top: calc(var(--safe-top) + 10px);
-      padding-bottom: calc(var(--safe-bottom) + 84px);
+      padding-bottom: calc(var(--safe-bottom) + 88px);
       padding-left: 16px;
       padding-right: 16px;
     }
@@ -147,27 +155,118 @@
       border-color: rgba(88, 166, 255, 0.34);
     }
 
+    /* Separazione netta tra le macro-sezioni */
+    .zone-block {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(242, 244, 247, 0.11);
+    }
+
+    .zone-block:first-child {
+      margin-top: 4px;
+      padding-top: 0;
+      border-top: 0;
+    }
+
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 16px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zone-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+
+    .zone-dot.today {
+      background: var(--warn);
+      box-shadow: 0 0 10px rgba(210, 153, 34, 0.55);
+    }
+
+    .zone-dot.curiosity {
+      background: var(--violet);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.55);
+    }
+
+    .zone-dot.topics {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(88, 166, 255, 0.55);
     }
 
     .section-label {
       margin: 0;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-secondary);
+      color: var(--text-primary);
     }
 
     .section-meta {
       font-size: 0.75rem;
       color: var(--text-muted);
+    }
+
+    /* Cornice luminosa animata in stile Gemini per la scheda del giorno */
+    .gemini-glow-wrap {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 1.5px;
+      background: conic-gradient(
+        from var(--glow-angle),
+        #4285F4 0deg,
+        #9B72CB 75deg,
+        #D96570 150deg,
+        #F2994A 225deg,
+        #4ECDC4 300deg,
+        #4285F4 360deg
+      );
+      animation: spinGlow 7s linear infinite;
+    }
+
+    .gemini-glow-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: calc(var(--radius-lg) + 3px);
+      background: conic-gradient(
+        from var(--glow-angle),
+        rgba(66, 133, 244, 0.34),
+        rgba(155, 114, 203, 0.34),
+        rgba(217, 101, 112, 0.32),
+        rgba(242, 153, 74, 0.34),
+        rgba(78, 205, 196, 0.34),
+        rgba(66, 133, 244, 0.34)
+      );
+      filter: blur(11px);
+      opacity: 0.72;
+      z-index: 0;
+      pointer-events: none;
+      animation: spinGlow 7s linear infinite;
+    }
+
+    .gemini-glow-wrap .card {
+      position: relative;
+      z-index: 1;
+      background: #10141C;
+      border-color: transparent;
+    }
+
+    /* Scheda Curiosità: accento violaceo/ambra distinto */
+    .card.is-curiosity {
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.06) 0%, var(--bg-card) 42%);
+      border-color: rgba(168, 85, 247, 0.24);
     }
 
     .card {
@@ -210,7 +309,13 @@
     .tag.warm {
       color: var(--warn);
       background: var(--warn-soft);
-      border-color: rgba(210, 153, 34, 0.25);
+      border-color: rgba(210, 153, 34, 0.28);
+    }
+
+    .tag.violet {
+      color: #C084FC;
+      background: rgba(168, 85, 247, 0.15);
+      border-color: rgba(168, 85, 247, 0.3);
     }
 
     .tag.read {
@@ -256,27 +361,44 @@
       border-color: rgba(63, 185, 80, 0.32);
     }
 
-    /* Gerarchia visiva interna della scheda */
+    /* Gerarchia interna della scheda: Fatto principale nettamente staccato dal dettaglio */
     .card-title {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
+      margin: 0 0 10px;
+      font-size: 1.06rem;
       font-weight: 700;
       line-height: 1.3;
       letter-spacing: -0.01em;
       color: var(--text-primary);
     }
 
+    .fact-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(242, 244, 247, 0.07);
+    }
+
+    .fact-kicker {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
     .card-body {
       margin: 0;
-      font-size: 0.9375rem;
+      font-size: 0.94rem;
       line-height: 1.52;
       color: var(--text-primary);
     }
 
     .card-sub {
-      margin: 8px 0 0;
+      margin: 10px 0 0;
       font-size: 0.84rem;
-      line-height: 1.48;
+      line-height: 1.5;
       color: var(--text-secondary);
     }
 
@@ -491,7 +613,7 @@
 
     .cards-stack {
       display: grid;
-      gap: 10px;
+      gap: 12px;
     }
 
     .empty-state {
@@ -504,18 +626,40 @@
       font-size: 0.9rem;
     }
 
+    /* Barra inferiore con bordi luminosi mobili in stile Gemini */
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(9, 11, 14, 0.92);
+      background: rgba(9, 11, 14, 0.93);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
+      border-top: 1px solid rgba(242, 244, 247, 0.08);
       padding-top: 8px;
       padding-bottom: calc(var(--safe-bottom) + 8px);
       z-index: 20;
+    }
+
+    .bottom-nav::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      background: linear-gradient(
+        90deg,
+        transparent 5%,
+        #4285F4 25%,
+        #9B72CB 45%,
+        #D96570 65%,
+        #4ECDC4 85%,
+        transparent 95%
+      );
+      background-size: 200% 100%;
+      animation: flowBeam 5.5s linear infinite;
+      pointer-events: none;
     }
 
     .bottom-nav-inner {
@@ -528,6 +672,7 @@
     }
 
     .nav-btn {
+      position: relative;
       min-height: 46px;
       border-radius: var(--radius-md);
       background: var(--bg-card);
@@ -543,16 +688,32 @@
     }
 
     .nav-btn.active {
-      background: var(--accent-soft);
-      border-color: rgba(88, 166, 255, 0.38);
-      color: var(--accent);
+      background: rgba(88, 166, 255, 0.11);
+      border-color: rgba(155, 114, 203, 0.55);
+      color: var(--text-primary);
+      box-shadow: 0 0 16px rgba(155, 114, 203, 0.22);
     }
 
     .nav-count {
       font-size: 0.75rem;
       padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    @keyframes spinGlow {
+      to {
+        --glow-angle: 360deg;
+      }
+    }
+
+    @keyframes flowBeam {
+      0% {
+        background-position: 0% 50%;
+      }
+      100% {
+        background-position: 200% 50%;
+      }
     }
 
     @keyframes mediaShimmer {
@@ -574,6 +735,15 @@
         transform: translateY(0);
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gemini-glow-wrap,
+      .gemini-glow-wrap::before,
+      .bottom-nav::before,
+      .media-frame.is-loading::before {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -581,7 +751,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v3_4_state";
+      const STORAGE_KEY = "almanac_v3_5_state";
 
       function svgIcon(name, size = 16) {
         const icons = {
@@ -908,48 +1078,56 @@
         const isRead = state.readIds.includes(ev.id);
 
         return `
-          <section aria-labelledby="today-heading">
+          <section class="zone-block" aria-labelledby="today-heading">
             <div class="section-head">
-              <h2 class="section-label" id="today-heading">In questo giorno</h2>
+              <div class="section-title-group">
+                <span class="zone-dot today" aria-hidden="true"></span>
+                <h2 class="section-label" id="today-heading">In questo giorno</h2>
+              </div>
               <span class="section-meta">${todayInfo.formatted}</span>
             </div>
-            <article class="card ${isRead ? "is-read" : ""}">
-              <div class="card-top">
-                <div class="tag-row">
-                  <span class="tag warm">${ev.year}</span>
-                  <span class="tag">${ev.yearsAgo} anni fa</span>
-                  ${isRead ? `<span class="tag read">Già letta</span>` : ""}
+            <div class="gemini-glow-wrap">
+              <article class="card ${isRead ? "is-read" : ""}">
+                <div class="card-top">
+                  <div class="tag-row">
+                    <span class="tag warm">${ev.year}</span>
+                    <span class="tag">${ev.yearsAgo} anni fa</span>
+                    ${isRead ? `<span class="tag read">Già letta</span>` : ""}
+                  </div>
+                  <div class="card-actions-inline">
+                    <button
+                      type="button"
+                      class="mini-btn ${isRead ? "done" : ""}"
+                      data-action="toggle-read"
+                      data-id="${escapeAttr(ev.id)}"
+                      aria-label="Segna evento come già letto"
+                    >
+                      ${svgIcon("check", 14)}
+                      <span>${isRead ? "Letta" : "Letta?"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="mini-btn ${isSaved ? "active" : ""}"
+                      data-action="toggle-save"
+                      data-id="${escapeAttr(ev.id)}"
+                      aria-label="Salva evento"
+                    >
+                      ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
+                    </button>
+                  </div>
                 </div>
-                <div class="card-actions-inline">
-                  <button
-                    type="button"
-                    class="mini-btn ${isRead ? "done" : ""}"
-                    data-action="toggle-read"
-                    data-id="${escapeAttr(ev.id)}"
-                    aria-label="Segna evento come già letto"
-                  >
-                    ${svgIcon("check", 14)}
-                    <span>${isRead ? "Letta" : "Letta?"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="mini-btn ${isSaved ? "active" : ""}"
-                    data-action="toggle-save"
-                    data-id="${escapeAttr(ev.id)}"
-                    aria-label="Salva evento"
-                  >
-                    ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
-                  </button>
+                <h3 class="card-title">${escapeHtml(ev.title)}</h3>
+                <div class="fact-box">
+                  <span class="fact-kicker">Accadimento storico</span>
+                  <p class="card-body">${escapeHtml(ev.fact)}</p>
                 </div>
-              </div>
-              <h3 class="card-title">${escapeHtml(ev.title)}</h3>
-              <p class="card-body">${escapeHtml(ev.fact)}</p>
-              ${state.showMedia ? renderMedia(ev.media) : ""}
-              <div class="delta-strip">
-                <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
-                <div class="delta-line"><strong>Dopo:</strong> ${escapeHtml(ev.after)}</div>
-              </div>
-            </article>
+                ${state.showMedia ? renderMedia(ev.media) : ""}
+                <div class="delta-strip">
+                  <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
+                  <div class="delta-line"><strong>Dopo:</strong> ${escapeHtml(ev.after)}</div>
+                </div>
+              </article>
+            </div>
           </section>`;
       }
 
@@ -959,14 +1137,18 @@
         const isRead = state.readIds.includes(cur.id);
 
         return `
-          <section aria-labelledby="curiosity-heading">
+          <section class="zone-block" aria-labelledby="curiosity-heading">
             <div class="section-head">
-              <h2 class="section-label" id="curiosity-heading">Curiosità a caso</h2>
+              <div class="section-title-group">
+                <span class="zone-dot curiosity" aria-hidden="true"></span>
+                <h2 class="section-label" id="curiosity-heading">Curiosità a caso</h2>
+              </div>
               <span class="section-meta">${state.curiosityIndex + 1} / ${CURIOSITIES.length}</span>
             </div>
-            <article class="card ${isRead ? "is-read" : ""}">
+            <article class="card is-curiosity ${isRead ? "is-read" : ""}">
               <div class="card-top">
                 <div class="tag-row">
+                  <span class="tag violet">Curiosità</span>
                   <span class="tag">${escapeHtml(cur.category)}</span>
                   ${isRead ? `<span class="tag read">Già letta</span>` : ""}
                 </div>
@@ -1001,7 +1183,10 @@
                 </div>
               </div>
               <h3 class="card-title">${escapeHtml(cur.title)}</h3>
-              <p class="card-body">${escapeHtml(cur.text)}</p>
+              <div class="fact-box">
+                <span class="fact-kicker">Dettaglio curioso</span>
+                <p class="card-body">${escapeHtml(cur.text)}</p>
+              </div>
               ${state.showMedia ? renderMedia(cur.media) : ""}
             </article>
           </section>`;
@@ -1041,7 +1226,10 @@
               </div>
             </div>
             <h3 class="card-title">${escapeHtml(card.title)}</h3>
-            <p class="card-body">${escapeHtml(card.fact)}</p>
+            <div class="fact-box">
+              <span class="fact-kicker">Il fatto</span>
+              <p class="card-body">${escapeHtml(card.fact)}</p>
+            </div>
             <p class="card-sub">${escapeHtml(card.detail)}</p>
             ${state.showMedia ? renderMedia(card.media) : ""}
             <div class="why-today">
@@ -1130,9 +1318,12 @@
         const feedHtml = `
           ${renderTodayCard(todayInfo)}
           ${renderCuriosityCard()}
-          <section aria-labelledby="topics-heading">
+          <section class="zone-block" aria-labelledby="topics-heading">
             <div class="section-head">
-              <h2 class="section-label" id="topics-heading">Approfondimenti</h2>
+              <div class="section-title-group">
+                <span class="zone-dot topics" aria-hidden="true"></span>
+                <h2 class="section-label" id="topics-heading">Approfondimenti</h2>
+              </div>
               <span class="section-meta">${filteredTopics.length} schede</span>
             </div>
             <div class="controls-box">
@@ -1176,9 +1367,12 @@
           </section>`;
 
         const savedHtml = `
-          <section aria-labelledby="saved-heading">
+          <section class="zone-block" aria-labelledby="saved-heading">
             <div class="section-head">
-              <h2 class="section-label" id="saved-heading">Salvati in locale</h2>
+              <div class="section-title-group">
+                <span class="zone-dot topics" aria-hidden="true"></span>
+                <h2 class="section-label" id="saved-heading">Salvati in locale</h2>
+              </div>
               <span class="section-meta">${savedItems.length} elementi</span>
             </div>
             <div class="cards-stack">
@@ -1194,7 +1388,7 @@
           <header class="topbar">
             <div class="brand">
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v3.4</span>
+              <span class="version-badge">v3.5</span>
             </div>
             <div class="topbar-right">
               <button
