@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v3.5</title>
+  <title>ALMANAC v3.6</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -25,7 +25,6 @@
       --warn: #D29922;
       --warn-soft: rgba(210, 153, 34, 0.14);
       --violet: #A855F7;
-      --coral: #F97316;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --radius-lg: 18px;
@@ -91,14 +90,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 14px;
     }
 
     .brand {
       display: flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 7px;
     }
 
     .brand-title {
@@ -122,7 +121,7 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .date-pill {
@@ -138,13 +137,13 @@
     .icon-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
+      gap: 5px;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text-secondary);
       background: var(--bg-card);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 999px;
       transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
@@ -155,7 +154,6 @@
       border-color: rgba(88, 166, 255, 0.34);
     }
 
-    /* Separazione netta tra le macro-sezioni */
     .zone-block {
       margin-top: 22px;
       padding-top: 16px;
@@ -218,7 +216,6 @@
       color: var(--text-muted);
     }
 
-    /* Cornice luminosa animata in stile Gemini per la scheda del giorno */
     .gemini-glow-wrap {
       position: relative;
       border-radius: var(--radius-lg);
@@ -263,7 +260,6 @@
       border-color: transparent;
     }
 
-    /* Scheda Curiosità: accento violaceo/ambra distinto */
     .card.is-curiosity {
       background: linear-gradient(180deg, rgba(168, 85, 247, 0.06) 0%, var(--bg-card) 42%);
       border-color: rgba(168, 85, 247, 0.24);
@@ -278,7 +274,7 @@
     }
 
     .card.is-read {
-      opacity: 0.78;
+      opacity: 0.76;
     }
 
     .card-top {
@@ -361,7 +357,6 @@
       border-color: rgba(63, 185, 80, 0.32);
     }
 
-    /* Gerarchia interna della scheda: Fatto principale nettamente staccato dal dettaglio */
     .card-title {
       margin: 0 0 10px;
       font-size: 1.06rem;
@@ -626,7 +621,6 @@
       font-size: 0.9rem;
     }
 
-    /* Barra inferiore con bordi luminosi mobili in stile Gemini */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -751,7 +745,8 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v3_5_state";
+      const STORAGE_KEY = "almanac_v3_6_state";
+      const CACHE_TTL_MS = 1000 * 60 * 60 * 12;
 
       function svgIcon(name, size = 16) {
         const icons = {
@@ -804,7 +799,7 @@
           id: "cur-1",
           category: "Scienza",
           title: "L'effetto Mpemba nelle curve di raffreddamento",
-          text: "In determinate condizioni di temperatura, contenitore e convezione, un campione d'acqua calda può congelare più rapidamente di uno più freddo: il grafico di Wikimedia Commons illustra l'andamento osservato.",
+          text: "In determinate condizioni di temperatura, contenitore e convezione, un campione d'acqua calda può congelare più rapidamente di uno più freddo: il grafico illustra l'andamento osservato.",
           media: {
             src: "https://commons.wikimedia.org/wiki/Special:FilePath/Mpemba-time-temperature.svg",
             sourceUrl: "https://commons.wikimedia.org/wiki/File:Mpemba-time-temperature.svg",
@@ -849,19 +844,6 @@
             sourceUrl: "https://commons.wikimedia.org/wiki/File:Octopus_nervous_system.png",
             alt: "Schema del sistema nervoso distribuito di un polpo",
             caption: "Schema del sistema nervoso periferico e centrale del polpo",
-            credit: "Wikimedia Commons"
-          }
-        },
-        {
-          id: "cur-5",
-          category: "Geografia",
-          title: "Undici fusi orari lungo un unico Stato",
-          text: "Estendendosi dall'Europa orientale fino allo Stretto di Bering, la Russia attraversa 11 fusi orari, rendendo la sincronizzazione di ferrovie, reti elettriche e amministrazione una sfida continua.",
-          media: {
-            src: "https://commons.wikimedia.org/wiki/Special:FilePath/Location_of_Point_Nemo_in_the_South_Pacific_Ocean.png?width=800",
-            sourceUrl: "https://commons.wikimedia.org/wiki/Category:Time_zone_maps_of_Russia",
-            alt: "Riferimento geografico e cartografico",
-            caption: "Ampiezza geografica e coordinamento orario",
             credit: "Wikimedia Commons"
           }
         }
@@ -940,7 +922,9 @@
           savedIds: [],
           readIds: [],
           showMedia: true,
-          curiosityIndex: 0
+          curiosityIndex: 0,
+          remoteTodayByKey: {},
+          rotationNonce: Math.floor(Math.random() * 1000)
         };
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -958,7 +942,15 @@
               parsed.curiosityIndex >= 0 &&
               parsed.curiosityIndex < CURIOSITIES.length
                 ? parsed.curiosityIndex
-                : 0
+                : Math.floor(Math.random() * CURIOSITIES.length),
+            remoteTodayByKey:
+              parsed.remoteTodayByKey && typeof parsed.remoteTodayByKey === "object"
+                ? parsed.remoteTodayByKey
+                : {},
+            rotationNonce:
+              typeof parsed.rotationNonce === "number"
+                ? parsed.rotationNonce
+                : Math.floor(Math.random() * 1000)
           };
         } catch (_) {
           return fallback;
@@ -966,6 +958,7 @@
       }
 
       let state = loadState();
+      state.rotationNonce = (state.rotationNonce + 1) % 100000;
 
       function saveState() {
         try {
@@ -999,45 +992,134 @@
               />
               <div class="media-fallback">
                 <span>Immagine non caricata in questa sessione.</span>
-                <a
-                  class="media-source-link"
-                  href="${escapeAttr(media.sourceUrl)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >Apri fonte</a>
+                ${
+                  media.sourceUrl
+                    ? `<a class="media-source-link" href="${escapeAttr(media.sourceUrl)}" target="_blank" rel="noopener noreferrer">Apri fonte</a>`
+                    : ""
+                }
               </div>
             </div>
             <div class="media-caption">
               <span>${escapeHtml(media.caption)}</span>
-              <a
-                href="${escapeAttr(media.sourceUrl)}"
-                target="_blank"
-                rel="noopener noreferrer"
-              >${escapeHtml(media.credit || "Fonte")}</a>
+              ${
+                media.sourceUrl
+                  ? `<a href="${escapeAttr(media.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(media.credit || "Fonte")}</a>`
+                  : `<span>${escapeHtml(media.credit || "Fonte")}</span>`
+              }
             </div>
           </div>`;
       }
 
-      function getTodayInfo() {
+      function getDateKeyAndParts() {
         const now = new Date();
         const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
+        const monthNum = now.getMonth() + 1;
+        const dayNum = now.getDate();
+        const month = String(monthNum).padStart(2, "0");
+        const day = String(dayNum).padStart(2, "0");
         const key = `${month}-${day}`;
         const formatted = now.toLocaleDateString("it-IT", {
           day: "numeric",
           month: "short"
         });
-        const baseEvent = TODAY_EVENTS[key] || TODAY_EVENTS.default;
+        return { key, year, monthNum, dayNum, formatted };
+      }
+
+      function getTodayInfo() {
+        const { key, year, monthNum, dayNum, formatted } = getDateKeyAndParts();
+        const cached = state.remoteTodayByKey[key];
+        const isCacheFresh = cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS && Array.isArray(cached.events) && cached.events.length > 0;
+
+        let baseEvent;
+        let sourceLabel = "Archivio";
+
+        if (isCacheFresh) {
+          const idx = (state.rotationNonce + dayNum) % cached.events.length;
+          baseEvent = cached.events[idx];
+          sourceLabel = "Wikipedia On This Day";
+        } else {
+          baseEvent = TODAY_EVENTS[key] || TODAY_EVENTS.default;
+        }
+
         const yearsAgo = Math.max(1, year - baseEvent.year);
         return {
+          key,
+          monthNum,
+          dayNum,
           formatted,
           year,
+          sourceLabel,
           event: {
             ...baseEvent,
             yearsAgo
           }
         };
+      }
+
+      async function fetchRemoteOnThisDay() {
+        const { key, monthNum, dayNum } = getDateKeyAndParts();
+        const cached = state.remoteTodayByKey[key];
+        if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS && Array.isArray(cached.events) && cached.events.length > 0) {
+          return;
+        }
+
+        const url = `https://it.wikipedia.org/api/rest_v1/feed/onthisday/events/${monthNum}/${dayNum}`;
+        try {
+          const res = await fetch(url, { headers: { Accept: "application/json" } });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || !Array.isArray(data.events) || !data.events.length) return;
+
+          const normalized = data.events
+            .filter((item) => typeof item.year === "number" && item.year > 0 && typeof item.text === "string" && item.text.trim())
+            .slice(0, 8)
+            .map((item, idx) => {
+              const firstPage = Array.isArray(item.pages) && item.pages.length ? item.pages[0] : null;
+              const thumb = firstPage && firstPage.thumbnail && firstPage.thumbnail.source ? firstPage.thumbnail.source : null;
+              const pageUrl =
+                firstPage && firstPage.content_urls && firstPage.content_urls.desktop && firstPage.content_urls.desktop.page
+                  ? firstPage.content_urls.desktop.page
+                  : "https://it.wikipedia.org";
+              const shortTitle =
+                firstPage && firstPage.titles && firstPage.titles.normalized
+                  ? firstPage.titles.normalized
+                  : `Evento del ${dayNum}/${monthNum}`;
+
+              return {
+                id: `wiki-${key}-${item.year}-${idx}`,
+                year: item.year,
+                title: shortTitle,
+                fact: item.text.trim(),
+                before: `Prima del ${item.year}, questo snodo non aveva ancora inciso sull'assetto successivo.`,
+                after: `Dal ${item.year} entra nella cronologia legata al ${dayNum}/${monthNum} (${Math.max(1, new Date().getFullYear() - item.year)} anni fa).`,
+                media: thumb
+                  ? {
+                      src: thumb,
+                      sourceUrl: pageUrl,
+                      alt: shortTitle,
+                      caption: shortTitle,
+                      credit: "Wikipedia"
+                    }
+                  : null
+              };
+            });
+
+          if (normalized.length > 0) {
+            state.remoteTodayByKey[key] = {
+              fetchedAt: Date.now(),
+              events: normalized
+            };
+            saveState();
+            render();
+          }
+        } catch (_) {}
+      }
+
+      function rotateAllNow() {
+        state.rotationNonce = (state.rotationNonce + 1) % 100000;
+        state.curiosityIndex = (state.curiosityIndex + 1) % CURIOSITIES.length;
+        saveState();
+        render();
       }
 
       function toggleSaved(id) {
@@ -1072,6 +1154,27 @@
         render();
       }
 
+      function getRotatedTopics() {
+        const q = state.search.trim().toLowerCase();
+        const base = CARDS.filter((card) => {
+          const catOk = state.category === "Tutte" || card.category === state.category;
+          if (!catOk) return false;
+          if (!q) return true;
+          const haystack = `${card.category} ${card.title} ${card.fact} ${card.detail} ${card.whyToday}`.toLowerCase();
+          return haystack.includes(q);
+        });
+
+        if (base.length <= 1) return base;
+        const shift = state.rotationNonce % base.length;
+        const rotated = [...base.slice(shift), ...base.slice(0, shift)];
+
+        return rotated.sort((a, b) => {
+          const aRead = state.readIds.includes(a.id) ? 1 : 0;
+          const bRead = state.readIds.includes(b.id) ? 1 : 0;
+          return aRead - bRead;
+        });
+      }
+
       function renderTodayCard(todayInfo) {
         const ev = todayInfo.event;
         const isSaved = state.savedIds.includes(ev.id);
@@ -1084,7 +1187,7 @@
                 <span class="zone-dot today" aria-hidden="true"></span>
                 <h2 class="section-label" id="today-heading">In questo giorno</h2>
               </div>
-              <span class="section-meta">${todayInfo.formatted}</span>
+              <span class="section-meta">${todayInfo.formatted} · ${todayInfo.sourceLabel}</span>
             </div>
             <div class="gemini-glow-wrap">
               <article class="card ${isRead ? "is-read" : ""}">
@@ -1121,7 +1224,7 @@
                   <span class="fact-kicker">Accadimento storico</span>
                   <p class="card-body">${escapeHtml(ev.fact)}</p>
                 </div>
-                ${state.showMedia ? renderMedia(ev.media) : ""}
+                ${state.showMedia && ev.media ? renderMedia(ev.media) : ""}
                 <div class="delta-strip">
                   <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
                   <div class="delta-line"><strong>Dopo:</strong> ${escapeHtml(ev.after)}</div>
@@ -1132,7 +1235,7 @@
       }
 
       function renderCuriosityCard() {
-        const cur = CURIOSITIES[state.curiosityIndex];
+        const cur = CURIOSITIES[state.curiosityIndex % CURIOSITIES.length];
         const isSaved = state.savedIds.includes(cur.id);
         const isRead = state.readIds.includes(cur.id);
 
@@ -1143,7 +1246,7 @@
                 <span class="zone-dot curiosity" aria-hidden="true"></span>
                 <h2 class="section-label" id="curiosity-heading">Curiosità a caso</h2>
               </div>
-              <span class="section-meta">${state.curiosityIndex + 1} / ${CURIOSITIES.length}</span>
+              <span class="section-meta">${(state.curiosityIndex % CURIOSITIES.length) + 1} / ${CURIOSITIES.length}</span>
             </div>
             <article class="card is-curiosity ${isRead ? "is-read" : ""}">
               <div class="card-top">
@@ -1187,7 +1290,7 @@
                 <span class="fact-kicker">Dettaglio curioso</span>
                 <p class="card-body">${escapeHtml(cur.text)}</p>
               </div>
-              ${state.showMedia ? renderMedia(cur.media) : ""}
+              ${state.showMedia && cur.media ? renderMedia(cur.media) : ""}
             </article>
           </section>`;
       }
@@ -1231,35 +1334,22 @@
               <p class="card-body">${escapeHtml(card.fact)}</p>
             </div>
             <p class="card-sub">${escapeHtml(card.detail)}</p>
-            ${state.showMedia ? renderMedia(card.media) : ""}
+            ${state.showMedia && card.media ? renderMedia(card.media) : ""}
             <div class="why-today">
               <strong>Perché conta oggi:</strong> ${escapeHtml(card.whyToday)}
             </div>
           </article>`;
       }
 
-      function getFilteredTopics() {
-        const q = state.search.trim().toLowerCase();
-        return CARDS.filter((card) => {
-          const catOk = state.category === "Tutte" || card.category === state.category;
-          if (!catOk) return false;
-          if (!q) return true;
-          const haystack = `${card.category} ${card.title} ${card.fact} ${card.detail} ${card.whyToday}`.toLowerCase();
-          return haystack.includes(q);
-        });
-      }
-
       function getSavedItems(todayInfo) {
+        const cachedEvents = Object.values(state.remoteTodayByKey || {}).flatMap((entry) =>
+          entry && Array.isArray(entry.events) ? entry.events : []
+        );
+
         const allItems = [
-          {
-            id: todayInfo.event.id,
-            category: "In questo giorno",
-            title: todayInfo.event.title,
-            fact: todayInfo.event.fact,
-            detail: `${todayInfo.event.before} -> ${todayInfo.event.after}`,
-            whyToday: `Anniversario del ${todayInfo.formatted} (${todayInfo.event.yearsAgo} anni fa).`,
-            media: todayInfo.event.media
-          },
+          todayInfo.event,
+          ...cachedEvents,
+          ...Object.values(TODAY_EVENTS),
           ...CURIOSITIES.map((cur) => ({
             id: cur.id,
             category: cur.category,
@@ -1272,8 +1362,23 @@
           ...CARDS
         ];
 
+        const uniqueMap = new Map();
+        allItems.forEach((item) => {
+          if (item && item.id && !uniqueMap.has(item.id)) {
+            uniqueMap.set(item.id, {
+              id: item.id,
+              category: item.category || "In questo giorno",
+              title: item.title,
+              fact: item.fact,
+              detail: item.detail || `${item.before || ""} ${item.after || ""}`.trim(),
+              whyToday: item.whyToday || `Anniversario (${item.year || ""}).`,
+              media: item.media || null
+            });
+          }
+        });
+
         return state.savedIds
-          .map((id) => allItems.find((item) => item.id === id))
+          .map((id) => uniqueMap.get(id))
           .filter(Boolean);
       }
 
@@ -1312,7 +1417,7 @@
 
       function render() {
         const todayInfo = getTodayInfo();
-        const filteredTopics = getFilteredTopics();
+        const filteredTopics = getRotatedTopics();
         const savedItems = getSavedItems(todayInfo);
 
         const feedHtml = `
@@ -1388,9 +1493,18 @@
           <header class="topbar">
             <div class="brand">
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v3.5</span>
+              <span class="version-badge">v3.6</span>
             </div>
             <div class="topbar-right">
+              <button
+                type="button"
+                class="icon-toggle"
+                data-action="rotate-all"
+                aria-label="Ruota contenuti ora"
+              >
+                ${svgIcon("refresh", 14)}
+                <span>Ruota</span>
+              </button>
               <button
                 type="button"
                 class="icon-toggle ${state.showMedia ? "active" : ""}"
@@ -1464,6 +1578,8 @@
           toggleRead(btn.getAttribute("data-id"));
         } else if (action === "next-curiosity") {
           nextCuriosity();
+        } else if (action === "rotate-all") {
+          rotateAllNow();
         } else if (action === "toggle-media") {
           toggleShowMedia();
         } else if (action === "set-category") {
@@ -1482,7 +1598,9 @@
         }
       });
 
+      saveState();
       render();
+      fetchRemoteOnThisDay();
     })();
   </script>
 </body>
