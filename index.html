@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v4.7</title>
+  <title>ALMANAC v4.8</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -914,12 +914,13 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_7_state";
+      const STORAGE_KEY = "almanac_v4_8_state";
       const ROTATION_INTERVAL_MS = 1000 * 60 * 10;
       const IMAGE_TIMEOUT_MS = 8000;
       const PAGE_STEP = 6;
-      const MAX_STORED_CARDS_PER_CAT = 220;
-      const MAX_SEEN_FINGERPRINTS = 600;
+      const MAX_STORED_CARDS_PER_CAT = 140;
+      const MAX_SEEN_FINGERPRINTS = 2500;
+      const MAX_SHOWN_HISTORY = 400;
 
       const ONLINE_TOPICS = [
         { query: "Effetto_Doppler", category: "Scienza", related: ["Rifrazione", "Raggi_cosmici"] },
@@ -954,28 +955,32 @@
           "Elettromagnetismo", "Meccanica celeste", "Biologia molecolare", "Ottica",
           "Fotonica", "Neuroscienze", "Chimica organica", "Acustica",
           "Relatività", "Meccanica statistica", "Microbiologia", "Biochimica",
-          "Cibernetica", "Cristallografia", "Spintronica", "Cosmologia"
+          "Cibernetica", "Cristallografia", "Spintronica", "Cosmologia",
+          "Ecologia", "Immunologia", "Geochimica", "Sismologia"
         ],
         Storia: [
           "Impero romano", "Rinascimento", "Guerra fredda", "Medioevo",
           "Antico Egitto", "Illuminismo", "Colonialismo", "Impero ottomano",
           "Riforma protestante", "Antica Grecia", "Impero bizantino", "Repubblica di Venezia",
           "Trattati internazionali", "Storia economica", "Storia navale", "Diplomazia",
-          "Guerra dei trent'anni", "Impero persiano", "Storia della scienza", "Congresso di Vienna"
+          "Guerra dei trent'anni", "Impero persiano", "Storia della scienza", "Congresso di Vienna",
+          "Dinastia Ming", "Impero mongolo", "Storia dell'arte", "Storia moderna"
         ],
         Geografia: [
           "Climatologia", "Geomorfologia", "Oceanografia", "Idrologia",
           "Desertificazione", "Catena montuosa", "Arcipelago", "Delta fluviale",
           "Ghiacciaio", "Vulcanologia", "Bioma", "Moncone continentale",
           "Corrente marina", "Stretto", "Penisola", "Bacino sedimentario",
-          "Fiordo", "Altopiano", "Steppe", "Barriera corallina"
+          "Fiordo", "Altopiano", "Steppe", "Barriera corallina",
+          "Estuario", "Canyon", "Bacino endoreico", "Geografia fisica"
         ],
         Geopolitica: [
           "Geopolitica", "Relazioni internazionali", "Sicurezza energetica", "Rotte commerciali",
           "Geoeconomia", "Confine marittimo", "Sovranità", "Alleanza militare",
           "Catena di approvvigionamento", "Materie prime critiche", "Diritto internazionale", "Potenza marittima",
           "Sanzioni economiche", "Corridoio logistico", "Artico geopolitica", "Indo-Pacifico",
-          "Equilibrio di potenza", "Strategia marittima", "Geopolitica delle risorse", "Mar Nero geopolitica"
+          "Equilibrio di potenza", "Strategia marittima", "Geopolitica delle risorse", "Mar Nero geopolitica",
+          "Geopolitica dello spazio", "Crisi diplomatica", "Organizzazione internazionale", "Area d'influenza"
         ]
       };
 
@@ -1067,7 +1072,17 @@
         return trimmed.startsWith("https://") ? trimmed : null;
       }
 
-      function normalizeFingerprint(title, fact) {
+      function fnv1aHash(str) {
+        let hash = 0x811c9dc5;
+        const s = String(str || "");
+        for (let i = 0; i < s.length; i++) {
+          hash ^= s.charCodeAt(i);
+          hash = Math.imul(hash, 0x01000193);
+        }
+        return (hash >>> 0).toString(36);
+      }
+
+      function normalizeFingerprint(title, fact, extendedFact = "") {
         const t = String(title || "")
           .toLowerCase()
           .replace(/[^a-z0-9àèéìòù]+/g, " ")
@@ -1075,9 +1090,22 @@
         const f = String(fact || "")
           .toLowerCase()
           .replace(/[^a-z0-9àèéìòù]+/g, " ")
+          .trim();
+        const ext = String(extendedFact || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9àèéìòù]+/g, " ")
           .trim()
-          .slice(0, 90);
-        return `${t}::${f}`;
+          .slice(0, 140);
+        if (!t && !f) return "";
+        return `fp:${fnv1aHash(`${t}|${f}|${ext}`)}`;
+      }
+
+      function normalizeTitleKey(title) {
+        const t = String(title || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9àèéìòù]+/g, " ")
+          .trim();
+        return t ? `tk:${fnv1aHash(t)}` : "";
       }
 
       function loadState() {
@@ -1118,7 +1146,7 @@
             savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
             readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
             expandedIds: Array.isArray(parsed.expandedIds) ? parsed.expandedIds : [],
-            shownHistory: prevShown.slice(-120),
+            shownHistory: prevShown.slice(-MAX_SHOWN_HISTORY),
             seenFingerprints: prevFingerprints.slice(-MAX_SEEN_FINGERPRINTS),
             remoteTodayByKey:
               parsed.remoteTodayByKey && typeof parsed.remoteTodayByKey === "object"
@@ -1152,27 +1180,50 @@
         Geopolitica: 0
       };
 
+      function buildCompactPayload(cardLimitPerCat, fpLimit) {
+        const trimmedCards = (() => {
+          const byCat = new Map();
+          CATEGORIES.filter((c) => c !== "Tutte").forEach((c) => byCat.set(c, []));
+          (state.remoteCards || []).forEach((item) => {
+            if (item && byCat.has(item.category)) {
+              byCat.get(item.category).push(item);
+            }
+          });
+          const out = [];
+          byCat.forEach((list) => out.push(...list.slice(-cardLimitPerCat)));
+          return out;
+        })();
+
+        return JSON.stringify({
+          tab: state.tab,
+          category: state.category,
+          era: state.era,
+          search: state.search,
+          savedIds: state.savedIds.slice(-300),
+          readIds: state.readIds.slice(-600),
+          expandedIds: state.expandedIds.slice(-100),
+          shownHistory: state.shownHistory.slice(-Math.min(MAX_SHOWN_HISTORY, fpLimit)),
+          seenFingerprints: state.seenFingerprints.slice(-fpLimit),
+          remoteTodayByKey: state.remoteTodayByKey,
+          remoteCuriosities: state.remoteCuriosities.slice(-80),
+          remoteCards: trimmedCards,
+          categoryOffsets: state.categoryOffsets
+        });
+      }
+
       function saveState() {
-        try {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              tab: state.tab,
-              category: state.category,
-              era: state.era,
-              search: state.search,
-              savedIds: state.savedIds,
-              readIds: state.readIds,
-              expandedIds: state.expandedIds,
-              shownHistory: state.shownHistory.slice(-120),
-              seenFingerprints: state.seenFingerprints.slice(-MAX_SEEN_FINGERPRINTS),
-              remoteTodayByKey: state.remoteTodayByKey,
-              remoteCuriosities: state.remoteCuriosities,
-              remoteCards: state.remoteCards.slice(-MAX_STORED_CARDS_PER_CAT * 4),
-              categoryOffsets: state.categoryOffsets
-            })
-          );
-        } catch (_) {}
+        const attempts = [
+          [MAX_STORED_CARDS_PER_CAT, MAX_SEEN_FINGERPRINTS],
+          [80, 1200],
+          [40, 600],
+          [20, 250]
+        ];
+        for (const [cardCap, fpCap] of attempts) {
+          try {
+            localStorage.setItem(STORAGE_KEY, buildCompactPayload(cardCap, fpCap));
+            return;
+          } catch (_) {}
+        }
       }
 
       function escapeHtml(str) {
@@ -1199,16 +1250,13 @@
         if (!el) return false;
         const rect = el.getBoundingClientRect();
         const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-        const margin = 120;
+        const margin = 40;
         return rect.bottom > -margin && rect.top < vh + margin;
       }
 
       function isCardProtectedFromChange(id) {
         if (!id) return false;
-        if (id === activeFocusId) return true;
-        if (visibleIds.has(id)) return true;
-        const el = document.querySelector(`[data-card-id="${CSS.escape(id)}"]`);
-        return isCardInViewport(el);
+        return id === activeFocusId;
       }
 
       function recordShown(itemOrId) {
@@ -1216,11 +1264,15 @@
         if (!id) return;
         const withoutDup = state.shownHistory.filter((itemId) => itemId !== id);
         withoutDup.push(id);
-        state.shownHistory = withoutDup.slice(-120);
+        state.shownHistory = withoutDup.slice(-MAX_SHOWN_HISTORY);
 
         if (typeof itemOrId === "object" && itemOrId) {
-          const fp = normalizeFingerprint(itemOrId.title, itemOrId.fact || itemOrId.text);
-          if (fp && fp !== "::") {
+          const fp = normalizeFingerprint(
+            itemOrId.title,
+            itemOrId.fact || itemOrId.text,
+            itemOrId.extendedFact || itemOrId.extendedText || ""
+          );
+          if (fp) {
             const fpList = state.seenFingerprints.filter((x) => x !== fp);
             fpList.push(fp);
             state.seenFingerprints = fpList.slice(-MAX_SEEN_FINGERPRINTS);
@@ -1232,19 +1284,26 @@
         if (!item) return false;
         if (state.readIds.includes(item.id)) return true;
         if (state.shownHistory.includes(item.id)) return true;
-        const fp = normalizeFingerprint(item.title, item.fact || item.text);
-        return fp && fp !== "::" ? state.seenFingerprints.includes(fp) : false;
+        const fp = normalizeFingerprint(
+          item.title,
+          item.fact || item.text,
+          item.extendedFact || item.extendedText || ""
+        );
+        return fp ? state.seenFingerprints.includes(fp) : false;
       }
 
       function scoreUnseenForLoad(item) {
         if (!item || !item.id) return 0;
-        const isSaved = state.savedIds.includes(item.id) ? 10 : 0;
-        const isRead = state.readIds.includes(item.id) ? 1000 : 0;
-        const fp = normalizeFingerprint(item.title, item.fact || item.text);
-        const fpSeen = fp && state.seenFingerprints.includes(fp) ? 500 : 0;
+        const isRead = state.readIds.includes(item.id) ? 2000 : 0;
+        const fp = normalizeFingerprint(
+          item.title,
+          item.fact || item.text,
+          item.extendedFact || item.extendedText || ""
+        );
+        const fpSeen = fp && state.seenFingerprints.includes(fp) ? 1000 : 0;
         const idx = state.shownHistory.lastIndexOf(item.id);
-        const histSeen = idx !== -1 ? 300 + (state.shownHistory.length - idx) : 0;
-        return isRead + fpSeen + histSeen + isSaved;
+        const histSeen = idx !== -1 ? 500 + (state.shownHistory.length - idx) : 0;
+        return isRead + fpSeen + histSeen;
       }
 
       function orderForFreshLoad(list, seed) {
@@ -1259,13 +1318,17 @@
         const result = [];
         for (const item of list) {
           if (!item || !item.id) continue;
-          const titleKey = String(item.title || "").trim().toLowerCase();
-          const fpKey = normalizeFingerprint(item.title, item.fact || item.text);
-          if ((titleKey && seenKeys.has(`t:${titleKey}`)) || (fpKey && fpKey !== "::" && seenKeys.has(`f:${fpKey}`))) {
+          const tKey = normalizeTitleKey(item.title);
+          const fpKey = normalizeFingerprint(
+            item.title,
+            item.fact || item.text,
+            item.extendedFact || item.extendedText || ""
+          );
+          if ((tKey && seenKeys.has(tKey)) || (fpKey && seenKeys.has(fpKey))) {
             continue;
           }
-          if (titleKey) seenKeys.add(`t:${titleKey}`);
-          if (fpKey && fpKey !== "::") seenKeys.add(`f:${fpKey}`);
+          if (tKey) seenKeys.add(tKey);
+          if (fpKey) seenKeys.add(fpKey);
           result.push(item);
         }
         return result;
@@ -1503,12 +1566,14 @@
 
         const freshOrdered = orderForFreshLoad(base, state.sessionSeed + 7);
         const deduped = deduplicateByTitleAndContent(freshOrdered);
+        const unseenOnly = deduped.filter((item) => !hasBeenSeenBefore(item));
+        const finalPool = unseenOnly.length > 0 ? unseenOnly : deduped;
 
-        deduped.forEach((c) => {
+        finalPool.forEach((c) => {
           if (c.topicKey) usedTopicKeys.add(c.topicKey);
         });
 
-        return mergePreservingViewed(currentDisplayedTopics, deduped);
+        return mergePreservingViewed(currentDisplayedTopics, finalPool);
       }
 
       function querySlugToLabel(slug) {
@@ -1528,7 +1593,7 @@
           page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page
             ? sanitizeImageUrl(page.content_urls.desktop.page)
             : "https://it.wikipedia.org";
-        const slugId = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 28);
+        const slugId = fnv1aHash(`${category}|${title}`);
         const topicKey = `${category.toLowerCase()}-${slugId}`;
         const relatedLabels = Array.isArray(seedMeta.related)
           ? seedMeta.related.map(querySlugToLabel).filter(Boolean).slice(0, 2)
@@ -1569,7 +1634,7 @@
           page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page
             ? sanitizeImageUrl(page.content_urls.desktop.page)
             : "https://it.wikipedia.org";
-        const slugId = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 28);
+        const slugId = fnv1aHash(`${category}|${title}`);
         const topicKey = `${category.toLowerCase()}-${slugId}`;
 
         return {
@@ -1611,7 +1676,10 @@
 
         const capped = [];
         byCat.forEach((list) => {
-          capped.push(...list.slice(-MAX_STORED_CARDS_PER_CAT));
+          const unseenFirst = list.filter((x) => !hasBeenSeenBefore(x));
+          const seenRest = list.filter((x) => hasBeenSeenBefore(x));
+          const combined = [...seenRest.slice(-Math.max(10, MAX_STORED_CARDS_PER_CAT - unseenFirst.length)), ...unseenFirst];
+          capped.push(...combined.slice(-MAX_STORED_CARDS_PER_CAT));
         });
         state.remoteCards = capped;
       }
@@ -1624,7 +1692,7 @@
             existingMap.set(cur.id, cur);
           }
         });
-        state.remoteCuriosities = deduplicateByTitleAndContent(Array.from(existingMap.values())).slice(-140);
+        state.remoteCuriosities = deduplicateByTitleAndContent(Array.from(existingMap.values())).slice(-80);
       }
 
       async function fetchCategoryExpansionBatch(targetCategory, batchCount = 8) {
@@ -1637,22 +1705,28 @@
         const collectedCuriosities = [];
         const knownIds = new Set(getCardsPool().map((c) => c.id));
         const knownFingerprints = new Set(state.seenFingerprints);
+        const knownTitles = new Set(getCardsPool().map((c) => normalizeTitleKey(c.title)).filter(Boolean));
 
         for (const cat of categoriesToQuery) {
           const seeds = CATEGORY_SEARCH_SEEDS[cat] || [cat];
           let foundForCat = 0;
 
-          for (let attempt = 0; attempt < 3 && foundForCat < batchCount; attempt++) {
+          for (let attempt = 0; attempt < 5 && foundForCat < batchCount; attempt++) {
             const currentOffset = Number(state.categoryOffsets[cat] || 0);
             const seedTerm = seeds[currentOffset % seeds.length];
-            const searchOffset = searchCursorByCategory[cat] || 0;
+            const cycleRound = Math.floor(currentOffset / seeds.length);
+            const searchOffset = ((searchCursorByCategory[cat] || 0) + cycleRound * 10) % 120;
 
             state.categoryOffsets[cat] = currentOffset + 1;
-            searchCursorByCategory[cat] = (searchOffset + 12) % 60;
+            searchCursorByCategory[cat] = (searchOffset + 14) % 120;
+
+            const queryStr = state.search.trim()
+              ? `${seedTerm} ${state.search.trim()}`
+              : seedTerm;
 
             const searchUrl = `https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
-              seedTerm
-            )}&srnamespace=0&srlimit=14&sroffset=${searchOffset}&format=json&origin=*`;
+              queryStr
+            )}&srnamespace=0&srlimit=15&sroffset=${searchOffset}&format=json&origin=*`;
 
             try {
               const res = await fetch(searchUrl, {
@@ -1669,9 +1743,10 @@
               const freshHits = hits
                 .filter((h) => h && h.title)
                 .filter((h) => {
-                  const slug = String(h.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 28);
+                  const slug = fnv1aHash(`${cat}|${String(h.title).trim()}`);
                   const id = `wiki-card-${cat.toLowerCase()}-${slug}`;
-                  return !knownIds.has(id);
+                  const tKey = normalizeTitleKey(h.title);
+                  return !knownIds.has(id) && (!tKey || !knownTitles.has(tKey));
                 })
                 .slice(0, batchCount - foundForCat);
 
@@ -1702,9 +1777,19 @@
                 const meta = { category: cat, related: siblingTitles };
                 const cardItem = mapWikiPageToCard(page, meta, currentOffset + idx);
                 if (cardItem) {
-                  const fp = normalizeFingerprint(cardItem.title, cardItem.fact);
-                  if (!knownIds.has(cardItem.id) && (!fp || !knownFingerprints.has(fp))) {
+                  const fp = normalizeFingerprint(
+                    cardItem.title,
+                    cardItem.fact,
+                    cardItem.extendedFact || ""
+                  );
+                  const tKey = normalizeTitleKey(cardItem.title);
+                  if (
+                    !knownIds.has(cardItem.id) &&
+                    (!tKey || !knownTitles.has(tKey)) &&
+                    (!fp || !knownFingerprints.has(fp))
+                  ) {
                     knownIds.add(cardItem.id);
+                    if (tKey) knownTitles.add(tKey);
                     if (fp) knownFingerprints.add(fp);
                     collectedCards.push(cardItem);
                     foundForCat += 1;
@@ -1735,7 +1820,6 @@
         isExpandingStream = true;
 
         try {
-          visibleLimit += PAGE_STEP;
           const currentMatches = buildTopicsList(
             currentDisplayedCuriosity && currentDisplayedCuriosity.topicKey
               ? currentDisplayedCuriosity.topicKey
@@ -1743,10 +1827,17 @@
           );
           const unseenMatches = currentMatches.filter((item) => !hasBeenSeenBefore(item));
 
-          if (forceFetch || unseenMatches.length < PAGE_STEP + 3) {
+          if (forceFetch || unseenMatches.length < PAGE_STEP + 4) {
             await fetchCategoryExpansionBatch(state.category, 8);
             saveState();
           }
+
+          const refreshedMatches = buildTopicsList(
+            currentDisplayedCuriosity && currentDisplayedCuriosity.topicKey
+              ? currentDisplayedCuriosity.topicKey
+              : ""
+          );
+          visibleLimit = Math.min(Math.max(PAGE_STEP, visibleLimit + PAGE_STEP), Math.max(PAGE_STEP, refreshedMatches.length));
           updateTopicsOnly();
         } finally {
           isExpandingStream = false;
@@ -1983,7 +2074,7 @@
             entries.forEach((entry) => {
               const id = entry.target.getAttribute("data-card-id");
               if (!id) return;
-              if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+              if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
                 if (!visibleIds.has(id)) {
                   visibleIds.add(id);
                   const matchedItem = currentDisplayedTopics.find((c) => c.id === id) ||
@@ -1998,7 +2089,7 @@
             });
             if (changed) saveState();
           },
-          { threshold: [0, 0.15, 0.5] }
+          { threshold: [0, 0.35, 0.7] }
         );
 
         document.querySelectorAll("[data-card-id]").forEach((el) => {
@@ -2376,9 +2467,9 @@
         const cardsHtml = slice.length
           ? slice.map(renderTopicCard).join("")
           : `<div class="empty-state">${
-              getCardsPool().length
-                ? "Nessuna scheda corrisponde al filtro selezionato."
-                : "Caricamento schede aggiornate dalla rete..."
+              isExpandingStream
+                ? "Ricerca nuove schede mai viste..."
+                : "Nessuna nuova scheda trovata al momento. Scorri o premi + Altre schede per cercare altre voci."
             }</div>`;
 
         const footerHtml = `
@@ -2386,7 +2477,7 @@
             <span>${
               isExpandingStream
                 ? "Recupero nuove voci mai viste..."
-                : `Mostrate ${slice.length} di ${filteredTopics.length} uniche · Scroll per continuare`
+                : `Mostrate ${slice.length} di ${filteredTopics.length} inedite · Scroll per continuare`
             }</span>
             <button type="button" class="load-more-btn" data-action="load-more-force">
               ${isExpandingStream ? "Carico..." : "+ Altre schede"}
@@ -2505,7 +2596,7 @@
             <div class="brand">
               <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v4.7</span>
+              <span class="version-badge">v4.8</span>
             </div>
             <div class="topbar-right">
               <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
