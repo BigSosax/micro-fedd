@@ -1,1187 +1,1205 @@
 <!DOCTYPE html>
-<html lang="it" class="dark">
+<html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ALMANAC" />
-  <title>ALMANAC v3.1 — Scienza, Storia, Geografia e Geopolitica</title>
-
-  <!-- Tailwind CSS per layout responsivo e spaziatura -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          },
-          colors: {
-            bg: '#090B0E',
-            card: '#11151C',
-            surface: '#181E28',
-            line: '#232B3A',
-            accent: '#58A6FF',
-            ink: '#F2F4F7',
-            sub: '#9AA3B2'
-          }
-        }
-      }
-    };
-  </script>
-
+  <title>ALMANAC v3.2</title>
   <style>
     :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-      --sal: env(safe-area-inset-left, 0px);
-      --sar: env(safe-area-inset-right, 0px);
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg-app: #090B0E;
+      --bg-card: #11151C;
+      --bg-card-alt: #161B24;
+      --bg-elevated: #181E28;
+      --border: rgba(242, 244, 247, 0.09);
+      --border-strong: rgba(242, 244, 247, 0.16);
+      --text-primary: #F2F4F7;
+      --text-secondary: #9AA3B2;
+      --text-muted: #697282;
+      --accent: #58A6FF;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --ok: #3FB950;
+      --ok-soft: rgba(63, 185, 80, 0.13);
+      --warn: #D29922;
+      --warn-soft: rgba(210, 153, 34, 0.14);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
     }
 
     html {
-      height: 100%;
-      height: -webkit-fill-available;
-      background-color: #090B0E;
+      font-size: 16px;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
       overscroll-behavior-y: none;
-      overflow-x: hidden;
     }
 
     body {
       margin: 0;
-      padding: 0;
       min-height: 100dvh;
-      min-height: -webkit-fill-available;
-      width: 100%;
-      background-color: #090B0E;
-      color: #F2F4F7;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
-      font-size: 16px;
-      line-height: 1.5;
-      overflow-x: hidden;
-      overscroll-behavior-y: none;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.48;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Font-size minimo 16px su controlli di input/select per evitare auto-zoom su iOS Safari */
-    button, select, input {
+    button,
+    input {
+      font-family: inherit;
+      color: inherit;
       font-size: 16px;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
       touch-action: manipulation;
     }
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(var(--safe-bottom) + 84px);
+      padding-left: 16px;
+      padding-right: 16px;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .version-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(88, 166, 255, 0.28);
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-pill {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .icon-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .icon-toggle.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(88, 166, 255, 0.34);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 16px;
+      margin-bottom: 8px;
+    }
+
+    .section-label {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .section-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      transition: transform 0.22s ease, border-color 0.22s ease, opacity 0.22s ease;
+    }
+
+    .card.is-read {
+      opacity: 0.78;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--accent);
+      border: 1px solid rgba(88, 166, 255, 0.2);
+    }
+
+    .tag.warm {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-color: rgba(210, 153, 34, 0.25);
+    }
+
+    .tag.read {
+      color: var(--ok);
+      background: var(--ok-soft);
+      border-color: rgba(63, 185, 80, 0.24);
+    }
+
+    .card-actions-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      min-height: 30px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mini-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(88, 166, 255, 0.35);
+    }
+
+    .mini-btn.done {
+      color: var(--ok);
+      background: var(--ok-soft);
+      border-color: rgba(63, 185, 80, 0.32);
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 1.03rem;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--text-primary);
+    }
+
+    .card-body {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .card-sub {
+      margin: 8px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .art-box {
+      margin-top: 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .art-box svg {
+      display: block;
+      width: 100%;
+      height: 104px;
+    }
+
+    .art-caption {
+      padding: 6px 10px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .delta-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+    }
+
+    .delta-line {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .delta-line strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .today-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .why-today {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .why-today strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .controls-box {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 38px 10px 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+    }
+
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
       scrollbar-width: none;
     }
 
-    /* Contenitore calibrato per iPhone 14 Pro (393x852) e schermi mobile */
-    .almanac-wrap {
-      width: 100%;
-      max-width: 393px;
-      min-height: 100dvh;
-      min-height: -webkit-fill-available;
+    .filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(88, 166, 255, 0.35);
+    }
+
+    .cards-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(9, 11, 14, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      padding-bottom: calc(var(--safe-bottom) + 8px);
+      z-index: 20;
+    }
+
+    .bottom-nav-inner {
+      max-width: 440px;
       margin: 0 auto;
-      background-color: #090B0E;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 600;
       display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow-x: hidden;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
-    .safe-top {
-      padding-top: calc(var(--sat) + 10px);
-      padding-left: calc(var(--sal) + 16px);
-      padding-right: calc(var(--sar) + 16px);
+    .nav-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(88, 166, 255, 0.38);
+      color: var(--accent);
     }
 
-    .safe-main {
-      padding-left: calc(var(--sal) + 16px);
-      padding-right: calc(var(--sar) + 16px);
-      padding-bottom: calc(var(--sab) + 90px);
+    .nav-count {
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
     }
 
-    .safe-nav {
-      padding-bottom: calc(var(--sab) + 8px);
-      padding-left: calc(var(--sal) + 16px);
-      padding-right: calc(var(--sar) + 16px);
-    }
-
-    @keyframes cardEnter {
+    @keyframes fadeSlideIn {
       from {
         opacity: 0;
-        transform: translate3d(0, 6px, 0);
+        transform: translateY(5px);
       }
       to {
         opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
-    }
-
-    .anim-card {
-      animation: cardEnter 0.22s var(--ease-out) both;
-      will-change: transform, opacity;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.05s !important;
+        transform: translateY(0);
       }
     }
   </style>
 </head>
-<body class="bg-bg text-ink selection:bg-accent/25 selection:text-ink">
-  <div id="app" class="almanac-wrap">
-    <!-- Intestazione compatta con logo geometrico, badge v3.1 e data reale del dispositivo -->
-    <header class="safe-top sticky top-0 z-20 bg-bg/94 backdrop-blur-md pb-2.5 border-b border-line/80">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <!-- Icona SVG geometrica: bussola / meridiano -->
-          <svg class="w-4 h-4 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
-          </svg>
-          <span class="text-[15px] font-bold tracking-wider text-ink">ALMANAC</span>
-          <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-accent/15 text-accent border border-accent/30 shrink-0">
-            v3.1
-          </span>
-        </div>
-        <span id="device-date-badge" class="font-mono text-[12px] text-sub truncate tabular-nums"></span>
-      </div>
-    </header>
-
-    <!-- Area contenuti principale -->
-    <main id="main-content" class="safe-main flex-1 pt-3"></main>
-
-    <!-- Notifica toast non invasiva -->
-    <div
-      id="toast"
-      role="status"
-      aria-live="polite"
-      class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[361px] opacity-0 translate-y-2 transition-all duration-200"
-      style="bottom: calc(var(--sab) + 74px);"
-    >
-      <div class="bg-surface border border-accent/40 text-ink text-[13px] font-medium px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
-        <span id="toast-msg" class="truncate"></span>
-        <span class="w-2 h-2 rounded-full bg-accent shrink-0"></span>
-      </div>
-    </div>
-
-    <!-- Barra di navigazione inferiore a portata di pollice (Feed, Salvati) -->
-    <nav
-      aria-label="Navigazione principale"
-      class="safe-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[393px] z-30 bg-bg/95 backdrop-blur-md border-t border-line pt-2"
-    >
-      <div class="grid grid-cols-2 gap-2 bg-card p-1 rounded-2xl border border-line">
-        <button
-          id="nav-feed"
-          type="button"
-          class="py-2.5 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98]"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-            <path d="M16 2v4"></path>
-            <path d="M8 2v4"></path>
-            <path d="M3 10h18"></path>
-          </svg>
-          <span>Feed</span>
-        </button>
-
-        <button
-          id="nav-saved"
-          type="button"
-          class="py-2.5 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98]"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-          </svg>
-          <span>Salvati</span>
-          <span id="nav-saved-count" class="font-mono text-[12px] px-1.5 py-0.2 rounded-md bg-surface text-sub tabular-nums">0</span>
-        </button>
-      </div>
-    </nav>
-  </div>
+<body>
+  <div class="app" id="app"></div>
 
   <script>
-    /**
-     * =========================================================================
-     * ALMANAC v3.1 — UN SINGOLO EVENTO PER DATA REALE + SCHEDE IN ALTO
-     * Fallback pulito al 9 dicembre 2026 se la data del dispositivo non e' valida.
-     * =========================================================================
-     */
+    (function () {
+      const STORAGE_KEY = "almanac_v3_2_state";
 
-    const STORAGE_KEY = 'almanac_v31_iphone_state';
-    const APP_VERSION = 'v3.1';
-    const FALLBACK_DATE = { day: 9, month: 12, year: 2026 };
-
-    const MONTHS = [
-      { num: 1, name: 'Gennaio', short: 'Gen', days: 31 },
-      { num: 2, name: 'Febbraio', short: 'Feb', days: 29 },
-      { num: 3, name: 'Marzo', short: 'Mar', days: 31 },
-      { num: 4, name: 'Aprile', short: 'Apr', days: 30 },
-      { num: 5, name: 'Maggio', short: 'Mag', days: 31 },
-      { num: 6, name: 'Giugno', short: 'Giu', days: 30 },
-      { num: 7, name: 'Luglio', short: 'Lug', days: 31 },
-      { num: 8, name: 'Agosto', short: 'Ago', days: 31 },
-      { num: 9, name: 'Settembre', short: 'Set', days: 30 },
-      { num: 10, name: 'Ottobre', short: 'Ott', days: 31 },
-      { num: 11, name: 'Novembre', short: 'Nov', days: 30 },
-      { num: 12, name: 'Dicembre', short: 'Dic', days: 31 }
-    ];
-
-    const CATEGORIES = ['Tutte', 'Scienza', 'Storia', 'Geografia', 'Geopolitica'];
-
-    // Un singolo evento storico mirato per ciascuna data chiave ("M-G")
-    const SINGLE_EVENTS_BY_DATE = {
-      '12-9': {
-        id: 'ev-12-9-1968',
-        year: 1968,
-        title: 'La "Mother of All Demos" di Douglas Engelbart',
-        detail: 'A San Francisco viene mostrata dal vivo una sessione di 90 minuti con mouse, ipertesto, finestre interattive e videoconferenza.',
-        before: 'Interfacce a riga di comando o schede senza puntamento diretto.',
-        after: 'Interazione grafica, finestre e lavoro collaborativo a distanza.',
-        place: 'San Francisco, Stati Uniti'
-      },
-      '1-1': {
-        id: 'ev-1-1-2002',
-        year: 2002,
-        title: 'Entrata in circolazione di banconote e monete in euro',
-        detail: 'Dodici paesi dell’area euro avviano l’uso quotidiano del contante nella valuta comune.',
-        before: 'Cambio valutario continuo e listini nazionali separati.',
-        after: 'Unità monetaria condivisa per prezzi, viaggi e scambi commerciali.',
-        place: 'Area euro'
-      },
-      '4-25': {
-        id: 'ev-4-25-1974',
-        year: 1974,
-        title: 'Rivoluzione dei garofani in Portogallo',
-        detail: 'Un’azione militare coordinata con il movimento dei capitani pone fine all’Estado Novo senza spargimento di sangue.',
-        before: 'Quasi mezzo secolo di regime autoritario, censura e guerre coloniali.',
-        after: 'Ritorno alle libertà civili, elezioni libere e decolonizzazione.',
-        place: 'Lisbona, Portogallo'
-      },
-      '7-20': {
-        id: 'ev-7-20-1969',
-        year: 1969,
-        title: 'Primo allunaggio con equipaggio dell’Apollo 11',
-        detail: 'Il modulo lunare Eagle scende nel Mare della Tranquillità mentre il modulo di comando resta in orbita lunare.',
-        before: 'Esplorazione spaziale limitata a orbita terrestre e sonde automatiche.',
-        after: 'Primo sbarco umano su un altro corpo celeste con rientro sicuro.',
-        place: 'Mare della Tranquillità, Luna'
-      },
-      '11-9': {
-        id: 'ev-11-9-1989',
-        year: 1989,
-        title: 'Caduta del muro di Berlino',
-        detail: 'I punti di passaggio tra Berlino Est e Berlino Ovest vengono aperti dopo settimane di manifestazioni.',
-        before: 'Città e continente divisi da barriere fisiche e controlli militari rigidi.',
-        after: 'Libera circolazione a Berlino e spinta decisiva verso la riunificazione.',
-        place: 'Berlino, Germania'
+      function svgIcon(name, size = 16) {
+        const icons = {
+          bookmark: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+          bookmarkFill: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+          check: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+          search: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+          close: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+          refresh: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
+          image: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
+        };
+        return icons[name] || "";
       }
-    };
 
-    // Un singolo evento per ciascun mese come fallback per le date non elencate sopra
-    const SINGLE_FALLBACK_BY_MONTH = {
-      1: {
-        id: 'ev-m-1',
-        year: 1993,
-        title: 'Scioglimento pacifico della Cecoslovacchia',
-        detail: 'Repubblica Ceca e Slovacchia diventano due Stati sovrani indipendenti.',
-        before: 'Un unico Stato federale nato nel 1918 con equilibri interni complessi.',
-        after: 'Due ordinamenti autonomi con percorsi distinti nell’Europa centrale.',
-        place: 'Praga / Bratislava'
-      },
-      2: {
-        id: 'ev-m-2',
-        year: 1990,
-        title: 'Scarcerazione di Nelson Mandela',
-        detail: 'Dopo 27 anni di detenzione inizia la fase finale del negoziato per superare l’apartheid.',
-        before: 'Segregazione istituzionale e limitazione dei diritti civili della maggioranza.',
-        after: 'Transizione verso elezioni a suffragio universale e costituzione democratica.',
-        place: 'Città del Capo, Sudafrica'
-      },
-      3: {
-        id: 'ev-m-3',
-        year: 1957,
-        title: 'Firma dei Trattati di Roma',
-        detail: 'Sei paesi europei firmano l’accordo che istituisce la Comunità economica europea (CEE).',
-        before: 'Cooperazione settoriale limitata a carbone e acciaio.',
-        after: 'Mercato comune europeo e base istituzionale dell’integrazione odierna.',
-        place: 'Roma, Italia'
-      },
-      4: {
-        id: 'ev-m-4',
-        year: 1953,
-        title: 'Modello della doppia elica del DNA su Nature',
-        detail: 'Viene descritta la struttura a doppio filamento complementare che spiega la replicazione genetica.',
-        before: 'Meccanismo molecolare della trasmissione ereditaria ancora da chiarire.',
-        after: 'Base della genetica molecolare, del sequenziamento e delle biotecnologie.',
-        place: 'Cambridge, Regno Unito'
-      },
-      5: {
-        id: 'ev-m-5',
-        year: 1994,
-        title: 'Apertura del tunnel della Manica al traffico ferroviario',
-        detail: 'Il collegamento sottomarino unisce per via ferroviaria la Gran Bretagna all’Europa continentale.',
-        before: 'Attraversamento della Manica affidato solo a traghetti, aerei o navi.',
-        after: 'Collegamento ferroviario diretto ad alta velocità tra Londra e il continente.',
-        place: 'Stretto di Dover / Calais'
-      },
-      6: {
-        id: 'ev-m-6',
-        year: 1948,
-        title: 'Avvio del ponte aereo di Berlino',
-        detail: 'Viene organizzato un rifornimento aereo su larga scala per sostenere Berlino Ovest durante il blocco.',
-        before: 'Accessi terrestri bloccati e città isolata dai rifornimenti via terra.',
-        after: 'Dimostrazione logistica di rifornimento aereo continuo su scala urbana.',
-        place: 'Berlino, Germania'
-      },
-      7: {
-        id: 'ev-m-7',
-        year: 1969,
-        title: 'Primo allunaggio con equipaggio dell’Apollo 11',
-        detail: 'Il modulo lunare Eagle scende sulla superficie lunare mentre il modulo di comando resta in orbita.',
-        before: 'Esplorazione spaziale limitata a orbita terrestre e sonde automatiche.',
-        after: 'Primo sbarco umano su un altro corpo celeste e rientro con campioni.',
-        place: 'Mare della Tranquillità, Luna'
-      },
-      8: {
-        id: 'ev-m-8',
-        year: 1991,
-        title: 'Riaffermazione dell’indipendenza dell’Estonia',
-        detail: 'Il parlamento estone riafferma la sovranità statale nel contesto della fine dell’URSS.',
-        before: 'Annessione all’Unione Sovietica dal 1940 e controllo esterno.',
-        after: 'Ripristino della sovranità statale e integrazione europea e baltica.',
-        place: 'Tallinn, Estonia'
-      },
-      9: {
-        id: 'ev-m-9',
-        year: 1928,
-        title: 'Scoperta della penicillina da parte di Alexander Fleming',
-        detail: 'Viene osservata l’azione antibatterica prodotta dalla muffa Penicillium notatum su una coltura.',
-        before: 'Infezioni batteriche spesso letali senza terapie antibatteriche mirate.',
-        after: 'Avvio dell’era degli antibiotici in medicina clinica.',
-        place: 'Londra, Regno Unito'
-      },
-      10: {
-        id: 'ev-m-10',
-        year: 1957,
-        title: 'Lancio del satellite Sputnik 1',
-        detail: 'Il primo oggetto artificiale entra in orbita terrestre bassa trasmettendo segnali radio.',
-        before: 'Nessun mezzo umano in orbita attorno alla Terra.',
-        after: 'Avvio dell’era spaziale, telecomunicazioni satellitari e osservazione orbitale.',
-        place: 'Orbita terrestre bassa'
-      },
-      11: {
-        id: 'ev-m-11',
-        year: 1989,
-        title: 'Caduta del muro di Berlino',
-        detail: 'I varchi tra Berlino Est e Berlino Ovest vengono aperti dopo settimane di proteste.',
-        before: 'Divisione fisica della città e controlli militari rigidi.',
-        after: 'Libera circolazione a Berlino e accelerazione verso la riunificazione.',
-        place: 'Berlino, Germania'
-      },
-      12: {
-        id: 'ev-m-12',
-        year: 1901,
-        title: 'Prima assegnazione dei premi Nobel a Stoccolma',
-        detail: 'Vengono conferiti i primi riconoscimenti in fisica, chimica, medicina, letteratura e pace.',
-        before: 'Premi scientifici e civili spesso legati a corti, accademie o mecenati locali.',
-        after: 'Standard internazionale periodico per la ricerca e l’impegno civile.',
-        place: 'Stoccolma, Svezia'
+      function renderArt(theme, caption) {
+        const artMap = {
+          history: `
+            <svg viewBox="0 0 380 104" role="img" aria-label="${escapeAttr(caption)}">
+              <rect width="380" height="104" fill="#121721" />
+              <line x1="24" y1="74" x2="356" y2="74" stroke="#2B3548" stroke-width="2" />
+              <circle cx="84" cy="74" r="6" fill="#58A6FF" />
+              <circle cx="190" cy="74" r="6" fill="#D29922" />
+              <circle cx="296" cy="74" r="6" fill="#3FB950" />
+              <line x1="84" y1="74" x2="84" y2="34" stroke="#58A6FF" stroke-width="1.5" stroke-dasharray="3 3" />
+              <line x1="190" y1="74" x2="190" y2="28" stroke="#D29922" stroke-width="1.5" stroke-dasharray="3 3" />
+              <line x1="296" y1="74" x2="296" y2="38" stroke="#3FB950" stroke-width="1.5" stroke-dasharray="3 3" />
+              <rect x="44" y="16" width="80" height="18" rx="6" fill="#1A2232" stroke="#2F3D57" />
+              <text x="84" y="28" text-anchor="middle" fill="#9AA3B2" font-size="10" font-family="system-ui">ORIGINE</text>
+              <rect x="146" y="12" width="88" height="18" rx="6" fill="#231E14" stroke="#52421E" />
+              <text x="190" y="24" text-anchor="middle" fill="#D29922" font-size="10" font-family="system-ui">SVOLTA</text>
+              <rect x="256" y="20" width="80" height="18" rx="6" fill="#13221A" stroke="#224831" />
+              <text x="296" y="32" text-anchor="middle" fill="#3FB950" font-size="10" font-family="system-ui">EFFETTO</text>
+            </svg>`,
+          science: `
+            <svg viewBox="0 0 380 104" role="img" aria-label="${escapeAttr(caption)}">
+              <rect width="380" height="104" fill="#111620" />
+              <path d="M24 72 Q 95 22, 166 72 T 308 72 T 356 54" fill="none" stroke="#58A6FF" stroke-width="2.2" />
+              <path d="M24 52 Q 95 88, 166 52 T 308 52 T 356 66" fill="none" stroke="#3FB950" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" />
+              <circle cx="166" cy="72" r="4.5" fill="#58A6FF" />
+              <circle cx="237" cy="24" r="4.5" fill="#D29922" />
+              <text x="24" y="22" fill="#9AA3B2" font-size="10" font-family="system-ui">DINAMICA DEL SISTEMA</text>
+            </svg>`,
+          geography: `
+            <svg viewBox="0 0 380 104" role="img" aria-label="${escapeAttr(caption)}">
+              <rect width="380" height="104" fill="#101820" />
+              <ellipse cx="110" cy="54" rx="58" ry="32" fill="none" stroke="#2E475C" stroke-width="1.5" />
+              <ellipse cx="110" cy="54" rx="28" ry="32" fill="none" stroke="#2E475C" stroke-width="1.5" />
+              <line x1="52" y1="54" x2="168" y2="54" stroke="#58A6FF" stroke-width="1.5" />
+              <path d="M204 76 L248 34 L286 58 L334 26 L356 42" fill="none" stroke="#3FB950" stroke-width="2" />
+              <circle cx="248" cy="34" r="4" fill="#D29922" />
+              <text x="204" y="22" fill="#9AA3B2" font-size="10" font-family="system-ui">ROTTE &amp; RILIEVO</text>
+            </svg>`,
+          geopolitics: `
+            <svg viewBox="0 0 380 104" role="img" aria-label="${escapeAttr(caption)}">
+              <rect width="380" height="104" fill="#12151E" />
+              <circle cx="88" cy="54" r="18" fill="#192334" stroke="#58A6FF" stroke-width="1.6" />
+              <circle cx="190" cy="32" r="14" fill="#231D14" stroke="#D29922" stroke-width="1.6" />
+              <circle cx="190" cy="76" r="14" fill="#13221A" stroke="#3FB950" stroke-width="1.6" />
+              <circle cx="294" cy="54" r="18" fill="#192334" stroke="#58A6FF" stroke-width="1.6" />
+              <line x1="106" y1="48" x2="176" y2="35" stroke="#58A6FF" stroke-width="1.4" />
+              <line x1="106" y1="60" x2="176" y2="73" stroke="#58A6FF" stroke-width="1.4" />
+              <line x1="204" y1="35" x2="276" y2="48" stroke="#D29922" stroke-width="1.4" />
+              <line x1="204" y1="73" x2="276" y2="60" stroke="#3FB950" stroke-width="1.4" />
+            </svg>`
+        };
+
+        return `
+          <div class="art-box">
+            ${artMap[theme] || artMap.science}
+            <div class="art-caption">${escapeHtml(caption)}</div>
+          </div>`;
       }
-    };
 
-    // Schede su Scienza, Storia, Geografia e Geopolitica con fatto essenziale, dettaglio e "Perché conta oggi"
-    const CARDS = [
-      {
-        id: 'c-sci-1',
-        category: 'Scienza',
-        tag: 'Termodinamica',
-        title: 'Direzione spontanea del calore e secondo principio',
-        essentialFact: 'Il calore passa spontaneamente solo dai corpi più caldi a quelli più freddi.',
-        detail: 'In un sistema isolato l’entropia complessiva non diminuisce: l’energia tende a disperdersi e nessuna macchina termica reale converte il 100% del calore assorbito in lavoro utile.',
-        whyToday: 'Impone limiti fisici reali all’efficienza di motori, data center e sistemi di raffreddamento.'
-      },
-      {
-        id: 'c-sci-2',
-        category: 'Scienza',
-        tag: 'Astrofisica',
-        title: 'La velocità finita della luce trasforma lo spazio in passato',
-        essentialFact: 'Osservare un oggetto lontano significa vederlo com’era quando la luce è partita.',
-        detail: 'La luce impiega circa 8 minuti dal Sole alla Terra e oltre 2,5 milioni di anni da Andromeda: più è grande la distanza, più è lungo il tempo di viaggio del segnale.',
-        whyToday: 'Consente ai telescopi di osservare epoche cosmiche passate e determina latenze nello spazio.'
-      },
-      {
-        id: 'c-sci-3',
-        category: 'Scienza',
-        tag: 'Neurobiologia',
-        title: 'Conduzione saltatoria e guaina mielinica',
-        essentialFact: 'La mielina isola l’assone e fa "saltare" l’impulso tra i nodi di Ranvier.',
-        detail: 'Il segnale si rigenera solo nei brevi tratti scoperti, velocizzando la trasmissione nervosa e riducendo il dispendio energetico rispetto a una propagazione continua.',
-        whyToday: 'Chiarisce il ruolo della mielina nella rapidità dei riflessi e nella salute del sistema nervoso.'
-      },
-      {
-        id: 'c-sto-1',
-        category: 'Storia',
-        tag: 'Mesopotamia',
-        title: 'La scrittura nasce per la contabilità prima del racconto',
-        essentialFact: 'Le prime tavolette registravano quantità, beni, razioni e scambi economici.',
-        detail: 'Nei grandi centri amministrativi del Vicino Oriente antico, i segni sull’argilla servivano a tracciare raccolti, greggi e tributi prima della diffusione di testi letterari.',
-        whyToday: 'Mostra come la registrazione verificabile dei dati sorregga fisco, amministrazione e mercati.'
-      },
-      {
-        id: 'c-sto-2',
-        category: 'Storia',
-        tag: 'Stampa a caratteri mobili',
-        title: 'Copie identiche riducono il costo della conoscenza',
-        essentialFact: 'I caratteri mobili componibili abbattono tempo e costo per produrre testi uniformi.',
-        detail: 'A metà Quattrocento in Europa la stampa diffonde libri, mappe e trattati identici, rendendo più semplice confrontare osservazioni e far circolare idee.',
-        whyToday: 'È il precedente storico di ogni tecnologia che riduce il costo di copia e distribuzione.'
-      },
-      {
-        id: 'c-sto-3',
-        category: 'Storia',
-        tag: 'Trasporti e tempo',
-        title: 'Le ferrovie impongono il coordinamento degli orari',
-        essentialFact: 'La circolazione su binari condivisi richiede un tempo uniforme lungo le tratte.',
-        detail: 'Quando i treni collegano città distanti in poche ore, l’ora solare locale crea rischi per coincidenze e sicurezza, spingendo verso orari standardizzati.',
-        whyToday: 'La sincronizzazione temporale resta essenziale per trasporti, reti elettriche e sistemi digitali.'
-      },
-      {
-        id: 'c-geo-1',
-        category: 'Geografia',
-        tag: 'Climatologia',
-        title: 'Effetto ombra pluviometrica dietro i rilievi',
-        essentialFact: 'I versanti sopravento ricevono più piogge mentre quelli sottovento restano più asciutti.',
-        detail: 'L’aria umida che sale lungo una montagna si raffredda, condensa e rilascia umidità; scendendo sul lato opposto, si scalda e si secca.',
-        whyToday: 'Spiega contrasti idrici e agricoli netti anche a poche decine di chilometri.'
-      },
-      {
-        id: 'c-geo-2',
-        category: 'Geografia',
-        tag: 'Idrografia',
-        title: 'Spartiacque e separazione dei bacini fluviali',
-        essentialFact: 'Uno spartiacque è la linea di cresta che divide due bacini idrografici contigui.',
-        detail: 'Stabilisce verso quale rete fluviale o mare defluiscono acque piovane e fusione nivale, separando sistemi idrologici distinti.',
-        whyToday: 'Guida gestione idrica, prevenzione delle piene e tutela ambientale tra monte e valle.'
-      },
-      {
-        id: 'c-geo-3',
-        category: 'Geografia',
-        tag: 'Cartografia',
-        title: 'Ogni carta geografica compromette almeno una proprietà',
-        essentialFact: 'Appiattire una sfera su un piano comporta sempre una distorsione geometrica.',
-        detail: 'Una proiezione può tutelare meglio le aree, oppure gli angoli locali o certe distanze, ma non tutte le proprietà insieme su tutta la Terra.',
-        whyToday: 'Aiuta a evitare errori di scala quando si confrontano estensioni reali o rotte su mappe piane.'
-      },
-      {
-        id: 'c-geop-1',
-        category: 'Geopolitica',
-        tag: 'Rotte marittime',
-        title: 'Stretti e canali come colli di bottiglia commerciali',
-        essentialFact: 'Gran parte del commercio globale attraversa corridoi marittimi ristretti e canali.',
-        detail: 'Stretti come Hormuz, Bab el-Mandeb o Malacca e canali artificiali concentrano flussi di energia e merci: blocchi o tensioni allungano tempi e costi.',
-        whyToday: 'Incide su prezzi energetici, scorte industriali e affidabilità delle catene di fornitura.'
-      },
-      {
-        id: 'c-geop-2',
-        category: 'Geopolitica',
-        tag: 'Filiere strategiche',
-        title: 'Estrazione, raffinazione e manifattura non coincidono',
-        essentialFact: 'Il controllo di una filiera dipende spesso dalle fasi di lavorazione intermedia.',
-        detail: 'Per minerali critici e semiconduttori, avere risorse grezze o progettare un chip non basta senza raffinazione, litografia o assemblaggio specialistico.',
-        whyToday: 'Orienta politica industriale, diversificazione dei fornitori e autonomia tecnologica.'
-      },
-      {
-        id: 'c-geop-3',
-        category: 'Geopolitica',
-        tag: 'Diritto del mare',
-        title: 'Zona Economica Esclusiva e libertà di navigazione',
-        essentialFact: 'Entro 200 miglia nautiche dalla costa lo Stato ha diritti economici sulle risorse marine.',
-        detail: 'La Convenzione UNCLOS assegna allo Stato costiero diritti su pesca, fondali ed energia nella ZEE, mantenendo regole specifiche sulla navigazione internazionale.',
-        whyToday: 'È centrale nelle questioni su fondali, cavi sottomarini, energia offshore e rotte navali.'
+      const TODAY_EVENTS = {
+        "12-09": {
+          id: "ev-12-09",
+          year: 1968,
+          title: "La madre di tutte le demo a San Francisco",
+          fact: "Douglas Engelbart presenta al pubblico il mouse, l'ipertesto, la modifica collaborativa in tempo reale e le finestre interattive.",
+          before: "I computer venivano operati soprattutto tramite schede perforate o comandi testuali sequenziali su terminali rigidi.",
+          after: "Nasce l'interazione grafica diretta con puntatore e collegamenti che diventerà lo standard di PC, web e smartphone.",
+          artTheme: "science",
+          artCaption: "Interfaccia a puntatore, finestre e collegamenti ipertestuali"
+        },
+        default: {
+          id: "ev-generic",
+          year: 1903,
+          title: "Primo volo controllato e motorizzato a Kitty Hawk",
+          fact: "I fratelli Wright compiono il primo volo sostenuto con controllo su tre assi usando un velivolo a motore a elica.",
+          before: "Gli spostamenti intercontinentali via mare richiedevano settimane ed erano fortemente vincolati a correnti e porti.",
+          after: "L'aviazione trasforma in pochi decenni commercio, logistica globale e geografia dei collegamenti a lunga distanza.",
+          artTheme: "geography",
+          artCaption: "Collegamenti rapidi e ridefinizione delle distanze"
+        }
+      };
+
+      const CURIOSITIES = [
+        {
+          id: "cur-1",
+          category: "Scienza",
+          title: "L'acqua calda congela più velocemente in condizioni specifiche",
+          text: "In determinati regimi di temperatura, contenitore e convezione, un campione d'acqua più caldo può raffreddarsi più rapidamente del previsto rispetto a uno più freddo: il fenomeno è noto come effetto Mpemba.",
+          artTheme: "science",
+          artCaption: "Scambi termici e convezione nei liquidi"
+        },
+        {
+          id: "cur-2",
+          category: "Geografia",
+          title: "Il punto più lontano da qualsiasi costa è nel Pacifico",
+          text: "Il Punto Nemo si trova nell'Oceano Pacifico meridionale a circa 2.688 km dalla terraferma più vicina: spesso gli astronauti sulla Stazione Spaziale Internazionale sono più vicini di qualsiasi essere umano sulla superficie.",
+          artTheme: "geography",
+          artCaption: "Isolamento oceanico e distanze estreme"
+        },
+        {
+          id: "cur-3",
+          category: "Storia",
+          title: "Il codice a barre nasce da un brevetto degli anni Quaranta",
+          text: "L'idea di leggere codici a barre tramite fasci ottici fu depositata nel 1949 da Norman Joseph Woodland e Bernard Silver, ma entrò nella spesa quotidiana solo negli anni Settanta con l'adozione universale nei supermercati.",
+          artTheme: "history",
+          artCaption: "Dall'idea ottica alla scansione automatica"
+        },
+        {
+          id: "cur-4",
+          category: "Geopolitica",
+          title: "Oltre il 95% del traffico dati intercontinentale viaggia sott'acqua",
+          text: "I satelliti coprono aree remote e trasmissioni specifiche, ma la spina dorsale di internet passa per cavi sottomarini in fibra ottica posati sui fondali oceanici e protetti da normative e rotte strategiche.",
+          artTheme: "geopolitics",
+          artCaption: "Nodi, dorsali sottomarine e continuità delle reti"
+        },
+        {
+          id: "cur-5",
+          category: "Scienza",
+          title: "I polpi hanno neuroni distribuiti anche nei tentacoli",
+          text: "Gran parte del sistema nervoso di un polpo non risiede nel cervello centrale ma nei gangli lungo gli otto bracci, permettendo movimenti e sensibilità locali molto rapidi.",
+          artTheme: "science",
+          artCaption: "Controllo distribuito e risposta locale"
+        },
+        {
+          id: "cur-6",
+          category: "Geografia",
+          title: "La Russia copre undici fusi orari",
+          text: "Estendendosi dall'Europa orientale fino allo Stretto di Bering, il territorio russo attraversa 11 fusi orari, rendendo il coordinamento ferroviario, energetico e amministrativo una sfida logistica continua.",
+          artTheme: "geography",
+          artCaption: "Ampiezza longitudinale e sincronizzazione oraria"
+        }
+      ];
+
+      const CARDS = [
+        {
+          id: "c-sci-1",
+          category: "Scienza",
+          title: "Perché la luce delle stelle lontane è anche un viaggio nel tempo",
+          fact: "La luce viaggia a circa 300.000 km al secondo nel vuoto, ma le distanze astronomiche sono così grandi che la luce di una stella può impiegare anni o millenni per raggiungerci.",
+          detail: "Osservare un oggetto distante significa vederlo com'era quando quella luce è partita, non nel suo istante presente.",
+          whyToday: "È il principio che permette ai telescopi di ricostruire l'evoluzione delle galassie e la storia fisica dell'universo.",
+          artTheme: "science",
+          artCaption: "Propagazione luminosa e ritardo osservativo"
+        },
+        {
+          id: "c-sci-2",
+          category: "Scienza",
+          title: "Il paradosso della scelta e il carico cognitivo",
+          fact: "Aumentare il numero di opzioni disponibili non migliora sempre la soddisfazione: oltre una certa soglia cresce l'indecisione e il rimpianto per le alternative scartate.",
+          detail: "Confrontare troppe variabili richiede memoria di lavoro extra e porta spesso a rimandare la decisione o a scegliere di pancia.",
+          whyToday: "Ridurre il rumore e fissare pochi criteri prima di scegliere aiuta a decidere più in fretta e con meno stanchezza mentale.",
+          artTheme: "science",
+          artCaption: "Soglia decisionale e dispersione dell'attenzione"
+        },
+        {
+          id: "c-his-1",
+          category: "Storia",
+          title: "Come il telegrafo separò la notizia dal trasporto fisico",
+          fact: "Prima del telegrafo elettrico a metà Ottocento, un'informazione viaggiava alla stessa velocità di una nave, un cavallo o un treno.",
+          detail: "Trasmettere segnali lungo un filo rese i prezzi di mercato, gli ordini e le notizie quasi istantanei tra città distanti.",
+          whyToday: "Ha inaugurato l'economia connessa in tempo reale, una dinamica che oggi vediamo amplificata dalle reti digitali globali.",
+          artTheme: "history",
+          artCaption: "Separazione tra velocità del segnale e trasporto fisico"
+        },
+        {
+          id: "c-his-2",
+          category: "Storia",
+          title: "La standardizzazione dell'ora ferroviaria",
+          fact: "Nell'Ottocento ogni città regolava l'orologio sul mezzogiorno solare locale, creando caos negli orari dei treni quando le linee ferroviarie si espansero.",
+          detail: "Per evitare scontri e coincidenze mancate si affermarono i fusi orari e un riferimento temporale condiviso.",
+          whyToday: "La sincronizzazione del tempo resta invisibile ma indispensabile per trasporti, reti elettriche, finanza e telecomunicazioni.",
+          artTheme: "history",
+          artCaption: "Coordinamento temporale su scala continentale"
+        },
+        {
+          id: "c-geo-1",
+          category: "Geografia",
+          title: "Cosa rende strategico uno stretto marittimo",
+          fact: "Uno stretto è un corridoio d'acqua naturale relativamente ristretto tra due masse di terra che collega bacini marittimi più ampi.",
+          detail: "Costringe il traffico navale a passare in punti precisi, dove profondità, correnti e controllo costiero diventano decisivi.",
+          whyToday: "Una strozzatura su uno stretto chiave può allungare i tempi di spedizione e far salire i costi di energia e merci.",
+          artTheme: "geography",
+          artCaption: "Passaggi obbligati e flussi marittimi"
+        },
+        {
+          id: "c-geo-2",
+          category: "Geografia",
+          title: "L'effetto ombra pluviometrica dietro le montagne",
+          fact: "Quando masse d'aria umida incontrano una catena montuosa, tendono a salire, raffreddarsi e scaricare pioggia o neve sul versante esposto.",
+          detail: "Sul versante opposto l'aria scende più asciutta e si riscalda, creando zone aride o semi-aride anche a pochi chilometri da aree verdi.",
+          whyToday: "Spiega forti contrasti climatici, disponibilità idrica e agricoltura diversa a breve distanza geografica.",
+          artTheme: "geography",
+          artCaption: "Rilievo orografico e distribuzione dell'umidità"
+        },
+        {
+          id: "c-pol-1",
+          category: "Geopolitica",
+          title: "Cos'è una zona economica esclusiva (ZEE)",
+          fact: "Secondo il diritto del mare, uno Stato costiero può rivendicare diritti sovrani sulle risorse marine fino a 200 miglia nautiche dalla costa.",
+          detail: "Non equivale a sovranità territoriale piena come nelle acque interne, ma regola pesca, fondali, energia e ricerca.",
+          whyToday: "È al centro di molte dispute marittime su giacimenti, rotte e gestione delle risorse ittiche.",
+          artTheme: "geopolitics",
+          artCaption: "Fasce marittime e diritti sulle risorse"
+        },
+        {
+          id: "c-pol-2",
+          category: "Geopolitica",
+          title: "Perché la dipendenza da un singolo fornitore pesa nei negoziati",
+          fact: "Quando un Paese o un settore dipende quasi esclusivamente da un solo fornitore per materie prime, componenti o energia, il costo di rottura è asimmetrico.",
+          detail: "Chi controlla il collo di bottiglia ha maggiore leva negoziale finché non esistono alternative pronte e accessibili.",
+          whyToday: "Diversificare catene di fornitura e riserve è oggi una scelta di sicurezza economica oltre che di prezzo.",
+          artTheme: "geopolitics",
+          artCaption: "Asimmetria delle dipendenze e catene di fornitura"
+        }
+      ];
+
+      const CATEGORIES = ["Tutte", "Scienza", "Storia", "Geografia", "Geopolitica"];
+
+      function loadState() {
+        const fallback = {
+          tab: "feed",
+          category: "Tutte",
+          search: "",
+          savedIds: [],
+          readIds: [],
+          showArt: true,
+          curiosityIndex: 0
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return {
+            tab: parsed.tab === "saved" ? "saved" : "feed",
+            category: CATEGORIES.includes(parsed.category) ? parsed.category : "Tutte",
+            search: typeof parsed.search === "string" ? parsed.search : "",
+            savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
+            readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
+            showArt: typeof parsed.showArt === "boolean" ? parsed.showArt : true,
+            curiosityIndex:
+              typeof parsed.curiosityIndex === "number" &&
+              parsed.curiosityIndex >= 0 &&
+              parsed.curiosityIndex < CURIOSITIES.length
+                ? parsed.curiosityIndex
+                : 0
+          };
+        } catch (_) {
+          return fallback;
+        }
       }
-    ];
 
-    function getCurrentDeviceDate() {
-      try {
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      function getTodayInfo() {
         const now = new Date();
         const year = now.getFullYear();
-        const month = now.getMonth() + 1;
-        const day = now.getDate();
-
-        if (!Number.isInteger(year) || year < 1970 || year > 2100) {
-          return { ...FALLBACK_DATE };
-        }
-        if (!Number.isInteger(month) || month < 1 || month > 12) {
-          return { ...FALLBACK_DATE };
-        }
-        const maxDays = MONTHS[month - 1].days;
-        if (!Number.isInteger(day) || day < 1 || day > maxDays) {
-          return { ...FALLBACK_DATE };
-        }
-
-        return { day, month, year };
-      } catch (err) {
-        return { ...FALLBACK_DATE };
-      }
-    }
-
-    function getSingleEventForCurrentDate() {
-      const { day, month } = getCurrentDeviceDate();
-      const key = `${month}-${day}`;
-      if (SINGLE_EVENTS_BY_DATE[key]) {
-        return SINGLE_EVENTS_BY_DATE[key];
-      }
-      const fallback = SINGLE_FALLBACK_BY_MONTH[month] || SINGLE_FALLBACK_BY_MONTH[12];
-      return {
-        ...fallback,
-        id: `${fallback.id}-${month}-${day}`
-      };
-    }
-
-    function formatYearsElapsed(eventYear) {
-      const currentYear = getCurrentDeviceDate().year;
-      const diff = currentYear - Number(eventYear);
-      if (diff <= 0) return `Stesso anno (${currentYear})`;
-      return `${diff} ${diff === 1 ? 'anno fa' : 'anni fa'}`;
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          return {
-            view: 'feed',
-            category: 'Tutte',
-            search: '',
-            savedIds: ['ev-12-9-1968', 'c-sci-1'],
-            readIds: []
-          };
-        }
-        const parsed = JSON.parse(raw);
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        const key = `${month}-${day}`;
+        const formatted = now.toLocaleDateString("it-IT", {
+          day: "numeric",
+          month: "short"
+        });
+        const baseEvent = TODAY_EVENTS[key] || TODAY_EVENTS.default;
+        const yearsAgo = Math.max(1, year - baseEvent.year);
         return {
-          view: parsed.view === 'saved' ? 'saved' : 'feed',
-          category: CATEGORIES.includes(parsed.category) ? parsed.category : 'Tutte',
-          search: typeof parsed.search === 'string' ? parsed.search : '',
-          savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds.map(String) : [],
-          readIds: Array.isArray(parsed.readIds) ? parsed.readIds.map(String) : []
-        };
-      } catch (err) {
-        return {
-          view: 'feed',
-          category: 'Tutte',
-          search: '',
-          savedIds: [],
-          readIds: []
+          formatted,
+          year,
+          event: {
+            ...baseEvent,
+            yearsAgo
+          }
         };
       }
-    }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          view: state.view,
-          category: state.category,
-          search: state.search,
-          savedIds: state.savedIds,
-          readIds: state.readIds
-        }));
-      } catch (err) {
-        // Ignora errori di scrittura in modalità privata o quota piena
+      function toggleSaved(id) {
+        if (state.savedIds.includes(id)) {
+          state.savedIds = state.savedIds.filter((item) => item !== id);
+        } else {
+          state.savedIds = [id, ...state.savedIds];
+        }
+        saveState();
+        render();
       }
-    }
 
-    let state = loadState();
-    let toastTimer = null;
-
-    function esc(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function showToast(text) {
-      const toast = document.getElementById('toast');
-      const msg = document.getElementById('toast-msg');
-      if (!toast || !msg) return;
-      msg.textContent = text;
-      toast.classList.remove('opacity-0', 'translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-2');
-      }, 1600);
-    }
-
-    function toggleSaved(id) {
-      const idx = state.savedIds.indexOf(id);
-      if (idx >= 0) {
-        state.savedIds.splice(idx, 1);
-        showToast('Rimosso dai salvati');
-      } else {
-        state.savedIds.unshift(id);
-        showToast('Salvato');
+      function toggleRead(id) {
+        if (state.readIds.includes(id)) {
+          state.readIds = state.readIds.filter((item) => item !== id);
+        } else {
+          state.readIds = [...state.readIds, id];
+        }
+        saveState();
+        render();
       }
-      saveState();
-      render();
-    }
 
-    function toggleRead(id) {
-      const idx = state.readIds.indexOf(id);
-      if (idx >= 0) {
-        state.readIds.splice(idx, 1);
-        showToast('Segnata come da leggere');
-      } else {
-        state.readIds.push(id);
-        showToast('Segnata come già letta');
+      function nextCuriosity() {
+        state.curiosityIndex = (state.curiosityIndex + 1) % CURIOSITIES.length;
+        saveState();
+        render();
       }
-      saveState();
-      render();
-    }
 
-    function resetReadCards() {
-      state.readIds = [];
-      saveState();
-      render();
-      showToast('Stato "Già letta" azzerato');
-    }
+      function toggleShowArt() {
+        state.showArt = !state.showArt;
+        saveState();
+        render();
+      }
 
-    function renderBookmarkBtn(id) {
-      const isSaved = state.savedIds.includes(id);
-      return `
-        <button
-          type="button"
-          data-save="${esc(id)}"
-          aria-label="${isSaved ? 'Rimuovi dai salvati' : 'Salva'}"
-          aria-pressed="${isSaved}"
-          class="save-btn shrink-0 w-9 h-9 rounded-xl border flex items-center justify-center transition active:scale-95 ${
-            isSaved
-              ? 'bg-accent/15 border-accent text-accent'
-              : 'bg-surface border-line text-sub hover:text-ink'
-          }"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-          </svg>
-        </button>
-      `;
-    }
+      function renderTodayCard(todayInfo) {
+        const ev = todayInfo.event;
+        const isSaved = state.savedIds.includes(ev.id);
+        const isRead = state.readIds.includes(ev.id);
 
-    // Blocco compatto "In questo giorno" con un singolo evento storico della data corrente
-    function renderCompactOnThisDay() {
-      const today = getCurrentDeviceDate();
-      const monthName = MONTHS[today.month - 1].name.toLowerCase();
-      const ev = getSingleEventForCurrentDate();
-
-      return `
-        <section aria-labelledby="otd-compact-title" class="anim-card bg-card border border-line rounded-2xl p-3 mb-3.5">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono mb-0.5">
-                <span id="otd-compact-title" class="uppercase tracking-wider text-accent font-semibold">
-                  In questo giorno · ${today.day} ${esc(monthName)}
-                </span>
-                <span class="text-sub">·</span>
-                <span class="text-ink font-semibold tabular-nums">${esc(ev.year)}</span>
-                <span class="text-sub tabular-nums">(${esc(formatYearsElapsed(ev.year))})</span>
+        return `
+          <section aria-labelledby="today-heading">
+            <div class="section-head">
+              <h2 class="section-label" id="today-heading">In questo giorno</h2>
+              <span class="section-meta">${todayInfo.formatted}</span>
+            </div>
+            <article class="card ${isRead ? "is-read" : ""}">
+              <div class="card-top">
+                <div class="tag-row">
+                  <span class="tag warm">${ev.year}</span>
+                  <span class="tag">${ev.yearsAgo} anni fa</span>
+                  ${isRead ? `<span class="tag read">Già letta</span>` : ""}
+                </div>
+                <div class="card-actions-inline">
+                  <button
+                    type="button"
+                    class="mini-btn ${isRead ? "done" : ""}"
+                    data-action="toggle-read"
+                    data-id="${escapeAttr(ev.id)}"
+                    aria-label="Segna evento come già letto"
+                  >
+                    ${svgIcon("check", 14)}
+                    <span>${isRead ? "Letta" : "Letta?"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="mini-btn ${isSaved ? "active" : ""}"
+                    data-action="toggle-save"
+                    data-id="${escapeAttr(ev.id)}"
+                    aria-label="Salva evento"
+                  >
+                    ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
+                  </button>
+                </div>
               </div>
-              <h2 class="text-[15px] font-semibold leading-snug text-ink">
-                ${esc(ev.title)}
-              </h2>
-            </div>
-            ${renderBookmarkBtn(ev.id)}
-          </div>
+              <h3 class="card-title">${escapeHtml(ev.title)}</h3>
+              <p class="card-body">${escapeHtml(ev.fact)}</p>
+              ${state.showArt ? renderArt(ev.artTheme, ev.artCaption) : ""}
+              <div class="delta-strip">
+                <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
+                <div class="delta-line"><strong>Dopo:</strong> ${escapeHtml(ev.after)}</div>
+              </div>
+            </article>
+          </section>`;
+      }
 
-          <p class="text-[13.5px] leading-[1.45] text-sub mt-1.5">
-            ${esc(ev.detail)}
-          </p>
+      function renderCuriosityCard() {
+        const cur = CURIOSITIES[state.curiosityIndex];
+        const isSaved = state.savedIds.includes(cur.id);
+        const isRead = state.readIds.includes(cur.id);
 
-          <!-- Confronto compatto Prima / Dopo -->
-          <div class="mt-2 pt-2 border-t border-line/75 grid grid-cols-1 gap-1 text-[12.5px]">
-            <div class="bg-surface/75 rounded-lg px-2.5 py-1.5 leading-snug">
-              <span class="font-mono text-[10.5px] uppercase tracking-wider text-sub mr-1.5">Prima:</span>
-              <span class="text-ink/90">${esc(ev.before)}</span>
+        return `
+          <section aria-labelledby="curiosity-heading">
+            <div class="section-head">
+              <h2 class="section-label" id="curiosity-heading">Curiosità a caso</h2>
+              <span class="section-meta">${state.curiosityIndex + 1} / ${CURIOSITIES.length}</span>
             </div>
-            <div class="bg-surface/75 border border-accent/20 rounded-lg px-2.5 py-1.5 leading-snug">
-              <span class="font-mono text-[10.5px] uppercase tracking-wider text-accent mr-1.5">Dopo:</span>
-              <span class="text-ink">${esc(ev.after)}</span>
-            </div>
-          </div>
-        </section>
-      `;
-    }
+            <article class="card ${isRead ? "is-read" : ""}">
+              <div class="card-top">
+                <div class="tag-row">
+                  <span class="tag">${escapeHtml(cur.category)}</span>
+                  ${isRead ? `<span class="tag read">Già letta</span>` : ""}
+                </div>
+                <div class="card-actions-inline">
+                  <button
+                    type="button"
+                    class="mini-btn"
+                    data-action="next-curiosity"
+                    aria-label="Estrai un'altra curiosità"
+                  >
+                    ${svgIcon("refresh", 14)}
+                    <span>Altra</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="mini-btn ${isRead ? "done" : ""}"
+                    data-action="toggle-read"
+                    data-id="${escapeAttr(cur.id)}"
+                    aria-label="Segna curiosità come già letta"
+                  >
+                    ${svgIcon("check", 14)}
+                  </button>
+                  <button
+                    type="button"
+                    class="mini-btn ${isSaved ? "active" : ""}"
+                    data-action="toggle-save"
+                    data-id="${escapeAttr(cur.id)}"
+                    aria-label="Salva curiosità"
+                  >
+                    ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
+                  </button>
+                </div>
+              </div>
+              <h3 class="card-title">${escapeHtml(cur.title)}</h3>
+              <p class="card-body">${escapeHtml(cur.text)}</p>
+              ${state.showArt ? renderArt(cur.artTheme, cur.artCaption) : ""}
+            </article>
+          </section>`;
+      }
 
-    function renderTopicCard(card, idx) {
-      const isRead = state.readIds.includes(card.id);
-      return `
-        <article
-          style="animation-delay: ${Math.min(idx * 20, 140)}ms;"
-          class="anim-card bg-card border rounded-2xl p-3.5 transition ${
-            isRead ? 'border-line/70 opacity-80' : 'border-line'
-          }"
-        >
-          <div class="flex items-start justify-between gap-2.5">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 text-[12px] mb-1">
-                <span class="font-semibold text-accent">${esc(card.category)}</span>
-                <span class="text-sub">·</span>
-                <span class="text-sub truncate">${esc(card.tag)}</span>
+      function renderTopicCard(card) {
+        const isSaved = state.savedIds.includes(card.id);
+        const isRead = state.readIds.includes(card.id);
+
+        return `
+          <article class="card ${isRead ? "is-read" : ""}">
+            <div class="card-top">
+              <div class="tag-row">
+                <span class="tag">${escapeHtml(card.category)}</span>
+                ${isRead ? `<span class="tag read">Già letta</span>` : ""}
+              </div>
+              <div class="card-actions-inline">
+                <button
+                  type="button"
+                  class="mini-btn ${isRead ? "done" : ""}"
+                  data-action="toggle-read"
+                  data-id="${escapeAttr(card.id)}"
+                  aria-label="Segna scheda come già letta"
+                >
+                  ${svgIcon("check", 14)}
+                  <span>${isRead ? "Letta" : "Letta?"}</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn ${isSaved ? "active" : ""}"
+                  data-action="toggle-save"
+                  data-id="${escapeAttr(card.id)}"
+                  aria-label="Salva scheda"
+                >
+                  ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
+                </button>
+              </div>
+            </div>
+            <h3 class="card-title">${escapeHtml(card.title)}</h3>
+            <p class="card-body">${escapeHtml(card.fact)}</p>
+            <p class="card-sub">${escapeHtml(card.detail)}</p>
+            ${state.showArt ? renderArt(card.artTheme, card.artCaption) : ""}
+            <div class="why-today">
+              <strong>Perché conta oggi:</strong> ${escapeHtml(card.whyToday)}
+            </div>
+          </article>`;
+      }
+
+      function getFilteredTopics() {
+        const q = state.search.trim().toLowerCase();
+        return CARDS.filter((card) => {
+          const catOk = state.category === "Tutte" || card.category === state.category;
+          if (!catOk) return false;
+          if (!q) return true;
+          const haystack = `${card.category} ${card.title} ${card.fact} ${card.detail} ${card.whyToday}`.toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function getSavedItems(todayInfo) {
+        const allItems = [
+          {
+            id: todayInfo.event.id,
+            category: "In questo giorno",
+            title: todayInfo.event.title,
+            fact: todayInfo.event.fact,
+            detail: `${todayInfo.event.before} -> ${todayInfo.event.after}`,
+            whyToday: `Anniversario del ${todayInfo.formatted} (${todayInfo.event.yearsAgo} anni fa).`,
+            artTheme: todayInfo.event.artTheme,
+            artCaption: todayInfo.event.artCaption
+          },
+          ...CURIOSITIES.map((cur) => ({
+            id: cur.id,
+            category: cur.category,
+            title: cur.title,
+            fact: cur.text,
+            detail: "Curiosità rapida",
+            whyToday: "Dettaglio utile da richiamare o approfondire.",
+            artTheme: cur.artTheme,
+            artCaption: cur.artCaption
+          })),
+          ...CARDS
+        ];
+
+        return state.savedIds
+          .map((id) => allItems.find((item) => item.id === id))
+          .filter(Boolean);
+      }
+
+      function render() {
+        const todayInfo = getTodayInfo();
+        const filteredTopics = getFilteredTopics();
+        const savedItems = getSavedItems(todayInfo);
+
+        const feedHtml = `
+          ${renderTodayCard(todayInfo)}
+          ${renderCuriosityCard()}
+          <section aria-labelledby="topics-heading">
+            <div class="section-head">
+              <h2 class="section-label" id="topics-heading">Approfondimenti</h2>
+              <span class="section-meta">${filteredTopics.length} schede</span>
+            </div>
+            <div class="controls-box">
+              <div class="search-wrap">
+                <span class="search-icon">${svgIcon("search", 16)}</span>
+                <input
+                  type="search"
+                  class="search-input"
+                  id="search-input"
+                  value="${escapeAttr(state.search)}"
+                  placeholder="Cerca scienza, storia, geografia..."
+                  autocomplete="off"
+                />
                 ${
-                  isRead
-                    ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-surface text-sub border border-line">
-                         Già letta
-                       </span>`
-                    : ''
+                  state.search
+                    ? `<button type="button" class="clear-search" data-action="clear-search" aria-label="Pulisci ricerca">${svgIcon("close", 15)}</button>`
+                    : ""
                 }
               </div>
-              <h3 class="text-[15.5px] font-semibold leading-snug text-ink">
-                ${esc(card.title)}
-              </h3>
-            </div>
-            ${renderBookmarkBtn(card.id)}
-          </div>
-
-          <!-- Fatto essenziale -->
-          <div class="mt-2 bg-surface/85 border border-line/80 rounded-xl px-3 py-2 text-[13.5px] font-medium text-ink">
-            <span class="font-mono text-[10.5px] uppercase tracking-wider text-accent block mb-0.5">Fatto essenziale</span>
-            <span>${esc(card.essentialFact)}</span>
-          </div>
-
-          <!-- Dettaglio concreto -->
-          <p class="text-[14px] leading-[1.52] text-sub mt-2">
-            ${esc(card.detail)}
-          </p>
-
-          <!-- Perché conta oggi -->
-          <div class="mt-2 pt-2 border-t border-line/80 text-[13px] text-ink/95">
-            <span class="font-mono text-[10.5px] uppercase tracking-wider text-accent mr-1.5">Perché conta oggi:</span>
-            <span>${esc(card.whyToday)}</span>
-          </div>
-
-          <!-- Azione discreta Già letta -->
-          <div class="mt-2.5 flex items-center justify-end">
-            <button
-              type="button"
-              data-read="${esc(card.id)}"
-              aria-pressed="${isRead}"
-              class="read-btn px-3 py-1.5 rounded-lg border text-[12px] font-medium transition active:scale-95 flex items-center gap-1.5 ${
-                isRead
-                  ? 'bg-surface border-accent/40 text-accent'
-                  : 'bg-surface/60 border-line text-sub hover:text-ink'
-              }"
-            >
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span>${isRead ? 'Già letta' : 'Segna già letta'}</span>
-            </button>
-          </div>
-        </article>
-      `;
-    }
-
-    function bindCardActions(container) {
-      container.querySelectorAll('.save-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-save');
-          if (id) toggleSaved(id);
-        });
-      });
-
-      container.querySelectorAll('.read-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-read');
-          if (id) toggleRead(id);
-        });
-      });
-    }
-
-    function getFilteredCards() {
-      const q = state.search.trim().toLowerCase();
-      return CARDS.filter(card => {
-        const catOk = state.category === 'Tutte' || card.category === state.category;
-        if (!catOk) return false;
-        if (!q) return true;
-        const haystack = [
-          card.category,
-          card.tag,
-          card.title,
-          card.essentialFact,
-          card.detail,
-          card.whyToday
-        ].join(' ').toLowerCase();
-        return haystack.includes(q);
-      });
-    }
-
-    function renderFeedView(main) {
-      const filteredCards = getFilteredCards();
-      const readCount = CARDS.filter(c => state.readIds.includes(c.id)).length;
-
-      const filterChips = CATEGORIES.map(cat => {
-        const active = state.category === cat;
-        return `
-          <button
-            type="button"
-            data-cat="${esc(cat)}"
-            class="cat-chip shrink-0 px-3.5 py-2 rounded-xl text-[13px] font-semibold border transition active:scale-95 ${
-              active
-                ? 'bg-accent text-bg border-accent'
-                : 'bg-card text-sub border-line hover:text-ink'
-            }"
-          >
-            ${esc(cat)}
-          </button>
-        `;
-      }).join('');
-
-      main.innerHTML = `
-        ${renderCompactOnThisDay()}
-
-        <section aria-labelledby="cards-heading">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <div>
-              <h1 id="cards-heading" class="text-[17px] font-bold text-ink leading-tight">
-                Schede di approfondimento
-              </h1>
-              <div class="font-mono text-[11px] text-sub tabular-nums">
-                Lette: ${readCount}/${CARDS.length} · Mostrate: ${filteredCards.length}
+              <div class="filter-scroll" role="tablist" aria-label="Categorie">
+                ${CATEGORIES.map(
+                  (cat) => `
+                    <button
+                      type="button"
+                      class="chip ${state.category === cat ? "active" : ""}"
+                      data-action="set-category"
+                      data-category="${escapeAttr(cat)}"
+                    >
+                      ${escapeHtml(cat)}
+                    </button>`
+                ).join("")}
               </div>
             </div>
-            ${
-              readCount > 0
-                ? `<button
-                     id="btn-reset-read"
-                     type="button"
-                     class="px-2.5 py-1.5 rounded-lg bg-card border border-line text-[12px] font-medium text-sub hover:text-ink transition active:scale-95 shrink-0"
-                   >
-                     Reset lette
-                   </button>`
-                : ''
-            }
-          </div>
+            <div class="cards-stack">
+              ${
+                filteredTopics.length
+                  ? filteredTopics.map(renderTopicCard).join("")
+                  : `<div class="empty-state">Nessuna scheda corrisponde al filtro selezionato.</div>`
+              }
+            </div>
+          </section>`;
 
-          <!-- Ricerca rapida -->
-          <div class="relative mb-2">
-            <svg class="w-4 h-4 text-sub absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              id="search-input"
-              type="search"
-              value="${esc(state.search)}"
-              placeholder="Cerca tema o parola chiave..."
-              aria-label="Cerca nelle schede"
-              class="w-full bg-card border border-line rounded-xl pl-9 pr-9 py-2 text-ink placeholder:text-sub/70 focus:outline-none focus:border-accent"
-            />
-            ${
-              state.search
-                ? `<button
-                     id="btn-clear-search"
-                     type="button"
-                     aria-label="Svuota ricerca"
-                     class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-sub hover:text-ink flex items-center justify-center"
-                   >
-                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                       <line x1="18" y1="6" x2="6" y2="18"></line>
-                       <line x1="6" y1="6" x2="18" y2="18"></line>
-                     </svg>
-                   </button>`
-                : ''
-            }
-          </div>
+        const savedHtml = `
+          <section aria-labelledby="saved-heading">
+            <div class="section-head">
+              <h2 class="section-label" id="saved-heading">Salvati in locale</h2>
+              <span class="section-meta">${savedItems.length} elementi</span>
+            </div>
+            <div class="cards-stack">
+              ${
+                savedItems.length
+                  ? savedItems.map(renderTopicCard).join("")
+                  : `<div class="empty-state">Non hai ancora salvato nessuna scheda. Tocca l'icona segnalibro su una scheda per ritrovarla qui.</div>`
+              }
+            </div>
+          </section>`;
 
-          <!-- Filtri per categoria -->
-          <div role="group" aria-label="Filtra schede per categoria" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5 mb-3">
-            ${filterChips}
-          </div>
+        document.getElementById("app").innerHTML = `
+          <header class="topbar">
+            <div class="brand">
+              <h1 class="brand-title">ALMANAC</h1>
+              <span class="version-badge">v3.2</span>
+            </div>
+            <div class="topbar-right">
+              <button
+                type="button"
+                class="icon-toggle ${state.showArt ? "active" : ""}"
+                data-action="toggle-art"
+                aria-pressed="${state.showArt ? "true" : "false"}"
+                aria-label="Mostra o nascondi immagini"
+              >
+                ${svgIcon("image", 14)}
+                <span>${state.showArt ? "Immagini ON" : "Immagini OFF"}</span>
+              </button>
+              <span class="date-pill">${todayInfo.formatted}</span>
+            </div>
+          </header>
 
-          ${
-            !filteredCards.length
-              ? `<div class="bg-card border border-line rounded-2xl p-5 text-center">
-                   <p class="text-[14px] text-sub mb-3">
-                     Nessuna scheda corrisponde ai filtri selezionati.
-                   </p>
-                   <button
-                     id="btn-reset-filters"
-                     type="button"
-                     class="px-3.5 py-2 rounded-xl bg-surface border border-line text-[13px] font-semibold text-accent hover:border-accent transition"
-                   >
-                     Mostra tutte le schede
-                   </button>
-                 </div>`
-              : `<div class="space-y-3">
-                   ${filteredCards.map((card, idx) => renderTopicCard(card, idx)).join('')}
-                 </div>`
-          }
-        </section>
-      `;
+          <main>
+            ${state.tab === "feed" ? feedHtml : savedHtml}
+          </main>
 
-      bindCardActions(main);
+          <nav class="bottom-nav" aria-label="Navigazione principale">
+            <div class="bottom-nav-inner">
+              <button
+                type="button"
+                class="nav-btn ${state.tab === "feed" ? "active" : ""}"
+                data-action="set-tab"
+                data-tab="feed"
+              >
+                <span>Oggi &amp; Schede</span>
+              </button>
+              <button
+                type="button"
+                class="nav-btn ${state.tab === "saved" ? "active" : ""}"
+                data-action="set-tab"
+                data-tab="saved"
+              >
+                <span>Salvati</span>
+                <span class="nav-count">${savedItems.length}</span>
+              </button>
+            </div>
+          </nav>
+        `;
 
-      document.getElementById('btn-reset-read')?.addEventListener('click', resetReadCards);
-
-      document.getElementById('search-input')?.addEventListener('input', (e) => {
-        state.search = e.target.value;
-        saveState();
-        render();
-        const inputEl = document.getElementById('search-input');
-        if (inputEl) {
-          inputEl.focus();
-          const len = inputEl.value.length;
-          try { inputEl.setSelectionRange(len, len); } catch (_) {}
-        }
-      });
-
-      document.getElementById('btn-clear-search')?.addEventListener('click', () => {
-        state.search = '';
-        saveState();
-        render();
-      });
-
-      document.getElementById('btn-reset-filters')?.addEventListener('click', () => {
-        state.category = 'Tutte';
-        state.search = '';
-        saveState();
-        render();
-      });
-
-      main.querySelectorAll('.cat-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          const cat = chip.getAttribute('data-cat');
-          if (cat && cat !== state.category) {
-            state.category = cat;
+        const searchEl = document.getElementById("search-input");
+        if (searchEl) {
+          searchEl.addEventListener("input", (e) => {
+            const pos = e.target.selectionStart;
+            state.search = e.target.value;
             saveState();
             render();
-          }
-        });
-      });
-    }
-
-    function resolveSavedItem(id) {
-      const card = CARDS.find(c => c.id === id);
-      if (card) {
-        return { kind: 'card', card };
-      }
-
-      for (const [dateKey, ev] of Object.entries(SINGLE_EVENTS_BY_DATE)) {
-        if (ev.id === id) {
-          const [mStr, dStr] = dateKey.split('-');
-          const mObj = MONTHS[Number(mStr) - 1];
-          return {
-            kind: 'event',
-            event: ev,
-            dateLabel: mObj ? `${Number(dStr)} ${mObj.name}` : dateKey
-          };
+            const nextInput = document.getElementById("search-input");
+            if (nextInput) {
+              nextInput.focus();
+              if (typeof pos === "number") {
+                try {
+                  nextInput.setSelectionRange(pos, pos);
+                } catch (_) {}
+              }
+            }
+          });
         }
       }
 
-      for (const [mStr, baseEv] of Object.entries(SINGLE_FALLBACK_BY_MONTH)) {
-        const monthNum = Number(mStr);
-        const mObj = MONTHS[monthNum - 1];
-        if (!mObj) continue;
-        for (let d = 1; d <= mObj.days; d++) {
-          const candidateId = `${baseEv.id}-${monthNum}-${d}`;
-          if (candidateId === id) {
-            return {
-              kind: 'event',
-              event: { ...baseEv, id: candidateId },
-              dateLabel: `${d} ${mObj.name}`
-            };
-          }
-        }
-      }
-
-      return null;
-    }
-
-    function renderSavedView(main) {
-      const items = state.savedIds
-        .map(id => resolveSavedItem(id))
-        .filter(Boolean);
-
-      main.innerHTML = `
-        <section aria-labelledby="saved-heading">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <div class="font-mono text-[11px] uppercase tracking-wider text-accent">
-                Archivio locale · ${esc(APP_VERSION)}
-              </div>
-              <h1 id="saved-heading" class="text-[18px] font-bold text-ink">
-                Elementi salvati
-              </h1>
-            </div>
-            <span class="font-mono text-[12px] text-sub tabular-nums">${items.length}</span>
-          </div>
-
-          ${
-            !items.length
-              ? `<div class="bg-card border border-line rounded-2xl p-5 text-center">
-                   <p class="text-[14px] text-sub mb-3">
-                     Nessun elemento salvato su questo dispositivo. Tocca il segnalibro su una scheda o sull’evento del giorno.
-                   </p>
-                   <button
-                     id="btn-go-feed"
-                     type="button"
-                     class="px-4 py-2.5 rounded-xl bg-accent text-bg text-[14px] font-semibold active:scale-95 transition"
-                   >
-                     Vai al Feed
-                   </button>
-                 </div>`
-              : `<div class="space-y-3">
-                   ${items.map((entry, idx) => {
-                     if (entry.kind === 'card') {
-                       return renderTopicCard(entry.card, idx);
-                     }
-                     const ev = entry.event;
-                     return `
-                       <article
-                         style="animation-delay: ${Math.min(idx * 20, 140)}ms;"
-                         class="anim-card bg-card border border-line rounded-2xl p-3.5"
-                       >
-                         <div class="flex items-start justify-between gap-2.5">
-                           <div class="min-w-0">
-                             <div class="flex flex-wrap items-center gap-1.5 text-[12px] mb-1">
-                               <span class="font-semibold text-accent">${esc(entry.dateLabel)}</span>
-                               <span class="text-sub">·</span>
-                               <span class="font-mono text-ink tabular-nums">${esc(ev.year)}</span>
-                               <span class="font-mono text-sub tabular-nums">(${esc(formatYearsElapsed(ev.year))})</span>
-                             </div>
-                             <h3 class="text-[15.5px] font-semibold leading-snug text-ink">
-                               ${esc(ev.title)}
-                             </h3>
-                           </div>
-                           ${renderBookmarkBtn(ev.id)}
-                         </div>
-                         <p class="text-[14px] leading-[1.52] text-sub mt-2">
-                           ${esc(ev.detail)}
-                         </p>
-                         <div class="mt-2 pt-2 border-t border-line/80 text-[12.5px] space-y-1">
-                           <div><span class="font-mono text-[10.5px] uppercase text-sub mr-1">Prima:</span><span class="text-ink/90">${esc(ev.before)}</span></div>
-                           <div><span class="font-mono text-[10.5px] uppercase text-accent mr-1">Dopo:</span><span class="text-ink">${esc(ev.after)}</span></div>
-                         </div>
-                       </article>
-                     `;
-                   }).join('')}
-                 </div>`
-          }
-        </section>
-      `;
-
-      bindCardActions(main);
-
-      document.getElementById('btn-go-feed')?.addEventListener('click', () => {
-        state.view = 'feed';
-        saveState();
-        render();
-      });
-    }
-
-    function updateChrome() {
-      const today = getCurrentDeviceDate();
-      const mObj = MONTHS[today.month - 1];
-      const badge = document.getElementById('device-date-badge');
-      if (badge) {
-        badge.textContent = `${today.day} ${mObj.short} ${today.year}`;
-      }
-
-      const navFeed = document.getElementById('nav-feed');
-      const navSaved = document.getElementById('nav-saved');
-      const savedCountEl = document.getElementById('nav-saved-count');
-
-      if (navFeed) {
-        const active = state.view === 'feed';
-        navFeed.className = `py-2.5 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98] ${
-          active ? 'bg-accent text-bg' : 'text-sub hover:text-ink'
-        }`;
-      }
-
-      if (navSaved) {
-        const active = state.view === 'saved';
-        navSaved.className = `py-2.5 px-3 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98] ${
-          active ? 'bg-accent text-bg' : 'text-sub hover:text-ink'
-        }`;
-      }
-
-      if (savedCountEl) {
-        const validCount = state.savedIds.map(resolveSavedItem).filter(Boolean).length;
-        savedCountEl.textContent = String(validCount);
-        savedCountEl.className = `font-mono text-[12px] px-1.5 py-0.2 rounded-md tabular-nums ${
-          state.view === 'saved' ? 'bg-bg/20 text-bg' : 'bg-surface text-sub'
-        }`;
-      }
-    }
-
-    function render() {
-      try {
-        updateChrome();
-        const main = document.getElementById('main-content');
-        if (!main) return;
-        if (state.view === 'saved') {
-          renderSavedView(main);
-        } else {
-          renderFeedView(main);
-        }
-      } catch (err) {
-        const main = document.getElementById('main-content');
-        if (main) {
-          main.innerHTML = `
-            <div class="bg-card border border-line rounded-2xl p-4 text-[14px] text-sub">
-              Errore durante il rendering della vista. Ricarica la pagina.
-            </div>
-          `;
-        }
-      }
-    }
-
-    function bindNavigation() {
-      document.getElementById('nav-feed')?.addEventListener('click', () => {
-        if (state.view !== 'feed') {
-          state.view = 'feed';
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        if (action === "toggle-save") {
+          toggleSaved(btn.getAttribute("data-id"));
+        } else if (action === "toggle-read") {
+          toggleRead(btn.getAttribute("data-id"));
+        } else if (action === "next-curiosity") {
+          nextCuriosity();
+        } else if (action === "toggle-art") {
+          toggleShowArt();
+        } else if (action === "set-category") {
+          state.category = btn.getAttribute("data-category");
           saveState();
           render();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
-
-      document.getElementById('nav-saved')?.addEventListener('click', () => {
-        if (state.view !== 'saved') {
-          state.view = 'saved';
+        } else if (action === "clear-search") {
+          state.search = "";
           saveState();
           render();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === "set-tab") {
+          state.tab = btn.getAttribute("data-tab") === "saved" ? "saved" : "feed";
+          saveState();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          render();
         }
       });
-    }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      bindNavigation();
       render();
-    });
+    })();
   </script>
 </body>
 </html>
