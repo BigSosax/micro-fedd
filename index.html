@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v4.1</title>
+  <title>ALMANAC v4.2</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -721,8 +721,8 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_1_state";
-      const CURIOSITY_INTERVAL_MS = 18000;
+      const STORAGE_KEY = "almanac_v4_2_state";
+      const ROTATION_INTERVAL_MS = 1000 * 60 * 10;
 
       const ONLINE_TOPICS = [
         { query: "Effetto_Doppler", category: "Scienza" },
@@ -823,7 +823,6 @@
           savedIds: [],
           readIds: [],
           shownHistory: [],
-          curiosityOffset: freshSeed,
           remoteTodayByKey: {},
           remoteCuriosities: [],
           remoteCards: [],
@@ -841,7 +840,6 @@
             savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
             readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
             shownHistory: prevShown.slice(-80),
-            curiosityOffset: freshSeed,
             remoteTodayByKey:
               parsed.remoteTodayByKey && typeof parsed.remoteTodayByKey === "object"
                 ? parsed.remoteTodayByKey
@@ -856,7 +854,10 @@
       }
 
       let state = loadState();
-      let autoCuriosityTimer = null;
+      let rotationTimer = null;
+      let scrollDebounceTimer = null;
+      let visibleIds = new Set();
+      let activeFocusId = null;
 
       function saveState() {
         try {
@@ -897,6 +898,18 @@
         return Array.isArray(state.remoteCards) ? state.remoteCards : [];
       }
 
+      function isCardProtectedFromChange(id) {
+        if (!id) return false;
+        if (id === activeFocusId) return true;
+        if (visibleIds.has(id)) return true;
+        const el = document.querySelector(`[data-card-id="${CSS.escape(id)}"]`);
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        const margin = 120;
+        return rect.bottom > -margin && rect.top < vh + margin;
+      }
+
       function scoreUnseenForLoad(item) {
         if (!item || !item.id) return 0;
         const idx = state.shownHistory.lastIndexOf(item.id);
@@ -910,6 +923,31 @@
         const shift = ((seed % list.length) + list.length) % list.length;
         const rotated = [...list.slice(shift), ...list.slice(0, shift)];
         return rotated.sort((a, b) => scoreUnseenForLoad(a) - scoreUnseenForLoad(b));
+      }
+
+      function mergePreservingViewed(previousList, nextOrderedList) {
+        if (!Array.isArray(nextOrderedList) || !nextOrderedList.length) return [];
+        if (!Array.isArray(previousList) || !previousList.length) return nextOrderedList;
+
+        const nextById = new Map(nextOrderedList.map((item) => [item.id, item]));
+        const result = new Array(nextOrderedList.length).fill(null);
+        const usedIds = new Set();
+
+        previousList.forEach((prevItem, idx) => {
+          if (idx < result.length && prevItem && isCardProtectedFromChange(prevItem.id) && nextById.has(prevItem.id)) {
+            result[idx] = nextById.get(prevItem.id);
+            usedIds.add(prevItem.id);
+          }
+        });
+
+        const remaining = nextOrderedList.filter((item) => !usedIds.has(item.id));
+        let remIdx = 0;
+        for (let i = 0; i < result.length; i++) {
+          if (!result[i] && remIdx < remaining.length) {
+            result[i] = remaining[remIdx++];
+          }
+        }
+        return result.filter(Boolean);
       }
 
       function recordShown(id) {
@@ -1020,21 +1058,31 @@
         return { key, year, monthNum, dayNum, formatted };
       }
 
-      function getTodayInfo() {
-        const { key, year, monthNum, dayNum, formatted } = getDateKeyAndParts();
+      let currentDisplayedTodayEvent = null;
+      let currentDisplayedCuriosity = null;
+      let currentDisplayedTopics = [];
+
+      function buildTodayEventItem(todayInfo) {
+        const { key, year, monthNum, dayNum } = todayInfo;
         const cached = state.remoteTodayByKey[key];
         const list = cached && Array.isArray(cached.events) ? cached.events : [];
+        if (!list.length) return null;
 
-        if (!list.length) {
-          return {
-            key,
-            monthNum,
-            dayNum,
-            formatted,
-            year,
-            sourceLabel: "Online",
-            event: null
-          };
+        if (currentDisplayedTodayEvent && isCardProtectedFromChange(currentDisplayedTodayEvent.id)) {
+          const stillExists = list.find((item) => item.id === currentDisplayedTodayEvent.id);
+          if (stillExists) {
+            const evYear = typeof stillExists.year === "number" ? stillExists.year : year;
+            const yearsAgo = Math.max(1, year - evYear);
+            const ba = buildDynamicBeforeAfter(evYear, stillExists.title, stillExists.fact, dayNum, monthNum, 5);
+            return {
+              ...stillExists,
+              year: evYear,
+              yearsAgo,
+              fact: formatCompleteExcerpt(stillExists.fact, 240),
+              before: ba.before,
+              after: ba.after
+            };
+          }
         }
 
         const ordered = orderForFreshLoad(list, state.sessionSeed);
@@ -1042,24 +1090,56 @@
         const evYear = typeof chosen.year === "number" ? chosen.year : year;
         const yearsAgo = Math.max(1, year - evYear);
         const ba = buildDynamicBeforeAfter(evYear, chosen.title, chosen.fact, dayNum, monthNum, 5);
-        const cleanFact = formatCompleteExcerpt(chosen.fact, 240);
-
         return {
-          key,
-          monthNum,
-          dayNum,
-          formatted,
-          year,
-          sourceLabel: "Wikipedia",
-          event: {
-            ...chosen,
-            year: evYear,
-            yearsAgo,
-            fact: cleanFact,
-            before: ba.before,
-            after: ba.after
-          }
+          ...chosen,
+          year: evYear,
+          yearsAgo,
+          fact: formatCompleteExcerpt(chosen.fact, 240),
+          before: ba.before,
+          after: ba.after
         };
+      }
+
+      function buildActiveCuriosityItem() {
+        const pool = getCuriosityPool();
+        if (!pool.length) return { item: null, index: 0, total: 0 };
+
+        if (currentDisplayedCuriosity && isCardProtectedFromChange(currentDisplayedCuriosity.id)) {
+          const existingIdx = pool.findIndex((c) => c.id === currentDisplayedCuriosity.id);
+          if (existingIdx !== -1) {
+            return {
+              item: pool[existingIdx],
+              index: existingIdx,
+              total: pool.length
+            };
+          }
+        }
+
+        const ordered = orderForFreshLoad(pool, state.sessionSeed);
+        const chosen = ordered[0];
+        const rawIdx = Math.max(0, pool.findIndex((c) => c.id === chosen.id));
+        return {
+          item: chosen,
+          index: rawIdx,
+          total: pool.length
+        };
+      }
+
+      function buildTopicsList(excludedTopicKey) {
+        const q = state.search.trim().toLowerCase();
+        const base = getCardsPool().filter((card) => {
+          if (excludedTopicKey && card.topicKey === excludedTopicKey) {
+            return false;
+          }
+          const catOk = state.category === "Tutte" || card.category === state.category;
+          if (!catOk) return false;
+          if (!q) return true;
+          const haystack = `${card.category} ${card.title} ${card.fact} ${card.detail} ${card.whyToday}`.toLowerCase();
+          return haystack.includes(q);
+        });
+
+        const freshOrdered = orderForFreshLoad(base, state.sessionSeed + 7);
+        return mergePreservingViewed(currentDisplayedTopics, freshOrdered);
       }
 
       function mapWikiPageToCard(page, category, index) {
@@ -1249,53 +1329,58 @@
         render();
       }
 
-      function getActiveCuriosity() {
-        const ordered = orderForFreshLoad(getCuriosityPool(), state.sessionSeed);
-        if (!ordered.length) return { item: null, index: 0, total: 0 };
-        const safeIndex = ((state.curiosityOffset % ordered.length) + ordered.length) % ordered.length;
-        return {
-          item: ordered[safeIndex],
-          index: safeIndex,
-          total: ordered.length
-        };
-      }
-
-      function advanceCuriosityAutomatically() {
-        const ordered = orderForFreshLoad(getCuriosityPool(), state.sessionSeed);
-        if (ordered.length <= 1) return;
-        state.curiosityOffset = (state.curiosityOffset + 1) % ordered.length;
+      function triggerTenMinuteRotation() {
+        state.sessionSeed = (state.sessionSeed + 1 + randomSeed()) % 1000000;
         render();
+        fetchDynamicFeedItems();
       }
 
-      function startAutoCuriosityCycle() {
-        if (autoCuriosityTimer) {
-          clearInterval(autoCuriosityTimer);
+      function startTenMinuteCycle() {
+        if (rotationTimer) {
+          clearInterval(rotationTimer);
         }
-        autoCuriosityTimer = setInterval(() => {
-          if (state.tab === "feed" && !document.hidden) {
-            advanceCuriosityAutomatically();
+        rotationTimer = setInterval(() => {
+          if (!document.hidden) {
+            triggerTenMinuteRotation();
           }
-        }, CURIOSITY_INTERVAL_MS);
+        }, ROTATION_INTERVAL_MS);
       }
 
-      function getRotatedTopics(excludedTopicKey) {
-        const q = state.search.trim().toLowerCase();
-        const base = getCardsPool().filter((card) => {
-          if (excludedTopicKey && card.topicKey === excludedTopicKey) {
-            return false;
-          }
-          const catOk = state.category === "Tutte" || card.category === state.category;
-          if (!catOk) return false;
-          if (!q) return true;
-          const haystack = `${card.category} ${card.title} ${card.fact} ${card.detail} ${card.whyToday}`.toLowerCase();
-          return haystack.includes(q);
+      let cardObserver = null;
+
+      function setupVisibilityObserver() {
+        if (cardObserver) {
+          cardObserver.disconnect();
+        }
+        if (!("IntersectionObserver" in window)) return;
+
+        cardObserver = new IntersectionObserver(
+          (entries) => {
+            let changed = false;
+            entries.forEach((entry) => {
+              const id = entry.target.getAttribute("data-card-id");
+              if (!id) return;
+              if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+                if (!visibleIds.has(id)) {
+                  visibleIds.add(id);
+                  recordShown(id);
+                  changed = true;
+                }
+              } else {
+                visibleIds.delete(id);
+              }
+            });
+            if (changed) saveState();
+          },
+          { threshold: [0, 0.15, 0.5] }
+        );
+
+        document.querySelectorAll("[data-card-id]").forEach((el) => {
+          cardObserver.observe(el);
         });
-
-        return orderForFreshLoad(base, state.sessionSeed + 7);
       }
 
-      function renderTodayCard(todayInfo) {
-        const ev = todayInfo.event;
+      function renderTodayCard(todayInfo, ev) {
         if (!ev) {
           return `
             <section class="zone-block" aria-labelledby="today-heading">
@@ -1327,7 +1412,7 @@
               <span class="section-meta">${todayInfo.formatted} · ${todayInfo.sourceLabel}</span>
             </div>
             <div class="gemini-glow-wrap">
-              <article class="card ${isRead ? "is-read" : ""}">
+              <article class="card ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(ev.id)}">
                 <div class="card-top">
                   <div class="tag-row">
                     <span class="tag warm">${svgIcon("calendar", 12)} ${ev.year}</span>
@@ -1399,9 +1484,9 @@
                 <span class="zone-dot curiosity" aria-hidden="true"></span>
                 <h2 class="section-label" id="curiosity-heading">Curiosità a caso</h2>
               </div>
-              <span class="section-meta">Auto · ${activeCur.index + 1}/${activeCur.total}</span>
+              <span class="section-meta">10m · ${activeCur.index + 1}/${activeCur.total}</span>
             </div>
-            <article class="card is-curiosity ${isRead ? "is-read" : ""}">
+            <article class="card is-curiosity ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(cur.id)}">
               <div class="card-top">
                 <div class="tag-row">
                   <span class="tag violet">${svgIcon("spark", 12)} Curiosità</span>
@@ -1444,7 +1529,7 @@
         const isRead = state.readIds.includes(card.id);
 
         return `
-          <article class="card ${isRead ? "is-read" : ""}">
+          <article class="card ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(card.id)}">
             <div class="card-top">
               <div class="tag-row">
                 <span class="tag">${escapeHtml(card.category)}</span>
@@ -1492,7 +1577,7 @@
         );
 
         const allItems = [
-          ...(todayInfo.event ? [todayInfo.event] : []),
+          ...(currentDisplayedTodayEvent ? [currentDisplayedTodayEvent] : []),
           ...cachedEvents,
           ...getCuriosityPool().map((cur) => ({
             id: cur.id,
@@ -1560,19 +1645,26 @@
       }
 
       function render() {
-        const todayInfo = getTodayInfo();
-        const activeCur = getActiveCuriosity();
+        const todayInfo = getDateKeyAndParts();
+        const todayEv = buildTodayEventItem(todayInfo);
+        currentDisplayedTodayEvent = todayEv;
+
+        const activeCur = buildActiveCuriosityItem();
+        currentDisplayedCuriosity = activeCur.item;
+
         const excludedTopicKey = activeCur.item && activeCur.item.topicKey ? activeCur.item.topicKey : "";
-        const filteredTopics = getRotatedTopics(excludedTopicKey);
+        const filteredTopics = buildTopicsList(excludedTopicKey);
+        currentDisplayedTopics = filteredTopics;
+
         const savedItems = getSavedItems(todayInfo);
 
-        if (todayInfo.event) recordShown(todayInfo.event.id);
+        if (todayEv) recordShown(todayEv.id);
         if (activeCur.item) recordShown(activeCur.item.id);
-        filteredTopics.slice(0, 3).forEach((c) => recordShown(c.id));
+        filteredTopics.slice(0, 2).forEach((c) => recordShown(c.id));
         saveState();
 
         const feedHtml = `
-          ${renderTodayCard(todayInfo)}
+          ${renderTodayCard(todayInfo, todayEv)}
           ${renderCuriosityCard(activeCur)}
           <section class="zone-block" aria-labelledby="topics-heading">
             <div class="section-head">
@@ -1645,7 +1737,7 @@
             <div class="brand">
               <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v4.1</span>
+              <span class="version-badge">v4.2</span>
             </div>
             <div class="topbar-right">
               <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
@@ -1682,6 +1774,7 @@
         `;
 
         bindMediaFallbacks();
+        setupVisibilityObserver();
 
         const searchEl = document.getElementById("search-input");
         if (searchEl) {
@@ -1702,6 +1795,23 @@
           });
         }
       }
+
+      document.addEventListener("pointerdown", (e) => {
+        const card = e.target.closest("[data-card-id]");
+        activeFocusId = card ? card.getAttribute("data-card-id") : null;
+      });
+
+      document.addEventListener(
+        "scroll",
+        () => {
+          if (scrollDebounceTimer) clearTimeout(scrollDebounceTimer);
+          scrollDebounceTimer = setTimeout(() => {
+            activeFocusId = null;
+            setupVisibilityObserver();
+          }, 150);
+        },
+        { passive: true }
+      );
 
       document.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-action]");
@@ -1728,7 +1838,7 @@
       });
 
       render();
-      startAutoCuriosityCycle();
+      startTenMinuteCycle();
       fetchDynamicFeedItems();
     })();
   </script>
