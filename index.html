@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v4.3</title>
+  <title>ALMANAC v4.4</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -497,6 +497,23 @@
       height: 100%;
     }
 
+    .media-fallback-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .retry-img-btn {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
     .media-source-link {
       color: var(--accent);
       text-decoration: none;
@@ -757,8 +774,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_3_state";
+      const STORAGE_KEY = "almanac_v4_4_state";
       const ROTATION_INTERVAL_MS = 1000 * 60 * 10;
+      const IMAGE_TIMEOUT_MS = 8000;
 
       const ONLINE_TOPICS = [
         { query: "Effetto_Doppler", category: "Scienza" },
@@ -850,6 +868,16 @@
         return normalizeSentence(safeSlice);
       }
 
+      function sanitizeImageUrl(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== "string") return null;
+        const trimmed = rawUrl.trim();
+        if (!trimmed) return null;
+        if (trimmed.startsWith("http://")) {
+          return "https://" + trimmed.slice(7);
+        }
+        return trimmed.startsWith("https://") ? trimmed : null;
+      }
+
       function loadState() {
         const freshSeed = randomSeed();
         const fallback = {
@@ -894,6 +922,7 @@
       let scrollDebounceTimer = null;
       let visibleIds = new Set();
       let activeFocusId = null;
+      let isFetching = false;
 
       function saveState() {
         try {
@@ -934,16 +963,20 @@
         return Array.isArray(state.remoteCards) ? state.remoteCards : [];
       }
 
-      function isCardProtectedFromChange(id) {
-        if (!id) return false;
-        if (id === activeFocusId) return true;
-        if (visibleIds.has(id)) return true;
-        const el = document.querySelector(`[data-card-id="${CSS.escape(id)}"]`);
+      function isCardInViewport(el) {
         if (!el) return false;
         const rect = el.getBoundingClientRect();
         const vh = window.innerHeight || document.documentElement.clientHeight || 800;
         const margin = 120;
         return rect.bottom > -margin && rect.top < vh + margin;
+      }
+
+      function isCardProtectedFromChange(id) {
+        if (!id) return false;
+        if (id === activeFocusId) return true;
+        if (visibleIds.has(id)) return true;
+        const el = document.querySelector(`[data-card-id="${CSS.escape(id)}"]`);
+        return isCardInViewport(el);
       }
 
       function scoreUnseenForLoad(item) {
@@ -1048,31 +1081,37 @@
       }
 
       function renderMedia(media) {
-        if (!media || !media.src) return "";
+        const safeSrc = media ? sanitizeImageUrl(media.src) : null;
+        if (!safeSrc) return "";
+        const safeSourceUrl = media.sourceUrl ? sanitizeImageUrl(media.sourceUrl) : null;
+
         return `
           <div class="media-box">
-            <div class="media-frame is-loading" data-media-frame>
+            <div class="media-frame is-loading" data-media-frame data-src="${escapeAttr(safeSrc)}">
               <img
-                src="${escapeAttr(media.src)}"
+                src="${escapeAttr(safeSrc)}"
                 alt="${escapeAttr(media.alt || media.caption)}"
-                loading="lazy"
                 decoding="async"
+                referrerpolicy="no-referrer"
                 data-media-img
               />
               <div class="media-fallback">
-                <span>Immagine non caricata in questa sessione.</span>
-                ${
-                  media.sourceUrl
-                    ? `<a class="media-source-link" href="${escapeAttr(media.sourceUrl)}" target="_blank" rel="noopener noreferrer">Apri fonte</a>`
-                    : ""
-                }
+                <span>Immagine non disponibile al momento.</span>
+                <span class="media-fallback-actions">
+                  <button type="button" class="retry-img-btn" data-action="retry-img">Riprova</button>
+                  ${
+                    safeSourceUrl
+                      ? `<a class="media-source-link" href="${escapeAttr(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">Fonte</a>`
+                      : ""
+                  }
+                </span>
               </div>
             </div>
             <div class="media-caption">
               <span>${escapeHtml(media.caption)}</span>
               ${
-                media.sourceUrl
-                  ? `<a href="${escapeAttr(media.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(media.credit || "Fonte")}</a>`
+                safeSourceUrl
+                  ? `<a href="${escapeAttr(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(media.credit || "Fonte")}</a>`
                   : `<span>${escapeHtml(media.credit || "Fonte")}</span>`
               }
             </div>
@@ -1091,7 +1130,7 @@
           day: "numeric",
           month: "short"
         });
-        return { key, year, monthNum, dayNum, formatted };
+        return { key, year, monthNum, dayNum, formatted, sourceLabel: "Wikipedia" };
       }
 
       let currentDisplayedTodayEvent = null;
@@ -1184,10 +1223,10 @@
         if (!title || !extract || extract.length < 40) return null;
 
         const cleanExtract = formatCompleteExcerpt(extract, 240);
-        const thumb = page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null;
+        const thumb = sanitizeImageUrl(page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null);
         const pageUrl =
           page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page
-            ? page.content_urls.desktop.page
+            ? sanitizeImageUrl(page.content_urls.desktop.page)
             : "https://it.wikipedia.org";
         const slugId = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 28);
         const topicKey = `${category.toLowerCase()}-${slugId}`;
@@ -1218,10 +1257,10 @@
         if (!title || !extract || extract.length < 40) return null;
 
         const cleanText = formatCompleteExcerpt(extract, 230);
-        const thumb = page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null;
+        const thumb = sanitizeImageUrl(page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null);
         const pageUrl =
           page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page
-            ? page.content_urls.desktop.page
+            ? sanitizeImageUrl(page.content_urls.desktop.page)
             : "https://it.wikipedia.org";
         const slugId = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 28);
         const topicKey = `${category.toLowerCase()}-${slugId}`;
@@ -1245,6 +1284,9 @@
       }
 
       async function fetchDynamicFeedItems() {
+        if (isFetching) return;
+        isFetching = true;
+
         const { key, monthNum, dayNum } = getDateKeyAndParts();
         const tasks = [];
 
@@ -1264,10 +1306,12 @@
               .slice(0, 16)
               .map((item, idx) => {
                 const firstPage = Array.isArray(item.pages) && item.pages.length ? item.pages[0] : null;
-                const thumb = firstPage && firstPage.thumbnail && firstPage.thumbnail.source ? firstPage.thumbnail.source : null;
+                const thumb = sanitizeImageUrl(
+                  firstPage && firstPage.thumbnail && firstPage.thumbnail.source ? firstPage.thumbnail.source : null
+                );
                 const pageUrl =
                   firstPage && firstPage.content_urls && firstPage.content_urls.desktop && firstPage.content_urls.desktop.page
-                    ? firstPage.content_urls.desktop.page
+                    ? sanitizeImageUrl(firstPage.content_urls.desktop.page)
                     : "https://it.wikipedia.org";
                 const shortTitle =
                   firstPage && firstPage.titles && firstPage.titles.normalized
@@ -1310,22 +1354,29 @@
             const fetchedCards = [];
             const fetchedCuriosities = [];
 
-            for (let i = 0; i < rotatedSeeds.length; i++) {
-              const seed = rotatedSeeds[i];
-              const res = await fetch(
-                `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(seed.query)}`,
-                {
-                  headers: { Accept: "application/json" },
-                  cache: "no-store"
-                }
-              );
-              if (!res.ok) continue;
-              const page = await res.json();
-              const cardItem = mapWikiPageToCard(page, seed.category, i);
+            const pageResults = await Promise.allSettled(
+              rotatedSeeds.map(async (seed, i) => {
+                const res = await fetch(
+                  `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(seed.query)}`,
+                  {
+                    headers: { Accept: "application/json" },
+                    cache: "no-store"
+                  }
+                );
+                if (!res.ok) return null;
+                const page = await res.json();
+                return { page, seed, index: i };
+              })
+            );
+
+            pageResults.forEach((entry) => {
+              if (entry.status !== "fulfilled" || !entry.value) return;
+              const { page, seed, index } = entry.value;
+              const cardItem = mapWikiPageToCard(page, seed.category, index);
               if (cardItem) fetchedCards.push(cardItem);
               const curItem = mapWikiPageToCuriosity(page, seed.category);
               if (curItem) fetchedCuriosities.push(curItem);
-            }
+            });
 
             if (fetchedCards.length > 0) {
               state.remoteCards = fetchedCards;
@@ -1340,11 +1391,14 @@
           await Promise.allSettled(tasks);
           saveState();
           render();
-        } catch (_) {}
+        } finally {
+          isFetching = false;
+        }
       }
 
       function toggleSaved(id) {
         if (!id) return;
+        activeFocusId = id;
         if (state.savedIds.includes(id)) {
           state.savedIds = state.savedIds.filter((item) => item !== id);
         } else {
@@ -1356,6 +1410,7 @@
 
       function toggleRead(id) {
         if (!id) return;
+        activeFocusId = id;
         if (state.readIds.includes(id)) {
           state.readIds = state.readIds.filter((item) => item !== id);
         } else {
@@ -1384,10 +1439,29 @@
 
       let cardObserver = null;
 
+      function syncViewportVisibleIds() {
+        const nextVisible = new Set();
+        let changed = false;
+        document.querySelectorAll("[data-card-id]").forEach((el) => {
+          const id = el.getAttribute("data-card-id");
+          if (!id) return;
+          if (isCardInViewport(el)) {
+            nextVisible.add(id);
+            if (!visibleIds.has(id)) {
+              recordShown(id);
+              changed = true;
+            }
+          }
+        });
+        visibleIds = nextVisible;
+        if (changed) saveState();
+      }
+
       function setupVisibilityObserver() {
         if (cardObserver) {
           cardObserver.disconnect();
         }
+        syncViewportVisibleIds();
         if (!("IntersectionObserver" in window)) return;
 
         cardObserver = new IntersectionObserver(
@@ -1607,7 +1681,7 @@
           </article>`;
       }
 
-      function getSavedItems(todayInfo) {
+      function getSavedItems() {
         const cachedEvents = Object.values(state.remoteTodayByKey || {}).flatMap((entry) =>
           entry && Array.isArray(entry.events) ? entry.events : []
         );
@@ -1647,37 +1721,101 @@
           .filter(Boolean);
       }
 
-      function bindMediaFallbacks() {
-        document.querySelectorAll("[data-media-img]").forEach((img) => {
-          const frame = img.closest("[data-media-frame]");
-          if (!frame) return;
+      function attachImageLoadHandler(frame, img) {
+        if (!frame || !img) return;
+        let settled = false;
 
-          if (img.complete && img.naturalWidth > 0) {
-            frame.classList.remove("is-loading");
-            frame.classList.add("is-ready");
-            return;
+        const markReady = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timerId);
+          frame.classList.remove("is-loading", "is-broken");
+          frame.classList.add("is-ready");
+        };
+
+        const markBroken = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timerId);
+          frame.classList.remove("is-loading", "is-ready");
+          frame.classList.add("is-broken");
+        };
+
+        const timerId = setTimeout(() => {
+          if (!img.complete || img.naturalWidth === 0) {
+            markBroken();
+          } else {
+            markReady();
           }
+        }, IMAGE_TIMEOUT_MS);
 
+        if (img.complete) {
+          if (img.naturalWidth > 0) {
+            markReady();
+          } else {
+            markBroken();
+          }
+          return;
+        }
+
+        img.addEventListener("load", markReady, { once: true });
+        img.addEventListener("error", markBroken, { once: true });
+      }
+
+      function bindMediaFallbacks() {
+        document.querySelectorAll("[data-media-frame]").forEach((frame) => {
+          const img = frame.querySelector("[data-media-img]");
+          if (!img) return;
+          frame.classList.remove("is-ready", "is-broken");
           frame.classList.add("is-loading");
-
-          img.addEventListener(
-            "load",
-            () => {
-              frame.classList.remove("is-loading");
-              frame.classList.add("is-ready");
-            },
-            { once: true }
-          );
-
-          img.addEventListener(
-            "error",
-            () => {
-              frame.classList.remove("is-loading", "is-ready");
-              frame.classList.add("is-broken");
-            },
-            { once: true }
-          );
+          attachImageLoadHandler(frame, img);
         });
+      }
+
+      function retryImage(btn) {
+        const frame = btn ? btn.closest("[data-media-frame]") : null;
+        if (!frame) return;
+        const baseSrc = frame.getAttribute("data-src");
+        if (!baseSrc) return;
+        const img = frame.querySelector("[data-media-img]");
+        if (!img) return;
+
+        frame.classList.remove("is-ready", "is-broken");
+        frame.classList.add("is-loading");
+        const sep = baseSrc.includes("?") ? "&" : "?";
+        img.src = `${baseSrc}${sep}retry=${Date.now()}`;
+        attachImageLoadHandler(frame, img);
+      }
+
+      function renderTopicsStackHtml(filteredTopics) {
+        if (!filteredTopics.length) {
+          return `<div class="empty-state">${
+            getCardsPool().length
+              ? "Nessuna scheda corrisponde al filtro selezionato."
+              : "Caricamento schede aggiornate dalla rete..."
+          }</div>`;
+        }
+        return filteredTopics.map(renderTopicCard).join("");
+      }
+
+      function updateTopicsOnly() {
+        const excludedTopicKey =
+          currentDisplayedCuriosity && currentDisplayedCuriosity.topicKey
+            ? currentDisplayedCuriosity.topicKey
+            : "";
+        const filteredTopics = buildTopicsList(excludedTopicKey);
+        currentDisplayedTopics = filteredTopics;
+
+        const stackEl = document.getElementById("topics-cards-stack");
+        const countEl = document.getElementById("topics-count-meta");
+        if (stackEl) {
+          stackEl.innerHTML = renderTopicsStackHtml(filteredTopics);
+        }
+        if (countEl) {
+          countEl.textContent = `${filteredTopics.length} schede`;
+        }
+        bindMediaFallbacks();
+        setupVisibilityObserver();
       }
 
       function render() {
@@ -1692,7 +1830,7 @@
         const filteredTopics = buildTopicsList(excludedTopicKey);
         currentDisplayedTopics = filteredTopics;
 
-        const savedItems = getSavedItems(todayInfo);
+        const savedItems = getSavedItems();
 
         if (todayEv) recordShown(todayEv.id);
         if (activeCur.item) recordShown(activeCur.item.id);
@@ -1708,7 +1846,7 @@
                 <span class="zone-dot topics" aria-hidden="true"></span>
                 <h2 class="section-label" id="topics-heading">Approfondimenti</h2>
               </div>
-              <span class="section-meta">${filteredTopics.length} schede</span>
+              <span class="section-meta" id="topics-count-meta">${filteredTopics.length} schede</span>
             </div>
             <div class="controls-box">
               <div class="search-wrap">
@@ -1741,12 +1879,8 @@
                 ).join("")}
               </div>
             </div>
-            <div class="cards-stack">
-              ${
-                filteredTopics.length
-                  ? filteredTopics.map(renderTopicCard).join("")
-                  : `<div class="empty-state">${getCardsPool().length ? "Nessuna scheda corrisponde al filtro selezionato." : "Caricamento schede aggiornate dalla rete..."}</div>`
-              }
+            <div class="cards-stack" id="topics-cards-stack">
+              ${renderTopicsStackHtml(filteredTopics)}
             </div>
           </section>`;
 
@@ -1773,7 +1907,7 @@
             <div class="brand">
               <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v4.3</span>
+              <span class="version-badge">v4.4</span>
             </div>
             <div class="topbar-right">
               <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
@@ -1815,26 +1949,20 @@
         const searchEl = document.getElementById("search-input");
         if (searchEl) {
           searchEl.addEventListener("input", (e) => {
-            const pos = e.target.selectionStart;
             state.search = e.target.value;
             saveState();
-            render();
-            const nextInput = document.getElementById("search-input");
-            if (nextInput) {
-              nextInput.focus();
-              if (typeof pos === "number") {
-                try {
-                  nextInput.setSelectionRange(pos, pos);
-                } catch (_) {}
-              }
-            }
+            updateTopicsOnly();
           });
         }
       }
 
       document.addEventListener("pointerdown", (e) => {
         const card = e.target.closest("[data-card-id]");
-        activeFocusId = card ? card.getAttribute("data-card-id") : null;
+        if (card) {
+          activeFocusId = card.getAttribute("data-card-id");
+        } else if (!e.target.closest("[data-action]")) {
+          activeFocusId = null;
+        }
       });
 
       document.addEventListener(
@@ -1857,16 +1985,25 @@
           toggleSaved(btn.getAttribute("data-id"));
         } else if (action === "toggle-read") {
           toggleRead(btn.getAttribute("data-id"));
+        } else if (action === "retry-img") {
+          retryImage(btn);
         } else if (action === "set-category") {
           state.category = btn.getAttribute("data-category");
           saveState();
-          render();
+          updateTopicsOnly();
+          document.querySelectorAll(".chip").forEach((chip) => {
+            chip.classList.toggle("active", chip.getAttribute("data-category") === state.category);
+          });
         } else if (action === "clear-search") {
           state.search = "";
           saveState();
-          render();
+          const inputEl = document.getElementById("search-input");
+          if (inputEl) inputEl.value = "";
+          btn.remove();
+          updateTopicsOnly();
         } else if (action === "set-tab") {
           state.tab = btn.getAttribute("data-tab") === "saved" ? "saved" : "feed";
+          activeFocusId = null;
           saveState();
           window.scrollTo({ top: 0, behavior: "smooth" });
           render();
