@@ -862,8 +862,8 @@
       margin: 0 auto;
       padding: 0 12px;
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr 1fr;
-      gap: 7px;
+      grid-template-columns: 1fr 1fr 1.05fr;
+      gap: 8px;
     }
 
     .nav-btn {
@@ -874,15 +874,13 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      font-size: 0.78rem;
+      font-size: 0.8125rem;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
@@ -893,7 +891,7 @@
     }
 
     .nav-count {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       padding: 1px 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
@@ -1010,12 +1008,12 @@
       };
 
       const WORLD_NEWS_QUERIES = [
-        "geopolitica",
-        "economia globale",
-        "energia",
-        "tecnologia",
-        "relazioni internazionali",
-        "clima"
+        "world",
+        "economy",
+        "energy",
+        "technology",
+        "geopolitics",
+        "climate"
       ];
 
       const CATEGORIES = ["Tutte", "Scienza", "Storia", "Geografia", "Geopolitica"];
@@ -1236,6 +1234,7 @@
       let visibleIds = new Set();
       let isFetching = false;
       let isFetchingNews = false;
+      let lastNewsError = "";
       let isExpandingStream = false;
       let visibleLimit = PAGE_STEP;
       const searchCursorByCategory = {
@@ -1783,89 +1782,166 @@
           const tb = Date.parse(b.publishedAt || "") || 0;
           return tb - ta;
         });
-        state.remoteNews = merged.slice(0, 45);
+        state.remoteNews = merged.slice(0, 50);
         state.newsFetchedAt = Date.now();
+      }
+
+      function parseGdeltSeendate(rawSeendate) {
+        const s = String(rawSeendate || "").trim();
+        const match = s.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
+        if (!match) return "";
+        return `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6]}Z`;
+      }
+
+      async function fetchGdeltArticles(queryTerm) {
+        const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(
+          queryTerm
+        )}&mode=ArtList&maxrecords=12&format=json`;
+        const res = await fetch(url, {
+          headers: { Accept: "application/json" },
+          cache: "no-store"
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        if (!data || !Array.isArray(data.articles)) return [];
+
+        return data.articles
+          .filter((art) => art && art.title && art.url)
+          .map((art) => {
+            const cleanTitle = stripHtmlTags(art.title).replace(/\s+/g, " ").trim();
+            const sourceName = art.domain ? String(art.domain).replace(/^www\./, "") : "GDELT";
+            const safeUrl = sanitizeHttpUrl(art.url);
+            const safeThumb = sanitizeImageUrl(art.socialimage);
+            const isoDate = parseGdeltSeendate(art.seendate);
+            const summary = formatCompleteExcerpt(
+              `Dispaccio internazionale (${queryTerm}) da ${sourceName}: ${cleanTitle}.`,
+              210
+            );
+            const id = `news-${fnv1aHash(`${cleanTitle}|${safeUrl || sourceName}`)}`;
+
+            return {
+              id,
+              category: "Mondo",
+              topicLabel: queryTerm.charAt(0).toUpperCase() + queryTerm.slice(1),
+              sourceName,
+              url: safeUrl,
+              publishedAt: isoDate,
+              title: cleanTitle,
+              fact: summary,
+              extendedFact: "",
+              detail: `Aggiornamento reale · Fonte: ${sourceName}`,
+              whyToday: `Seguire gli sviluppi su "${queryTerm}" aiuta a comprendere come eventi globali incidano su mercati, istituzioni e vita quotidiana.`,
+              media: safeThumb
+                ? {
+                    src: safeThumb,
+                    sourceUrl: safeUrl,
+                    alt: cleanTitle,
+                    caption: cleanTitle,
+                    credit: sourceName
+                  }
+                : null
+            };
+          });
+      }
+
+      async function fetchWikiCurrentEventsFallback() {
+        const { year, monthNum, dayNum } = getDateKeyAndParts();
+        const url = `https://it.wikipedia.org/api/rest_v1/feed/onthisday/selected/${monthNum}/${dayNum}`;
+        const res = await fetch(url, {
+          headers: { Accept: "application/json" },
+          cache: "no-store"
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        const rawList = Array.isArray(data && data.selected) ? data.selected : [];
+        return rawList
+          .filter((item) => item && typeof item.text === "string" && item.text.trim())
+          .slice(0, 10)
+          .map((item, idx) => {
+            const firstPage = Array.isArray(item.pages) && item.pages.length ? item.pages[0] : null;
+            const title =
+              firstPage && firstPage.titles && firstPage.titles.normalized
+                ? String(firstPage.titles.normalized).trim()
+                : `Cronaca del ${dayNum}/${monthNum}/${year}`;
+            const safeUrl =
+              firstPage && firstPage.content_urls && firstPage.content_urls.desktop && firstPage.content_urls.desktop.page
+                ? sanitizeHttpUrl(firstPage.content_urls.desktop.page)
+                : "https://it.wikipedia.org";
+            const safeThumb = sanitizeImageUrl(
+              firstPage && firstPage.thumbnail && firstPage.thumbnail.source ? firstPage.thumbnail.source : null
+            );
+            const fact = formatCompleteExcerpt(item.text, 210);
+            const id = `news-wiki-${fnv1aHash(`${title}|${idx}|${fact}`)}`;
+            return {
+              id,
+              category: "Mondo",
+              topicLabel: "Cronaca",
+              sourceName: "Wikipedia",
+              url: safeUrl,
+              publishedAt: new Date().toISOString(),
+              title,
+              fact,
+              extendedFact: "",
+              detail: `Aggiornamento · Fonte: Wikipedia`,
+              whyToday: `Quadro di riferimento legato a "${title}" per contestualizzare l'attualità.`,
+              media: safeThumb
+                ? {
+                    src: safeThumb,
+                    sourceUrl: safeUrl,
+                    alt: title,
+                    caption: title,
+                    credit: "Wikipedia"
+                  }
+                : null
+            };
+          });
       }
 
       async function fetchWorldNews(force = false) {
         if (isFetchingNews) return;
         const ageMs = Date.now() - (state.newsFetchedAt || 0);
-        if (!force && getNewsPool().length > 0 && ageMs < 1000 * 60 * 15) {
+        if (!force && getNewsPool().length > 0 && ageMs < 1000 * 60 * 10) {
           return;
         }
 
         isFetchingNews = true;
+        lastNewsError = "";
+        if (state.tab === "news") {
+          render();
+        }
+
         try {
           const collected = [];
-          const selectedQueries = WORLD_NEWS_QUERIES.slice(0, 3);
+          const offset = (state.sessionSeed + (force ? Math.floor(Math.random() * 6) : 0)) % WORLD_NEWS_QUERIES.length;
+          const rotatedQueries = [
+            ...WORLD_NEWS_QUERIES.slice(offset),
+            ...WORLD_NEWS_QUERIES.slice(0, offset)
+          ].slice(0, 3);
 
-          const gdeltPromises = selectedQueries.map(async (q) => {
-            const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(
-              `(${q}) sourcelang:italian`
-            )}&mode=ArtList&maxrecords=12&format=json&sort=DateDesc`;
-            const res = await fetch(url, {
-              headers: { Accept: "application/json" },
-              cache: "no-store"
-            });
-            if (!res.ok) return [];
-            const data = await res.json();
-            if (!data || !Array.isArray(data.articles)) return [];
-
-            return data.articles
-              .filter((art) => art && art.title && art.url)
-              .map((art) => {
-                const cleanTitle = stripHtmlTags(art.title).replace(/\s+/g, " ").trim();
-                const sourceName = art.domain ? String(art.domain).replace(/^www\./, "") : "Fonte mondo";
-                const safeUrl = sanitizeHttpUrl(art.url);
-                const safeThumb = sanitizeImageUrl(art.socialimage);
-                const rawSeendate = art.seendate || "";
-                const isoDate =
-                  rawSeendate.length >= 14
-                    ? `${rawSeendate.slice(0, 4)}-${rawSeendate.slice(4, 6)}-${rawSeendate.slice(6, 8)}T${rawSeendate.slice(9, 11)}:${rawSeendate.slice(11, 13)}:00Z`
-                    : "";
-                const summary = formatCompleteExcerpt(
-                  `Aggiornamento internazionale su ${q} riportato da ${sourceName}: ${cleanTitle}.`,
-                  210
-                );
-                const id = `news-${fnv1aHash(`${cleanTitle}|${safeUrl || sourceName}`)}`;
-
-                return {
-                  id,
-                  category: "Mondo",
-                  topicLabel: q.charAt(0).toUpperCase() + q.slice(1),
-                  sourceName,
-                  url: safeUrl,
-                  publishedAt: isoDate,
-                  title: cleanTitle,
-                  fact: summary,
-                  extendedFact: "",
-                  detail: `Aggiornamento reale · Fonte: ${sourceName}`,
-                  whyToday: `Seguire gli sviluppi su "${q}" aiuta a comprendere come eventi globali incidano su mercati, istituzioni e vita quotidiana.`,
-                  media: safeThumb
-                    ? {
-                        src: safeThumb,
-                        sourceUrl: safeUrl,
-                        alt: cleanTitle,
-                        caption: cleanTitle,
-                        credit: sourceName
-                      }
-                    : null
-                };
-              });
-          });
-
-          const results = await Promise.allSettled(gdeltPromises);
-          results.forEach((r) => {
+          const gdeltResults = await Promise.allSettled(
+            rotatedQueries.map((q) => fetchGdeltArticles(q))
+          );
+          gdeltResults.forEach((r) => {
             if (r.status === "fulfilled" && Array.isArray(r.value)) {
               collected.push(...r.value);
             }
           });
 
+          if (collected.length === 0) {
+            const fallbackItems = await fetchWikiCurrentEventsFallback();
+            collected.push(...fallbackItems);
+          }
+
           if (collected.length > 0) {
             mergeNewsIntoPool(collected);
             saveState();
+          } else if (getNewsPool().length === 0) {
+            lastNewsError = "Nessun articolo restituito dalle fonti al momento.";
           }
         } catch (_) {
+          if (getNewsPool().length === 0) {
+            lastNewsError = "Errore di rete durante il recupero delle notizie.";
+          }
         } finally {
           isFetchingNews = false;
           if (state.tab === "news") {
@@ -2834,16 +2910,18 @@
       function renderNewsHtml() {
         const newsList = getNewsPool();
         const statusLabel = isFetchingNews
-          ? "Aggiornamento in corso..."
+          ? "Aggiornamento..."
           : `${newsList.length} notizie`;
+
+        const emptyMsg = isFetchingNews
+          ? "Recupero notizie reali e aggiornate sul mondo..."
+          : lastNewsError
+            ? `${lastNewsError} Premi Aggiorna per riprovare.`
+            : "Nessuna notizia caricata al momento. Premi Aggiorna per interrogare la rete.";
 
         const bodyHtml = newsList.length
           ? `<div class="cards-stack">${newsList.map(renderNewsCardInner).join("")}</div>`
-          : `<div class="empty-state">${
-              isFetchingNews
-                ? "Recupero notizie reali e aggiornate sul mondo..."
-                : "Nessuna notizia caricata al momento. Tocca Aggiorna per interrogare la rete."
-            }</div>`;
+          : `<div class="empty-state">${escapeHtml(emptyMsg)}</div>`;
 
         return `
           <section class="zone-block" aria-labelledby="news-heading">
@@ -2978,8 +3056,8 @@
                 data-action="set-tab"
                 data-tab="feed"
               >
-                ${svgIcon("feed", 15)}
-                <span>Curiosità ed eventi</span>
+                ${svgIcon("spark", 15)}
+                <span>Curiosità</span>
               </button>
               <button
                 type="button"
@@ -3052,7 +3130,6 @@
           loadMoreStream(true);
         } else if (action === "refresh-news") {
           fetchWorldNews(true);
-          render();
         } else if (action === "set-era") {
           state.era = btn.getAttribute("data-era") || "all";
           saveState();
