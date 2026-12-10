@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC · v0.8.1</title>
+  <title>ALMANAC · v0.8.2</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -1936,7 +1936,18 @@
         }
       }
 
-      function renderExpandableFact(id, cardTitle, shortText, extendedText) {
+      function renderExpandableFact(id, cardTitle, shortText, extendedText, hideExpand = false) {
+        if (hideExpand) {
+          const fullBody = [shortText, extendedText].filter(Boolean).join(" ").trim();
+          return `
+            <div class="fact-box">
+              <div class="fact-kicker-row" style="${cardTitle ? "justify-content:space-between;" : ""}">
+                ${cardTitle ? `<h3 class="fact-heading-title">${escapeHtml(cardTitle)}</h3>` : ""}
+              </div>
+              <p class="card-body" style="max-height:none;overflow:visible;display:block;-webkit-line-clamp:unset;">${escapeHtml(fullBody)}</p>
+            </div>`;
+        }
+
         const hasExtended = Boolean(extendedText);
         const isExpanded = hasExtended && state.expandedIds.includes(id);
 
@@ -2032,9 +2043,49 @@
           </section>`;
       }
 
+      const NEWS_FALLBACK_IMAGES = {
+        Cronaca: {
+          src: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          credit: "Unsplash"
+        },
+        Energia: {
+          src: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          credit: "Unsplash"
+        },
+        Mondo: {
+          src: "https://images.unsplash.com/photo-1526778537825-5791a25e05be?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          credit: "Unsplash"
+        },
+        Geopolitica: {
+          src: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          credit: "Unsplash"
+        }
+      };
+
+      function resolveNewsMedia(newsItem) {
+        if (newsItem && newsItem.media && sanitizeImageUrl(newsItem.media.src)) {
+          return newsItem.media;
+        }
+        const t = (newsItem && (newsItem.topicLabel || newsItem.topic)) || "Mondo";
+        const fb = NEWS_FALLBACK_IMAGES[t] || NEWS_FALLBACK_IMAGES.Mondo;
+        return {
+          src: fb.src,
+          sourceUrl: (newsItem && newsItem.url) || fb.sourceUrl,
+          alt: (newsItem && newsItem.title) || "Notizia",
+          titleRef: (newsItem && newsItem.title) || "Notizia",
+          caption: (newsItem && newsItem.title) || "Notizia",
+          credit: fb.credit
+        };
+      }
+
       function renderNewsCardInner(newsItem) {
         const isSaved = state.savedIds.includes(newsItem.id);
         const dateLabel = formatNewsDateLabel(newsItem.publishedAt);
+        const newsMediaToRender = resolveNewsMedia(newsItem);
 
         return `
           <article class="card" data-card-id="${escapeAttr(newsItem.id)}">
@@ -2054,7 +2105,7 @@
               </button>
             </div>
             ${renderExpandableFact(newsItem.id, newsItem.title, newsItem.fact, newsItem.extendedFact)}
-            ${newsItem.media ? renderMedia(newsItem.media) : ""}
+            ${renderMedia(newsMediaToRender)}
             <div class="news-meta-footer">
               <span>${dateLabel ? escapeHtml(dateLabel) : ""}</span>
               ${
@@ -2069,10 +2120,102 @@
           </article>`;
       }
 
+      const TOPIC_FALLBACK_IMAGES = {
+        Spazio: {
+          src: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Spazio e nebulose",
+          credit: "Unsplash"
+        },
+        Storia: {
+          src: "https://images.unsplash.com/photo-1564399579883-451a5d44ec08?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Architettura e storia",
+          credit: "Unsplash"
+        },
+        Geografia: {
+          src: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Paesaggio geografico",
+          credit: "Unsplash"
+        },
+        Misteri: {
+          src: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Notte stellata e misteri",
+          credit: "Unsplash"
+        },
+        Scoperte: {
+          src: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Ricerca e scoperte scientifiche",
+          credit: "Unsplash"
+        },
+        Natura: {
+          src: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Foresta e natura",
+          credit: "Unsplash"
+        },
+        Animali: {
+          src: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Fauna e animali",
+          credit: "Unsplash"
+        },
+        "Corpo umano": {
+          src: "https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Biologia e corpo umano",
+          credit: "Unsplash"
+        },
+        Invenzioni: {
+          src: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Ingegneria e invenzioni",
+          credit: "Unsplash"
+        },
+        Mare: {
+          src: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Oceano e mare",
+          credit: "Unsplash"
+        },
+        Cibo: {
+          src: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Ingredienti e cultura del cibo",
+          credit: "Unsplash"
+        },
+        Lingue: {
+          src: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80",
+          sourceUrl: "https://unsplash.com",
+          alt: "Scrittura e lingue",
+          credit: "Unsplash"
+        }
+      };
+
+      function resolveCuriosityMedia(item) {
+        if (item && item.media && sanitizeImageUrl(item.media.src)) {
+          return item.media;
+        }
+        const t = (item && item.topic) || "Spazio";
+        const fb = TOPIC_FALLBACK_IMAGES[t] || TOPIC_FALLBACK_IMAGES.Spazio;
+        return {
+          src: fb.src,
+          sourceUrl: fb.sourceUrl,
+          alt: (item && item.title) || fb.alt,
+          titleRef: (item && item.title) || fb.alt,
+          caption: (item && item.title) || fb.alt,
+          credit: fb.credit
+        };
+      }
+
       function renderCuriosityCardInner(item) {
         const isSaved = state.savedIds.includes(item.id);
         const isSeen = hasBeenSeenBefore(item);
         const tagLabel = item.topic || "Spazio";
+        const mediaToRender = resolveCuriosityMedia(item);
 
         return `
           <article class="card" data-card-id="${escapeAttr(item.id)}">
@@ -2091,8 +2234,8 @@
                 ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
               </button>
             </div>
-            ${renderExpandableFact(item.id, item.title, item.fact, item.extendedFact)}
-            ${item.media ? renderMedia(item.media) : ""}
+            ${renderExpandableFact(item.id, item.title, item.fact, item.extendedFact, true)}
+            ${renderMedia(mediaToRender)}
           </article>`;
       }
 
@@ -2620,7 +2763,7 @@
           <header class="topbar">
             <div class="brand">
               <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
-              <h1 class="brand-title">ALMANAC</h1><span class="section-meta" style="margin-left:4px;font-weight:600;color:var(--text-muted);">v0.8.1</span>
+              <h1 class="brand-title">ALMANAC</h1><span class="section-meta" style="margin-left:4px;font-weight:600;color:var(--text-muted);">v0.8.2</span>
             </div>
             <div class="topbar-right">
               <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
