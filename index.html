@@ -678,6 +678,87 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
     }
+
+    @property --glow-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    .gemini-glow-wrap {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 1.5px;
+      background: conic-gradient(
+        from var(--glow-angle),
+        #4285F4 0deg,
+        #9B72CB 75deg,
+        #D96570 150deg,
+        #F2994A 225deg,
+        #4ECDC4 300deg,
+        #4285F4 360deg
+      );
+      animation: spinGlow 8s linear infinite;
+    }
+
+    .gemini-glow-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: calc(var(--radius-lg) + 2px);
+      background: conic-gradient(
+        from var(--glow-angle),
+        rgba(66, 133, 244, 0.26),
+        rgba(155, 114, 203, 0.26),
+        rgba(217, 101, 112, 0.24),
+        rgba(242, 153, 74, 0.26),
+        rgba(78, 205, 196, 0.26),
+        rgba(66, 133, 244, 0.26)
+      );
+      filter: blur(8px);
+      opacity: 0.55;
+      z-index: 0;
+      pointer-events: none;
+      animation: spinGlow 8s linear infinite;
+    }
+
+    .gemini-glow-wrap > .card {
+      position: relative;
+      z-index: 1;
+      background: #10141C;
+      border-color: transparent;
+    }
+
+    .gemini-glow-wrap.is-compact {
+      padding: 1.25px;
+    }
+
+    .gemini-glow-wrap.is-compact::before {
+      inset: -2px;
+      filter: blur(6px);
+      opacity: 0.42;
+    }
+
+    .gemini-glow-wrap.is-compact > .controls-box {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 0;
+      background: #10141C;
+      border-color: transparent;
+    }
+
+    @keyframes spinGlow {
+      to {
+        --glow-angle: 360deg;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gemini-glow-wrap,
+      .gemini-glow-wrap::before {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2037,7 +2118,7 @@
                 </div>
                 <span class="section-meta">${todayInfo.formatted}</span>
               </div>
-              <div class="today-shell">
+              <div class="gemini-glow-wrap">
                 <article class="card">
                   <p class="card-body">Caricamento eventi del giorno...</p>
                 </article>
@@ -2054,7 +2135,7 @@
               </div>
               <span class="section-meta">${todayInfo.formatted} · ${todayInfo.sourceLabel}</span>
             </div>
-            <div class="today-shell">
+            <div class="gemini-glow-wrap">
               ${renderTodayCardInner(ev)}
             </div>
           </section>`;
@@ -2304,8 +2385,12 @@
           ? "Caricamento notizie..."
           : lastNewsError || "Nessuna notizia disponibile. Premi Aggiorna per riprovare.";
 
+        const renderedNewsList = newsList.map((item, idx) => {
+          const cardHtml = renderNewsCardInner(item);
+          return idx === 0 ? `<div class="gemini-glow-wrap">${cardHtml}</div>` : cardHtml;
+        }).join("");
         const bodyHtml = newsList.length
-          ? `${noticeHtml}<div class="cards-stack">${newsList.map(renderNewsCardInner).join("")}</div>`
+          ? `${noticeHtml}<div class="cards-stack">${renderedNewsList}</div>`
           : `<div class="empty-state">${escapeHtml(emptyMsg)}</div>`;
 
         return `
@@ -2346,8 +2431,9 @@
               </div>
               <span class="section-meta" id="topics-count-meta">${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length}</span>
             </div>
-            <div class="controls-box">
-              <div class="search-wrap" id="search-wrap-box">
+            <div class="gemini-glow-wrap is-compact" style="margin-bottom: 16px;">
+              <div class="controls-box">
+                <div class="search-wrap" id="search-wrap-box">
                 <span class="search-icon">${svgIcon("search", 16)}</span>
                 <input
                   type="search"
@@ -2375,6 +2461,7 @@
                       <span>${escapeHtml(cat)}</span>
                     </button>`
                 ).join("")}
+                </div>
               </div>
             </div>
             <div class="cards-stack" id="topics-cards-stack">
