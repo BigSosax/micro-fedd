@@ -10,13 +10,13 @@
   <style>
     :root {
       --bg-app: #090B0E;
-      --bg-card: #11151C;
-      --bg-card-alt: #151A23;
-      --bg-elevated: #181E28;
+      --bg-card: #10141C;
+      --bg-card-alt: #151A24;
+      --bg-elevated: #181F2B;
       --border: rgba(242, 244, 247, 0.09);
       --border-strong: rgba(242, 244, 247, 0.16);
       --text-primary: #F2F4F7;
-      --text-secondary: #A4AEBE;
+      --text-secondary: #A6B0C0;
       --text-muted: #6C7686;
       --accent: #58A6FF;
       --accent-soft: rgba(88, 166, 255, 0.14);
@@ -26,8 +26,8 @@
       --warn-soft: rgba(210, 153, 34, 0.14);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --radius-lg: 18px;
-      --radius-md: 13px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
       --radius-sm: 9px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
     }
@@ -50,8 +50,9 @@
       min-height: 100dvh;
       background: var(--bg-app);
       color: var(--text-primary);
-      line-height: 1.52;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
     button,
@@ -74,9 +75,11 @@
       margin: 0 auto;
       min-height: 100dvh;
       padding-top: calc(var(--safe-top) + 12px);
-      padding-bottom: calc(var(--safe-bottom) + 92px);
+      padding-bottom: calc(var(--safe-bottom) + 86px);
       padding-left: 16px;
       padding-right: 16px;
+      display: flex;
+      flex-direction: column;
     }
 
     .topbar {
@@ -84,8 +87,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 1px solid rgba(242, 244, 247, 0.08);
     }
 
@@ -110,7 +113,7 @@
 
     .brand-title {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
       letter-spacing: 0.08em;
     }
@@ -119,94 +122,204 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.8125rem;
+      font-size: 0.8rem;
       font-weight: 500;
       color: var(--text-secondary);
       background: var(--bg-card);
       border: 1px solid var(--border);
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
-    .zone-block {
-      margin-top: 26px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(242, 244, 247, 0.1);
-    }
-
-    .zone-block:first-child {
-      margin-top: 2px;
-      padding-top: 0;
-      border-top: 0;
-    }
-
-    .section-head {
+    .main-stack {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding: 8px 11px;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(242, 244, 247, 0.06);
+      flex-direction: column;
+      gap: 16px;
+      flex: 1 1 auto;
     }
 
-    .section-head.tier-today {
-      border-left: 3px solid var(--warn);
-    }
-
-    .section-head.tier-topics {
-      border-left: 3px solid var(--accent);
-    }
-
-    .section-title-group {
+    .stage-block {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 8px;
     }
 
-    .zone-dot {
-      width: 8px;
-      height: 8px;
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px;
+    }
+
+    .stage-label-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .stage-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
-      flex: 0 0 auto;
     }
 
-    .zone-dot.today {
-      background: var(--warn);
+    .stage-dot.today {
+      background: #6BA4FF;
+      box-shadow: 0 0 8px rgba(107, 164, 255, 0.6);
     }
 
-    .zone-dot.topics {
-      background: var(--accent);
+    .stage-dot.curiosity {
+      background: #4ECDC4;
+      box-shadow: 0 0 8px rgba(78, 205, 196, 0.55);
     }
 
-    .section-label {
+    .stage-label {
       margin: 0;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.09em;
       text-transform: uppercase;
-      color: var(--text-primary);
+      color: var(--text-secondary);
     }
 
-    .section-meta {
-      font-size: 0.75rem;
+    .stage-meta {
+      font-size: 0.72rem;
       font-weight: 500;
       color: var(--text-muted);
       white-space: nowrap;
+    }
+
+    @property --glow-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    .gemini-glow-wrap {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 1.5px;
+      background: conic-gradient(
+        from var(--glow-angle),
+        #4285F4 0deg,
+        #9B72CB 75deg,
+        #D96570 150deg,
+        #F2994A 225deg,
+        #4ECDC4 300deg,
+        #4285F4 360deg
+      );
+      animation: spinGlow 9s linear infinite;
+    }
+
+    .gemini-glow-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: calc(var(--radius-lg) + 2px);
+      background: conic-gradient(
+        from var(--glow-angle),
+        rgba(66, 133, 244, 0.24),
+        rgba(155, 114, 203, 0.22),
+        rgba(217, 101, 112, 0.20),
+        rgba(242, 153, 74, 0.20),
+        rgba(78, 205, 196, 0.24),
+        rgba(66, 133, 244, 0.24)
+      );
+      filter: blur(8px);
+      opacity: 0.5;
+      z-index: 0;
+      pointer-events: none;
+      animation: spinGlow 9s linear infinite;
+    }
+
+    /* Second Gemini-like glow: slightly shifted palette (teal, cyan, indigo, violet) */
+    .gemini-glow-wrap.curiosity-glow {
+      background: conic-gradient(
+        from calc(var(--glow-angle) + 120deg),
+        #4ECDC4 0deg,
+        #45B7D1 80deg,
+        #58A6FF 160deg,
+        #7B68EE 245deg,
+        #38BDF8 310deg,
+        #4ECDC4 360deg
+      );
+      animation-duration: 11s;
+    }
+
+    .gemini-glow-wrap.curiosity-glow::before {
+      background: conic-gradient(
+        from calc(var(--glow-angle) + 120deg),
+        rgba(78, 205, 196, 0.24),
+        rgba(69, 183, 209, 0.22),
+        rgba(88, 166, 255, 0.22),
+        rgba(123, 104, 238, 0.20),
+        rgba(56, 189, 248, 0.22),
+        rgba(78, 205, 196, 0.24)
+      );
+      animation-duration: 11s;
+    }
+
+    .gemini-glow-wrap > .card {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-card);
+      border-color: transparent;
+    }
+
+    @keyframes spinGlow {
+      to {
+        --glow-angle: 360deg;
+      }
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 15px;
+      padding: 14px;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
     }
 
-    .card.is-topic {
-      padding: 16px;
+    .card.slide-out-left {
+      opacity: 0;
+      transform: translateX(-22px);
+    }
+
+    .card.slide-out-right {
+      opacity: 0;
+      transform: translateX(22px);
+    }
+
+    .card.slide-enter-left {
+      animation: cardEnterLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .card.slide-enter-right {
+      animation: cardEnterRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardEnterLeft {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes cardEnterRight {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
 
     .card-top {
@@ -214,8 +327,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
       border-bottom: 1px solid rgba(242, 244, 247, 0.06);
     }
 
@@ -242,13 +355,19 @@
     .tag.warm {
       color: var(--warn);
       background: var(--warn-soft);
-      border-color: rgba(210, 153, 34, 0.3);
+      border-color: rgba(210, 153, 34, 0.28);
+    }
+
+    .tag.teal {
+      color: #4ECDC4;
+      background: rgba(78, 205, 196, 0.12);
+      border-color: rgba(78, 205, 196, 0.28);
     }
 
     .tag.seen {
       color: var(--ok);
       background: var(--ok-soft);
-      border-color: rgba(63, 185, 80, 0.25);
+      border-color: rgba(63, 185, 80, 0.24);
     }
 
     .mini-btn {
@@ -272,17 +391,8 @@
       border-color: rgba(88, 166, 255, 0.35);
     }
 
-    .card-title {
-      margin: 0 0 12px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      line-height: 1.28;
-      letter-spacing: -0.015em;
-      color: var(--text-primary);
-    }
-
     .fact-box {
-      padding: 12px 13px;
+      padding: 11px 12px;
       border-radius: var(--radius-md);
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid rgba(242, 244, 247, 0.08);
@@ -291,16 +401,16 @@
     .fact-kicker-row {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .fact-heading-title {
       margin: 0;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 700;
-      line-height: 1.28;
+      line-height: 1.26;
       letter-spacing: -0.01em;
       color: var(--text-primary);
       flex: 1 1 auto;
@@ -318,13 +428,14 @@
       border: 1px solid rgba(88, 166, 255, 0.24);
       border-radius: 999px;
       padding: 2px 8px;
+      flex-shrink: 0;
     }
 
     .card-body {
       margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.45;
-      max-height: calc(2 * 1.45em + 2px);
+      font-size: 0.92rem;
+      line-height: 1.42;
+      max-height: calc(2 * 1.42em + 2px);
       overflow: hidden;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -333,26 +444,38 @@
     }
 
     .extended-box {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 9px;
+      padding-top: 9px;
       border-top: 1px solid rgba(242, 244, 247, 0.08);
-      font-size: 0.88rem;
-      line-height: 1.56;
+      font-size: 0.86rem;
+      line-height: 1.5;
       color: var(--text-secondary);
+      animation: fadeSlideIn 0.22s ease;
     }
 
     .extended-badge {
       display: inline-block;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 700;
       letter-spacing: 0.07em;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .media-box {
-      margin-top: 14px;
+      margin-top: 11px;
       border-radius: var(--radius-md);
       background: var(--bg-card-alt);
       border: 1px solid var(--border);
@@ -363,6 +486,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
+      max-height: 168px;
       background: #0D1016;
       overflow: hidden;
     }
@@ -424,118 +548,124 @@
       white-space: nowrap;
     }
 
-    .media-caption {
-      padding: 8px 11px;
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    /* Directional side preview bar for curiosity navigation */
+    .side-preview-bar {
+      margin-top: 11px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .media-caption a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .news-meta-footer {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(242, 244, 247, 0.06);
+    .side-preview-btn {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .news-ext-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--accent);
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .topic-picker-scroll {
-      display: flex;
       gap: 7px;
-      overflow-x: auto;
-      margin-bottom: 14px;
-      padding-bottom: 2px;
-      scrollbar-width: none;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(242, 244, 247, 0.08);
+      text-align: left;
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      min-width: 0;
     }
 
-    .topic-picker-scroll::-webkit-scrollbar {
-      display: none;
+    .side-preview-btn.right {
+      justify-content: flex-end;
+      text-align: right;
     }
 
-    .topic-chip {
+    .side-preview-btn:hover,
+    .side-preview-btn.is-armed {
+      background: rgba(88, 166, 255, 0.12);
+      border-color: rgba(88, 166, 255, 0.36);
+      box-shadow: 0 0 12px rgba(88, 166, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .side-preview-btn:active {
+      transform: scale(0.98);
+    }
+
+    .side-preview-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .side-preview-dir {
+      font-size: 0.63rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    .side-preview-topic {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #4ECDC4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .side-preview-arrow {
+      color: var(--text-secondary);
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      min-height: 34px;
-      padding: 0 11px;
+    }
+
+    .swipe-floating-hint {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      pointer-events: none;
+      padding: 8px 12px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-secondary);
+      background: rgba(16, 20, 28, 0.92);
+      border: 1px solid rgba(88, 166, 255, 0.42);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(78, 205, 196, 0.22);
+      color: var(--text-primary);
       font-size: 0.78rem;
       font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      max-width: 190px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .topic-chip.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(88, 166, 255, 0.35);
+    .swipe-floating-hint.left {
+      left: 14px;
     }
 
-    .cards-stack {
-      display: grid;
-      gap: 16px;
+    .swipe-floating-hint.right {
+      right: 14px;
     }
 
-    .stream-footer {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.8125rem;
-      color: var(--text-secondary);
-    }
-
-    .load-more-btn {
-      min-height: 34px;
-      padding: 0 12px;
-      border-radius: var(--radius-sm);
-      background: var(--accent-soft);
-      border: 1px solid rgba(88, 166, 255, 0.32);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 600;
-      white-space: nowrap;
+    .swipe-floating-hint.visible {
+      opacity: 1;
     }
 
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 24px 16px;
       border-radius: var(--radius-lg);
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+    }
+
+    .saved-list {
+      display: grid;
+      gap: 12px;
     }
 
     .bottom-nav {
@@ -555,30 +685,31 @@
     .bottom-nav-inner {
       max-width: 440px;
       margin: 0 auto;
-      padding: 0 12px;
+      padding: 0 14px;
       display: grid;
-      grid-template-columns: 1fr 1fr 1.05fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .nav-btn {
-      min-height: 46px;
-      padding: 0 8px;
+      min-height: 44px;
+      padding: 0 10px;
       border-radius: var(--radius-md);
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      font-size: 0.8125rem;
+      font-size: 0.82rem;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
 
     .nav-btn.active {
-      background: rgba(88, 166, 255, 0.11);
+      background: rgba(88, 166, 255, 0.12);
       border-color: rgba(88, 166, 255, 0.38);
       color: var(--text-primary);
     }
@@ -590,66 +721,14 @@
       background: rgba(255, 255, 255, 0.08);
     }
 
-    @property --glow-angle {
-      syntax: "<angle>";
-      initial-value: 0deg;
-      inherits: false;
-    }
-
-    .gemini-glow-wrap {
-      position: relative;
-      border-radius: var(--radius-lg);
-      padding: 1.5px;
-      background: conic-gradient(
-        from var(--glow-angle),
-        #4285F4 0deg,
-        #9B72CB 75deg,
-        #D96570 150deg,
-        #F2994A 225deg,
-        #4ECDC4 300deg,
-        #4285F4 360deg
-      );
-      animation: spinGlow 8s linear infinite;
-    }
-
-    .gemini-glow-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -3px;
-      border-radius: calc(var(--radius-lg) + 2px);
-      background: conic-gradient(
-        from var(--glow-angle),
-        rgba(66, 133, 244, 0.26),
-        rgba(155, 114, 203, 0.26),
-        rgba(217, 101, 112, 0.24),
-        rgba(242, 153, 74, 0.26),
-        rgba(78, 205, 196, 0.26),
-        rgba(66, 133, 244, 0.26)
-      );
-      filter: blur(8px);
-      opacity: 0.55;
-      z-index: 0;
-      pointer-events: none;
-      animation: spinGlow 8s linear infinite;
-    }
-
-    .gemini-glow-wrap > .card {
-      position: relative;
-      z-index: 1;
-      background: #10141C;
-      border-color: transparent;
-    }
-
-    @keyframes spinGlow {
-      to {
-        --glow-angle: 360deg;
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       .gemini-glow-wrap,
-      .gemini-glow-wrap::before {
-        animation: none;
+      .gemini-glow-wrap::before,
+      .card,
+      .card.slide-enter-left,
+      .card.slide-enter-right {
+        animation: none !important;
+        transition: none !important;
       }
     }
   </style>
@@ -659,7 +738,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_curiosita_v7";
+      const STORAGE_KEY = "almanac_curiosita_v8";
       const IMAGE_TIMEOUT_MS = 8000;
       const PAGE_STEP = 6;
       const MAX_STORED_ITEMS = 260;
@@ -700,131 +779,94 @@
       ];
 
       const CURIOSITY_TOPICS = [
-        "Misti",
         "Spazio",
-        "Natura",
-        "Animali",
-        "Corpo umano",
         "Storia",
-        "Invenzioni",
+        "Geografia",
         "Misteri",
-        "Mare",
-        "Terra",
-        "Cibo",
-        "Lingue"
+        "Scoperte",
+        "Natura"
       ];
 
       const TOPIC_SEEDS = {
         Spazio: [
           "Buco nero", "Stella di neutroni", "Esopianeta", "Nebulosa",
-          "Pulsar", "Raggi gamma", "Luce zodiacale", "Cometa",
-          "Supernova", "Stazione spaziale", "Marte", "Titano (astronomia)"
-        ],
-        Natura: [
-          "Aurora polare", "Fulmine globulare", "Bioluminescenza", "Geyser",
-          "Cristallo di ghiaccio", "Fata Morgana (ottica)", "Deserto di sale", "Foresta pluviale",
-          "Arcobaleno lunare", "Permafrost", "Stalattite", "Tornado di fuoco"
-        ],
-        Animali: [
-          "Polpo", "Tardigrado", "Ornitorinco", "Cammello",
-          "Corvo", "Delfino", "Camaleonte", "Pinguino imperatore",
-          "Canguro", "Squalo balena", "Fenicottero", "Formica tagliafoglie"
-        ],
-        "Corpo umano": [
-          "Cervello umano", "Occhio umano", "Sogno", "Memoria umana",
-          "Impronta digitale", "Battito cardiaco", "Pelle umana", "Olfatto",
-          "Sonno REM", "Orecchio umano", "DNA", "Sudore"
+          "Pulsar", "Supernova", "Stazione spaziale", "Marte"
         ],
         Storia: [
           "Pompei", "Antico Egitto", "Codice di Hammurabi", "Macchina di Anticitera",
-          "Impero romano", "Via della seta", "Stele di Rosetta", "Cartografia",
-          "Vichinghi", "Biblioteca di Alessandria", "Moneta", "Alfabeto"
+          "Impero romano", "Via della seta", "Stele di Rosetta", "Vichinghi"
         ],
-        Invenzioni: [
-          "Stampa a caratteri mobili", "Bussola", "Orologio meccanico", "Telegrafo",
-          "Lampadina", "Velcro", "Fiammifero", "Microonde",
-          "Sismografo", "Fotografia", "Telefono", "Ruota"
+        Geografia: [
+          "Fossa delle Marianne", "Corrente del Golfo", "Deserto di sale", "Fiordo",
+          "Atollo", "Canyon", "Altopiano", "Mar Morto"
         ],
         Misteri: [
-          "Linee di Nazca", "Stonehenge", "Atlantide", "Triangolo delle Bermuda",
-          "Manoscritto Voynich", "Moai", "Sassi mobili", "Rapa Nui",
-          "Città perduta", "Enigma", "Faro di Alessandria", "Meteorite di Tunguska"
+          "Linee di Nazca", "Stonehenge", "Manoscritto Voynich", "Moai",
+          "Sassi mobili", "Meteorite di Tunguska", "Faro di Alessandria", "Rapa Nui"
         ],
-        Mare: [
-          "Fossa delle Marianne", "Corrente del Golfo", "Barriera corallina", "Abisso marino",
-          "Tsunami", "Marea", "Iceberg", "Sorgente idrotermale",
-          "Atollo", "Sargasso", "Bioluminescenza marina", "Salinità"
+        Scoperte: [
+          "Stampa a caratteri mobili", "Bussola", "Penicillina", "Radioattività",
+          "Telescopio", "Sismografo", "Fotografia", "Elettromagnetismo"
         ],
-        Terra: [
-          "Vulcano", "Ghiacciaio", "Canyon", "Faglia geologica",
-          "Sisma", "Duna", "Fiordo", "Pangea",
-          "Magma", "Carso", "Caverna", "Altopiano"
-        ],
-        Cibo: [
-          "Cioccolato", "Caffè", "Spezie", "Fermentazione",
-          "Miele", "Sale", "Pane", "Vaniglia",
-          "Formaggio", "Tè", "Olio d'oliva", "Zafferano"
-        ],
-        Lingue: [
-          "Etimologia", "Geroglifici", "Esperanto", "Alfabeto braille",
-          "Dialetto", "Palindromo", "Onomatopea", "Lingua morta",
-          "Scrittura cuneiforme", "Traduzione", "Idioma", "Neologismo"
+        Natura: [
+          "Aurora polare", "Bioluminescenza", "Geyser", "Cristallo di ghiaccio",
+          "Fulmine globulare", "Permafrost", "Stalattite", "Polpo"
         ]
       };
 
       const INITIAL_CURIOSITIES = [
         {
           id: "cur-init-1",
-          topic: "Animali",
-          lengthType: "breve",
-          title: "Il polpo ha tre cuori",
-          fact: "Due cuori portano il sangue alle branchie e il terzo lo spinge nel resto del corpo.",
-          extendedFact: "Quando il polpo nuota velocemente, il cuore sistemico smette di battere. Per questo preferisce spostarsi camminando sul fondale marino.",
+          topic: "Spazio",
+          lengthType: "lunga",
+          title: "Su Venere un giorno dura più di un anno",
+          fact: "Venere ruota in 243 giorni terrestri ma compie l'orbita intorno al Sole in 225.",
+          extendedFact: "Ruota anche in senso inverso rispetto alla maggior parte dei pianeti: sulla sua superficie il Sole sorge a ovest e tramonta a est sotto nubi dense.",
           media: null
         },
         {
           id: "cur-init-2",
-          topic: "Spazio",
+          topic: "Storia",
           lengthType: "lunga",
-          title: "Su Venere un giorno dura più di un anno",
-          fact: "Venere impiega 243 giorni terrestri per ruotare su sé stesso, ma 225 per orbitare al Sole.",
-          extendedFact: "Ruota anche in senso inverso rispetto alla maggior parte dei pianeti: sulla sua superficie il Sole sorge a ovest e tramonta a est sotto un cielo denso di nubi.",
+          title: "La macchina di Anticitera",
+          fact: "Un antico meccanismo greco con ingranaggi in bronzo calcolava i moti celesti.",
+          extendedFact: "Recuperata da un relitto al largo dell'isola di Anticitera, prevedeva eclissi e cicli astronomici con una precisione sorprendente per l'epoca.",
           media: null
         },
         {
           id: "cur-init-3",
-          topic: "Cibo",
-          lengthType: "breve",
-          title: "Il miele naturale non va a male",
-          fact: "Poca acqua, acidità naturale ed enzimi bloccano quasi del tutto la crescita dei batteri.",
-          extendedFact: "",
+          topic: "Geografia",
+          lengthType: "lunga",
+          title: "Il punto più profondo degli oceani",
+          fact: "La Fossa delle Marianne raggiunge quasi undicimila metri sotto il livello del mare.",
+          extendedFact: "A quelle profondità la pressione supera mille volte quella atmosferica al livello del mare, in un ambiente privo di luce solare.",
           media: null
         },
         {
           id: "cur-init-4",
-          topic: "Storia",
+          topic: "Misteri",
           lengthType: "lunga",
-          title: "L'effetto dei caratteri mobili sui libri",
-          fact: "Nel XV secolo la stampa a caratteri mobili ha reso i libri molto più rapidi da riprodurre.",
-          extendedFact: "Prima di allora ogni volume era copiato a mano e costava come un piccolo podere; la stampa ha accelerato la circolazione di mappe, idee e testi scientifici.",
+          title: "Le pietre che si muovono nel deserto",
+          fact: "Nel bacino di Racetrack Playa grandi rocce lasciano lunghe tracce sul fango asciutto.",
+          extendedFact: "Il fenomeno è legato a sottili lastre di ghiaccio notturne che si spezzano e vengono spinte da brezze leggere quando il lago effimero inizia a sciogliersi.",
           media: null
         },
         {
           id: "cur-init-5",
-          topic: "Natura",
-          lengthType: "breve",
-          title: "Il calore improvviso di un fulmine",
-          fact: "Un fulmine scalda l'aria lungo il suo canale fino a circa 30.000 kelvin in un istante.",
-          extendedFact: "L'espansione brusca dell'aria riscaldata genera l'onda di pressione che sentiamo come tuono.",
+          topic: "Scoperte",
+          lengthType: "lunga",
+          title: "La nascita della stampa a caratteri mobili",
+          fact: "I caratteri mobili hanno accelerato la diffusione di libri, mappe e idee.",
+          extendedFact: "Riducendo i tempi e i costi rispetto alla copiatura manuale, hanno trasformato l'accesso alla conoscenza in Europa.",
           media: null
         },
         {
           id: "cur-init-6",
-          topic: "Corpo umano",
-          lengthType: "breve",
-          title: "Più ossa alla nascita che da adulti",
-          fact: "Un neonato ha circa 270 elementi ossei e cartilaginei, che da adulti si fondono in 206 ossa.",
-          extendedFact: "",
+          topic: "Natura",
+          lengthType: "lunga",
+          title: "Il polpo ha tre cuori",
+          fact: "Due cuori pompano il sangue verso le branchie e il terzo verso il resto del corpo.",
+          extendedFact: "Quando il polpo nuota velocemente, il cuore principale smette di battere, motivo per cui preferisce spostarsi camminando sul fondale.",
           media: null
         }
       ];
@@ -840,6 +882,8 @@
           globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
           chevDown: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
           chevUp: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
+          chevLeft: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+          chevRight: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
           link: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`
         };
         return icons[name] || "";
@@ -2240,84 +2284,197 @@
         attachImageLoadHandler(frame, img);
       }
 
-      function renderCuriositiesStreamHtml(items) {
-        const slice = items.slice(0, visibleLimit);
-        const cardsHtml = slice.length
-          ? slice.map(renderCuriosityCard).join("")
-          : `<div class="empty-state">${
-              isExpandingStream
-                ? "Caricamento curiosità..."
-                : "Nessuna curiosità trovata. Premi Carica altre."
-            }</div>`;
+      let curiosityIndex = 0;
+      let slideAnimDirection = "";
+      let isTransitioningCard = false;
 
-        const footerHtml = `
-          <div class="stream-footer" id="infinite-scroll-sentinel">
-            <span>${
-              isExpandingStream
-                ? "Caricamento curiosità..."
-                : `Mostrate ${slice.length} di ${items.length}`
-            }</span>
-            <button type="button" class="load-more-btn" data-action="load-more-force">
-              ${isExpandingStream ? "Carico..." : "Carica altre"}
-            </button>
-          </div>`;
-
-        return `${cardsHtml}${footerHtml}`;
+      function getCuriosityListOrdered() {
+        const raw = getCuriositiesPool();
+        const deduped = deduplicateByTitleAndContent(orderForFreshLoad(raw, state.sessionSeed + 7));
+        return deduped.length ? deduped : INITIAL_CURIOSITIES;
       }
 
-      function updateCuriositiesOnly() {
-        const list = buildCuriositiesList();
-        currentDisplayedCuriosities = list;
-
-        const stackEl = document.getElementById("curiosita-cards-stack");
-        const countEl = document.getElementById("curiosita-count-meta");
-        if (stackEl) {
-          stackEl.innerHTML = renderCuriositiesStreamHtml(list);
-        }
-        if (countEl) {
-          countEl.textContent = `${Math.min(visibleLimit, list.length)}/${list.length}`;
-        }
-        bindMediaFallbacks();
-        setupVisibilityObserver();
+      function getActiveAndNeighborCuriosities() {
+        const list = getCuriosityListOrdered();
+        const len = list.length;
+        const safeIdx = ((curiosityIndex % len) + len) % len;
+        curiosityIndex = safeIdx;
+        const current = list[safeIdx];
+        const prevItem = list[(safeIdx - 1 + len) % len];
+        const nextItem = list[(safeIdx + 1) % len];
+        return {
+          list,
+          index: safeIdx,
+          current,
+          prevTopic: (prevItem && prevItem.topic) || "Storia",
+          nextTopic: (nextItem && nextItem.topic) || "Spazio"
+        };
       }
 
-      function renderNewsHtml() {
-        const newsList = getNewsPool();
-        const statusLabel = isFetchingNews
-          ? "Aggiorno..."
-          : `${newsList.length} articoli`;
+      function navigateCuriosity(direction) {
+        if (isTransitioningCard) return;
+        const list = getCuriosityListOrdered();
+        if (list.length <= 1) return;
 
-        const noticeHtml = lastNewsError
-          ? `<div class="empty-state" style="margin-bottom:12px;">${escapeHtml(lastNewsError)}</div>`
-          : "";
+        isTransitioningCard = true;
+        const cardEl = document.querySelector('[data-curiosity-stage-card="true"]');
+        const delta = direction === "prev" ? -1 : 1;
 
-        const emptyMsg = isFetchingNews
-          ? "Caricamento notizie..."
-          : lastNewsError || "Nessuna notizia disponibile. Premi Aggiorna per riprovare.";
+        const finishSwap = () => {
+          curiosityIndex = (curiosityIndex + delta + list.length) % list.length;
+          slideAnimDirection = direction === "prev" ? "right" : "left";
+          render();
+          isTransitioningCard = false;
 
-        const renderedNewsList = newsList.map((item, idx) => {
-          const cardHtml = renderNewsCardInner(item);
-          return idx === 0 ? `<div class="gemini-glow-wrap">${cardHtml}</div>` : cardHtml;
-        }).join("");
-        const bodyHtml = newsList.length
-          ? `${noticeHtml}<div class="cards-stack">${renderedNewsList}</div>`
-          : `<div class="empty-state">${escapeHtml(emptyMsg)}</div>`;
+          if (curiosityIndex >= list.length - 2) {
+            fetchCuriosityBatch("Misti", 4).then(() => {
+              saveState();
+            });
+          }
+        };
+
+        if (cardEl) {
+          cardEl.classList.add(direction === "prev" ? "slide-out-right" : "slide-out-left");
+          setTimeout(finishSwap, 165);
+        } else {
+          finishSwap();
+        }
+      }
+
+      function renderTodayCard(todayInfo, ev) {
+        const inner = !ev
+          ? `<article class="card" data-card-id="today-loading">
+               <div class="card-top">
+                 <div class="tag-row">
+                   <span class="tag warm">${svgIcon("calendar", 12)} Oggi</span>
+                 </div>
+               </div>
+               <div class="fact-box">
+                 <div class="fact-kicker-row">
+                   <h3 class="fact-heading-title">In questo giorno</h3>
+                 </div>
+                 <p class="card-body">Caricamento evento storico del giorno...</p>
+               </div>
+             </article>`
+          : renderTodayCardInner(ev);
 
         return `
-          <section class="zone-block" aria-labelledby="news-heading">
-            <div class="section-head tier-topics">
-              <div class="section-title-group">
-                <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="news-heading">Notizie</h2>
+          <section class="stage-block" aria-labelledby="today-heading">
+            <div class="stage-header">
+              <div class="stage-label-group">
+                <span class="stage-dot today" aria-hidden="true"></span>
+                <h2 class="stage-label" id="today-heading">In questo giorno</h2>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span class="section-meta">${statusLabel}</span>
-                <button type="button" class="load-more-btn" data-action="refresh-news">
-                  ${isFetchingNews ? "Aggiorno..." : "Aggiorna"}
-                </button>
-              </div>
+              <span class="stage-meta">${todayInfo.formatted}</span>
             </div>
-            ${bodyHtml}
+            <div class="gemini-glow-wrap">
+              ${inner}
+            </div>
+          </section>`;
+      }
+
+      function renderCuriosityStageCard(item, prevTopic, nextTopic) {
+        const isSaved = state.savedIds.includes(item.id);
+        const isSeen = hasBeenSeenBefore(item);
+        const animClass =
+          slideAnimDirection === "left"
+            ? "slide-enter-left"
+            : slideAnimDirection === "right"
+            ? "slide-enter-right"
+            : "";
+
+        return `
+          <article
+            class="card ${animClass}"
+            data-card-id="${escapeAttr(item.id)}"
+            data-curiosity-stage-card="true"
+            data-prev-topic="${escapeAttr(prevTopic)}"
+            data-next-topic="${escapeAttr(nextTopic)}"
+          >
+            <div class="card-top">
+              <div class="tag-row">
+                <span class="tag teal">${escapeHtml(item.topic || "Curiosità")}</span>
+                ${isSeen ? `<span class="tag seen">${svgIcon("check", 12)} Vista</span>` : ""}
+              </div>
+              <button
+                type="button"
+                class="mini-btn ${isSaved ? "active" : ""}"
+                data-action="toggle-save"
+                data-id="${escapeAttr(item.id)}"
+                aria-label="Salva curiosità"
+              >
+                ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
+              </button>
+            </div>
+            ${renderExpandableFact(item.id, item.title, item.fact, item.extendedFact)}
+            ${item.media ? renderMedia(item.media) : ""}
+            <div class="side-preview-bar" aria-label="Anteprima argomenti laterali">
+              <button
+                type="button"
+                class="side-preview-btn"
+                data-action="nav-curiosity"
+                data-dir="prev"
+                aria-label="Vai a sinistra: ${escapeAttr(prevTopic)}"
+              >
+                <span class="side-preview-arrow">${svgIcon("chevLeft", 14)}</span>
+                <span class="side-preview-copy">
+                  <span class="side-preview-dir">Sinistra</span>
+                  <span class="side-preview-topic">${escapeHtml(prevTopic)}</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                class="side-preview-btn right"
+                data-action="nav-curiosity"
+                data-dir="next"
+                aria-label="Vai a destra: ${escapeAttr(nextTopic)}"
+              >
+                <span class="side-preview-copy">
+                  <span class="side-preview-dir">Destra</span>
+                  <span class="side-preview-topic">${escapeHtml(nextTopic)}</span>
+                </span>
+                <span class="side-preview-arrow">${svgIcon("chevRight", 14)}</span>
+              </button>
+            </div>
+          </article>`;
+      }
+
+      function renderCuriosityStage() {
+        const { list, index, current, prevTopic, nextTopic } = getActiveAndNeighborCuriosities();
+        currentDisplayedCuriosities = list;
+
+        return `
+          <section class="stage-block" aria-labelledby="curiosity-heading">
+            <div class="stage-header">
+              <div class="stage-label-group">
+                <span class="stage-dot curiosity" aria-hidden="true"></span>
+                <h2 class="stage-label" id="curiosity-heading">Curiosità</h2>
+              </div>
+              <span class="stage-meta">${index + 1} / ${list.length}</span>
+            </div>
+            <div class="gemini-glow-wrap curiosity-glow">
+              ${renderCuriosityStageCard(current, prevTopic, nextTopic)}
+            </div>
+          </section>`;
+      }
+
+      function renderSavedView(savedItems) {
+        return `
+          <section class="stage-block" aria-labelledby="saved-heading">
+            <div class="stage-header">
+              <div class="stage-label-group">
+                <span class="stage-dot curiosity" aria-hidden="true"></span>
+                <h2 class="stage-label" id="saved-heading">Salvati</h2>
+              </div>
+              <span class="stage-meta">${savedItems.length}</span>
+            </div>
+            <div class="saved-list">
+              ${
+                savedItems.length
+                  ? savedItems.map(renderCuriosityCard).join("")
+                  : `<div class="empty-state">Nessun elemento salvato. Usa il segnalibro su una scheda per ritrovarla qui.</div>`
+              }
+            </div>
           </section>`;
       }
 
@@ -2325,64 +2482,15 @@
         const todayInfo = getDateKeyAndParts();
         const todayEv = buildTodayEventItem(todayInfo);
         currentDisplayedTodayEvent = todayEv;
-
-        const curiositiesList = buildCuriositiesList();
-        currentDisplayedCuriosities = curiositiesList;
-
         const savedItems = getSavedItems();
 
-        const feedHtml = `
-          ${renderTodayCard(todayInfo, todayEv)}
-          <section class="zone-block" aria-labelledby="curiosita-heading">
-            <div class="section-head tier-topics">
-              <div class="section-title-group">
-                <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="curiosita-heading">Curiosità</h2>
-              </div>
-              <span class="section-meta" id="curiosita-count-meta">${Math.min(visibleLimit, curiositiesList.length)}/${curiositiesList.length}</span>
-            </div>
-            <div class="topic-picker-scroll" role="tablist" aria-label="Argomenti curiosità">
-              ${CURIOSITY_TOPICS.map(
-                (t) => `
-                  <button
-                    type="button"
-                    class="topic-chip ${state.selectedTopic === t ? "active" : ""}"
-                    data-action="select-topic"
-                    data-topic="${escapeAttr(t)}"
-                  >
-                    <span>${escapeHtml(t)}</span>
-                  </button>`
-              ).join("")}
-            </div>
-            <div class="cards-stack" id="curiosita-cards-stack">
-              ${renderCuriositiesStreamHtml(curiositiesList)}
-            </div>
-          </section>`;
-
-        const savedHtml = `
-          <section class="zone-block" aria-labelledby="saved-heading">
-            <div class="section-head tier-topics">
-              <div class="section-title-group">
-                <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="saved-heading">Salvati</h2>
-              </div>
-              <span class="section-meta">${savedItems.length}</span>
-            </div>
-            <div class="cards-stack">
-              ${
-                savedItems.length
-                  ? savedItems.map(renderCuriosityCard).join("")
-                  : `<div class="empty-state">Nessun elemento salvato. Tocca il segnalibro su una curiosità per conservarla qui.</div>`
-              }
-            </div>
-          </section>`;
-
-        let mainContentHtml = feedHtml;
-        if (state.tab === "saved") {
-          mainContentHtml = savedHtml;
-        } else if (state.tab === "news") {
-          mainContentHtml = renderNewsHtml();
-        }
+        const mainHtml =
+          state.tab === "saved"
+            ? renderSavedView(savedItems)
+            : `<div class="main-stack">
+                 ${renderTodayCard(todayInfo, todayEv)}
+                 ${renderCuriosityStage()}
+               </div>`;
 
         document.getElementById("app").innerHTML = `
           <header class="topbar">
@@ -2396,28 +2504,22 @@
           </header>
 
           <main>
-            ${mainContentHtml}
+            ${mainHtml}
           </main>
+
+          <div class="swipe-floating-hint left" id="swipe-hint-left"></div>
+          <div class="swipe-floating-hint right" id="swipe-hint-right"></div>
 
           <nav class="bottom-nav" aria-label="Navigazione principale">
             <div class="bottom-nav-inner">
               <button
                 type="button"
-                class="nav-btn ${state.tab === "feed" ? "active" : ""}"
+                class="nav-btn ${state.tab !== "saved" ? "active" : ""}"
                 data-action="set-tab"
                 data-tab="feed"
               >
                 ${svgIcon("spark", 15)}
-                <span>Curiosità</span>
-              </button>
-              <button
-                type="button"
-                class="nav-btn ${state.tab === "news" ? "active" : ""}"
-                data-action="set-tab"
-                data-tab="news"
-              >
-                ${svgIcon("globe", 15)}
-                <span>Notizie</span>
+                <span>Esplora</span>
               </button>
               <button
                 type="button"
@@ -2433,8 +2535,113 @@
           </nav>
         `;
 
+        slideAnimDirection = "";
         bindMediaFallbacks();
         setupVisibilityObserver();
+        bindCardSwipeGestures();
+      }
+
+      let swipeBound = false;
+      function bindCardSwipeGestures() {
+        if (swipeBound) return;
+        swipeBound = true;
+
+        let startX = 0;
+        let startY = 0;
+        let tracking = false;
+        let activeCard = null;
+
+        const hintLeft = () => document.getElementById("swipe-hint-left");
+        const hintRight = () => document.getElementById("swipe-hint-right");
+        const leftBtn = () => document.querySelector('.side-preview-btn[data-dir="prev"]');
+        const rightBtn = () => document.querySelector('.side-preview-btn[data-dir="next"]');
+
+        const clearSwipePreview = () => {
+          const hl = hintLeft();
+          const hr = hintRight();
+          if (hl) hl.classList.remove("visible");
+          if (hr) hr.classList.remove("visible");
+          const lb = leftBtn();
+          const rb = rightBtn();
+          if (lb) lb.classList.remove("is-armed");
+          if (rb) rb.classList.remove("is-armed");
+          if (activeCard) {
+            activeCard.style.transform = "";
+            activeCard.style.transition = "";
+          }
+        };
+
+        document.addEventListener("pointerdown", (e) => {
+          if (state.tab === "saved") return;
+          if (e.target.closest("button, a")) return;
+          const card = e.target.closest('[data-curiosity-stage-card="true"]');
+          if (!card) return;
+          tracking = true;
+          activeCard = card;
+          startX = e.clientX;
+          startY = e.clientY;
+          card.style.transition = "none";
+        });
+
+        document.addEventListener("pointermove", (e) => {
+          if (!tracking || !activeCard) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dy) > Math.abs(dx) * 1.35 && Math.abs(dx) < 20) {
+            return;
+          }
+          if (Math.abs(dx) > 10) {
+            const clamped = Math.max(-64, Math.min(64, dx * 0.45));
+            activeCard.style.transform = `translateX(${clamped}px) rotate(${clamped * 0.04}deg)`;
+
+            const prevTopic = activeCard.getAttribute("data-prev-topic") || "";
+            const nextTopic = activeCard.getAttribute("data-next-topic") || "";
+            const hl = hintLeft();
+            const hr = hintRight();
+            const lb = leftBtn();
+            const rb = rightBtn();
+
+            if (dx > 18) {
+              if (hl) {
+                hl.textContent = `← ${prevTopic}`;
+                hl.classList.add("visible");
+              }
+              if (hr) hr.classList.remove("visible");
+              if (lb) lb.classList.add("is-armed");
+              if (rb) rb.classList.remove("is-armed");
+            } else if (dx < -18) {
+              if (hr) {
+                hr.textContent = `${nextTopic} →`;
+                hr.classList.add("visible");
+              }
+              if (hl) hl.classList.remove("visible");
+              if (rb) rb.classList.add("is-armed");
+              if (lb) lb.classList.remove("is-armed");
+            } else {
+              clearSwipePreview();
+            }
+          }
+        });
+
+        const endSwipe = (e) => {
+          if (!tracking) return;
+          const dx = e && typeof e.clientX === "number" ? e.clientX - startX : 0;
+          const dy = e && typeof e.clientY === "number" ? e.clientY - startY : 0;
+          tracking = false;
+          clearSwipePreview();
+          activeCard = null;
+
+          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx > 0) {
+              navigateCuriosity("prev");
+            } else {
+              navigateCuriosity("next");
+            }
+          }
+        };
+
+        document.addEventListener("pointerup", endSwipe);
+        document.addEventListener("pointercancel", endSwipe);
       }
 
       document.addEventListener("click", (e) => {
@@ -2447,39 +2654,20 @@
           toggleExpanded(btn.getAttribute("data-id"));
         } else if (action === "retry-img") {
           retryImage(btn);
-        } else if (action === "load-more-force") {
-          loadMoreStream(true);
-        } else if (action === "refresh-news") {
-          fetchWorldNews();
-        } else if (action === "select-topic") {
-          state.selectedTopic = btn.getAttribute("data-topic") || "Misti";
-          currentDisplayedCuriosities = [];
-          visibleLimit = PAGE_STEP;
-          saveState();
-          document.querySelectorAll(".topic-chip").forEach((chip) => {
-            chip.classList.toggle("active", chip.getAttribute("data-topic") === state.selectedTopic);
-          });
-          updateCuriositiesOnly();
-          if (buildCuriositiesList().length < PAGE_STEP + 2) {
-            loadMoreStream(true);
-          }
+        } else if (action === "nav-curiosity") {
+          navigateCuriosity(btn.getAttribute("data-dir") === "prev" ? "prev" : "next");
         } else if (action === "set-tab") {
-          const nextTab = normalizeTab(btn.getAttribute("data-tab"));
+          const nextTab = btn.getAttribute("data-tab") === "saved" ? "saved" : "feed";
           state.tab = nextTab;
           saveState();
           window.scrollTo({ top: 0, behavior: "smooth" });
           render();
-          if (nextTab === "news") {
-            fetchWorldNews();
-          }
         }
       });
 
       render();
       fetchDynamicFeedItems();
-      if (state.tab === "news") {
-        fetchWorldNews();
-      }
+
     })();
   </script>
 </body>
