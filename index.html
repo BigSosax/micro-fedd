@@ -323,7 +323,12 @@
     .card-body {
       margin: 0;
       font-size: 0.95rem;
-      line-height: 1.56;
+      line-height: 1.45;
+      max-height: calc(2 * 1.45em + 2px);
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       color: var(--text-primary);
     }
 
@@ -654,7 +659,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_curiosita_v6";
+      const STORAGE_KEY = "almanac_curiosita_v7";
       const IMAGE_TIMEOUT_MS = 8000;
       const PAGE_STEP = 6;
       const MAX_STORED_ITEMS = 260;
@@ -773,8 +778,8 @@
           topic: "Animali",
           lengthType: "breve",
           title: "Il polpo ha tre cuori",
-          fact: "Due cuori pompano il sangue verso le branchie, mentre il terzo lo fa circolare nel resto del corpo. Quando il polpo nuota, quest'ultimo smette di battere, ed è per questo che preferisce camminare sul fondale.",
-          extendedFact: "",
+          fact: "Due cuori portano il sangue alle branchie e il terzo lo spinge nel resto del corpo.",
+          extendedFact: "Quando il polpo nuota velocemente, il cuore sistemico smette di battere. Per questo preferisce spostarsi camminando sul fondale marino.",
           media: null
         },
         {
@@ -782,8 +787,8 @@
           topic: "Spazio",
           lengthType: "lunga",
           title: "Su Venere un giorno dura più di un anno",
-          fact: "Venere ruota su sé stesso così lentamente e in senso inverso rispetto alla maggior parte dei pianeti che impiega 243 giorni terrestri per completare una rotazione, ma solo 225 giorni per orbitare intorno al Sole.",
-          extendedFact: "Questa rotazione retrograda è probabilmente dovuta a un antico impatto con un corpo celeste di grandi dimensioni. Se ti trovassi sulla superficie di Venere, vedresti il Sole sorgere a ovest e tramontare a est in un cielo giallo-arancio schiacciato da un'atmosfera densissima di anidride carbonica e nubi di acido solforico.",
+          fact: "Venere impiega 243 giorni terrestri per ruotare su sé stesso, ma 225 per orbitare al Sole.",
+          extendedFact: "Ruota anche in senso inverso rispetto alla maggior parte dei pianeti: sulla sua superficie il Sole sorge a ovest e tramonta a est sotto un cielo denso di nubi.",
           media: null
         },
         {
@@ -791,7 +796,7 @@
           topic: "Cibo",
           lengthType: "breve",
           title: "Il miele naturale non va a male",
-          fact: "Grazie al bassissimo contenuto d'acqua, all'acidità naturale e alla presenza di enzimi che producono tracce di perossido di idrogeno, il miele puro resiste alla proliferazione dei batteri quasi all'infinito se tenuto ben chiuso.",
+          fact: "Poca acqua, acidità naturale ed enzimi bloccano quasi del tutto la crescita dei batteri.",
           extendedFact: "",
           media: null
         },
@@ -799,26 +804,26 @@
           id: "cur-init-4",
           topic: "Storia",
           lengthType: "lunga",
-          title: "Le università più antiche e l'invenzione della stampa",
-          fact: "Per secoli i libri erano manoscritti rari e costosi, copiati a mano da amanuensi: l'arrivo dei caratteri mobili in Europa nel XV secolo ha moltiplicato la circolazione di idee, mappe e testi scientifici.",
-          extendedFact: "Prima della diffusione della stampa a caratteri mobili, una singola copia di un testo voluminoso poteva richiedere mesi di lavoro e costare quanto una casa o un piccolo podere. La riduzione dei costi di riproduzione non solo rese i libri più accessibili, ma spinse anche a uniformare l'ortografia delle lingue volgari e a diffondere più rapidamente le scoperte tra città distanti.",
+          title: "L'effetto dei caratteri mobili sui libri",
+          fact: "Nel XV secolo la stampa a caratteri mobili ha reso i libri molto più rapidi da riprodurre.",
+          extendedFact: "Prima di allora ogni volume era copiato a mano e costava come un piccolo podere; la stampa ha accelerato la circolazione di mappe, idee e testi scientifici.",
           media: null
         },
         {
           id: "cur-init-5",
           topic: "Natura",
           lengthType: "breve",
-          title: "I fulmini possono scaldare l'aria più della superficie del Sole",
-          fact: "In una frazione di secondo, un fulmine può portare l'aria lungo il suo canale fino a circa 30.000 kelvin, provocando una rapida espansione che genera l'onda d'urto del tuono.",
-          extendedFact: "",
+          title: "Il calore improvviso di un fulmine",
+          fact: "Un fulmine scalda l'aria lungo il suo canale fino a circa 30.000 kelvin in un istante.",
+          extendedFact: "L'espansione brusca dell'aria riscaldata genera l'onda di pressione che sentiamo come tuono.",
           media: null
         },
         {
           id: "cur-init-6",
           topic: "Corpo umano",
           lengthType: "breve",
-          title: "Le ossa del neonato sono più numerose di quelle dell'adulto",
-          fact: "Alla nascita lo scheletro umano conta circa 270 elementi ossei e cartilaginei: crescendo, molte ossa si fondono tra loro fino ad arrivare alle 206 ossa tipiche dell'adulto.",
+          title: "Più ossa alla nascita che da adulti",
+          fact: "Un neonato ha circa 270 elementi ossei e cartilaginei, che da adulti si fondono in 206 ossa.",
           extendedFact: "",
           media: null
         }
@@ -870,37 +875,96 @@
         return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
       }
 
-      function formatCompleteExcerpt(rawText, maxChars = 240) {
+      function splitIntoSentences(rawText) {
         const cleaned = stripHtmlTags(rawText)
           .replace(/\s+/g, " ")
           .replace(/\s*([.,;:!?])/g, "$1")
           .trim();
-        if (!cleaned) return "";
-        if (cleaned.length <= maxChars) {
-          return normalizeSentence(cleaned);
+        if (!cleaned) return [];
+        const matches = cleaned.match(/[^.!?]+(?:[.!?]+|$)/g) || [cleaned];
+        return matches
+          .map((s) => normalizeSentence(s))
+          .filter((s) => s.length > 0);
+      }
+
+      function buildTwoLineAndContinuation(rawText, isShortCuriosity = false) {
+        const sentences = splitIntoSentences(rawText);
+        if (!sentences.length) {
+          return { shortFact: "", continuationFact: "" };
         }
 
-        const slice = cleaned.slice(0, maxChars + 1);
-        const punctuationMatches = [...slice.matchAll(/[.!?](?=\s|$)/g)];
-        if (punctuationMatches.length > 0) {
-          const lastMatch = punctuationMatches[punctuationMatches.length - 1];
-          const cutIndex = lastMatch.index + 1;
-          if (cutIndex >= Math.min(75, maxChars * 0.4)) {
-            return slice.slice(0, cutIndex).trim();
+        const maxTwoLineChars = isShortCuriosity ? 92 : 112;
+        let shortFact = "";
+        let consumedCount = 0;
+
+        for (let i = 0; i < sentences.length; i++) {
+          const cand = sentences[i];
+          if (i === 0) {
+            if (cand.length <= maxTwoLineChars) {
+              shortFact = cand;
+              consumedCount = 1;
+            } else {
+              const slice = cand.slice(0, maxTwoLineChars + 1);
+              const lastSpace = slice.lastIndexOf(" ");
+              const cut = (lastSpace > 36 ? slice.slice(0, lastSpace) : cand.slice(0, maxTwoLineChars))
+                .replace(/[,;:\-–—]+$/g, "")
+                .trim();
+              shortFact = normalizeSentence(cut);
+              consumedCount = 0;
+              break;
+            }
+          } else {
+            const combined = `${shortFact} ${cand}`.trim();
+            if (combined.length <= maxTwoLineChars) {
+              shortFact = combined;
+              consumedCount = i + 1;
+            } else {
+              break;
+            }
           }
         }
 
-        const lastSpace = slice.lastIndexOf(" ");
-        const safeSlice = (lastSpace > 45 ? slice.slice(0, lastSpace) : cleaned.slice(0, maxChars))
-          .replace(/[,;:\-–—]+$/g, "")
-          .trim();
-        return normalizeSentence(safeSlice);
+        const remainingParts = [];
+        if (consumedCount === 0) {
+          const fullFirst = sentences[0] || "";
+          const normShort = shortFact.replace(/[.!?]+$/, "").toLowerCase();
+          const normFull = fullFirst.replace(/[.!?]+$/, "").toLowerCase();
+          if (normFull.startsWith(normShort) && fullFirst.length > shortFact.length + 6) {
+            const restOfFirst = fullFirst.slice(shortFact.replace(/[.!?]+$/, "").length).replace(/^[,;:\-–—\s]+/, "").trim();
+            if (restOfFirst.length > 8) {
+              remainingParts.push(normalizeSentence(restOfFirst));
+            }
+          }
+          for (let i = 1; i < sentences.length; i++) {
+            remainingParts.push(sentences[i]);
+          }
+        } else {
+          for (let i = consumedCount; i < sentences.length; i++) {
+            remainingParts.push(sentences[i]);
+          }
+        }
+
+        const continuationFact = remainingParts.join(" ").slice(0, 620).trim();
+        return {
+          shortFact,
+          continuationFact: continuationFact.length >= 25 ? continuationFact : ""
+        };
+      }
+
+      function formatCompleteExcerpt(rawText, maxChars = 112) {
+        const built = buildTwoLineAndContinuation(rawText, maxChars <= 96);
+        return built.shortFact;
       }
 
       function formatExtendedExcerpt(rawText, shortText) {
-        const full = formatCompleteExcerpt(rawText, 640);
-        if (!full || full.length <= (shortText || "").length + 35) return "";
-        return full;
+        const built = buildTwoLineAndContinuation(rawText, false);
+        if (!built.continuationFact) return "";
+        const normShort = String(shortText || "").toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, " ").trim();
+        const normCont = built.continuationFact.toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, " ").trim();
+        if (normShort && normCont.startsWith(normShort)) {
+          return "";
+        }
+        return built.continuationFact;
       }
 
       function sanitizeImageUrl(rawUrl) {
@@ -1332,10 +1396,10 @@
         const extract = page && page.extract ? String(page.extract).trim() : "";
         if (!title || !extract || extract.length < 45) return null;
 
-        const isShortCard = ((fnv1aHash(title + topicName).charCodeAt(0) + indexSalt) % 3) === 0;
-        const maxShortLen = isShortCard ? 135 : 250;
-        const shortFact = formatCompleteExcerpt(extract, maxShortLen);
-        const extendedFact = formatExtendedExcerpt(extract, shortFact);
+        const isShortCard = ((fnv1aHash(title + topicName).charCodeAt(0) + indexSalt) % 2) === 0;
+        const built = buildTwoLineAndContinuation(extract, isShortCard);
+        const shortFact = built.shortFact;
+        const extendedFact = built.continuationFact;
         const thumb = sanitizeImageUrl(page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null);
         const pageUrl =
           page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page
