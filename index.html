@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v4.11</title>
+  <title>ALMANAC</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -24,19 +24,12 @@
       --ok-soft: rgba(63, 185, 80, 0.13);
       --warn: #D29922;
       --warn-soft: rgba(210, 153, 34, 0.14);
-      --violet: #A855F7;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --radius-lg: 18px;
       --radius-md: 13px;
       --radius-sm: 9px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
-    }
-
-    @property --glow-angle {
-      syntax: "<angle>";
-      initial-value: 0deg;
-      inherits: false;
     }
 
     * {
@@ -62,8 +55,7 @@
     }
 
     button,
-    input,
-    textarea {
+    input {
       font-family: inherit;
       color: inherit;
       font-size: 16px;
@@ -107,8 +99,8 @@
       width: 30px;
       height: 30px;
       border-radius: 10px;
-      background: linear-gradient(135deg, rgba(88, 166, 255, 0.22), rgba(168, 85, 247, 0.22));
-      border: 1px solid rgba(242, 244, 247, 0.14);
+      background: var(--accent-soft);
+      border: 1px solid rgba(88, 166, 255, 0.25);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -121,23 +113,6 @@
       font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: 0.08em;
-    }
-
-    .version-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(88, 166, 255, 0.28);
-      padding: 2px 7px;
-      border-radius: 999px;
-      letter-spacing: 0.03em;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .date-pill {
@@ -155,9 +130,9 @@
     }
 
     .zone-block {
-      margin-top: 28px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(242, 244, 247, 0.12);
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(242, 244, 247, 0.1);
     }
 
     .zone-block:first-child {
@@ -201,12 +176,10 @@
 
     .zone-dot.today {
       background: var(--warn);
-      box-shadow: 0 0 10px rgba(210, 153, 34, 0.6);
     }
 
     .zone-dot.topics {
       background: var(--accent);
-      box-shadow: 0 0 10px rgba(88, 166, 255, 0.6);
     }
 
     .section-label {
@@ -225,52 +198,14 @@
       white-space: nowrap;
     }
 
-    .gemini-glow-wrap {
-      position: relative;
+    .today-shell {
       border-radius: var(--radius-lg);
-      padding: 1.5px;
-      background: conic-gradient(
-        from var(--glow-angle),
-        #4285F4 0deg,
-        #9B72CB 75deg,
-        #D96570 150deg,
-        #F2994A 225deg,
-        #4ECDC4 300deg,
-        #4285F4 360deg
-      );
-      animation: spinGlow 7s linear infinite;
+      border: 1px solid rgba(210, 153, 34, 0.28);
+      background: var(--bg-card);
     }
 
-    .gemini-glow-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border-radius: calc(var(--radius-lg) + 3px);
-      background: conic-gradient(
-        from var(--glow-angle),
-        rgba(66, 133, 244, 0.34),
-        rgba(155, 114, 203, 0.34),
-        rgba(217, 101, 112, 0.32),
-        rgba(242, 153, 74, 0.34),
-        rgba(78, 205, 196, 0.34),
-        rgba(66, 133, 244, 0.34)
-      );
-      filter: blur(11px);
-      opacity: 0.72;
-      z-index: 0;
-      pointer-events: none;
-      animation: spinGlow 7s linear infinite;
-    }
-
-    .gemini-glow-wrap .card {
-      position: relative;
-      z-index: 1;
-      background: #10141C;
-      border-color: transparent;
-      padding: 17px;
-    }
-
-    .card.is-topic {
+    .today-shell .card {
+      border: 0;
       padding: 16px;
     }
 
@@ -279,11 +214,10 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 15px;
-      transition: border-color 0.22s ease, opacity 0.22s ease;
     }
 
-    .card.is-read {
-      opacity: 0.78;
+    .card.is-topic {
+      padding: 16px;
     }
 
     .card-top {
@@ -322,17 +256,10 @@
       border-color: rgba(210, 153, 34, 0.3);
     }
 
-    .tag.read {
+    .tag.seen {
       color: var(--ok);
       background: var(--ok-soft);
-      border-color: rgba(63, 185, 80, 0.26);
-    }
-
-    .card-actions-inline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      border-color: rgba(63, 185, 80, 0.25);
     }
 
     .mini-btn {
@@ -347,23 +274,13 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
-    }
-
-    .mini-btn:active {
-      transform: scale(0.97);
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
 
     .mini-btn.active {
       color: var(--accent);
       background: var(--accent-soft);
       border-color: rgba(88, 166, 255, 0.35);
-    }
-
-    .mini-btn.done {
-      color: var(--ok);
-      background: var(--ok-soft);
-      border-color: rgba(63, 185, 80, 0.32);
     }
 
     .card-title {
@@ -378,7 +295,7 @@
     .fact-box {
       padding: 12px 13px;
       border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.025);
       border: 1px solid rgba(242, 244, 247, 0.08);
     }
 
@@ -387,7 +304,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .fact-kicker {
@@ -412,11 +329,6 @@
       border: 1px solid rgba(88, 166, 255, 0.24);
       border-radius: 999px;
       padding: 2px 8px;
-      transition: background 0.18s ease, border-color 0.18s ease;
-    }
-
-    .expand-pill-btn:hover {
-      background: rgba(88, 166, 255, 0.18);
     }
 
     .card-body {
@@ -433,7 +345,6 @@
       font-size: 0.88rem;
       line-height: 1.56;
       color: var(--text-secondary);
-      animation: fadeSlideIn 0.2s ease;
     }
 
     .extended-badge {
@@ -444,38 +355,6 @@
       text-transform: uppercase;
       color: var(--text-muted);
       margin-bottom: 4px;
-    }
-
-    .key-point-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(63, 185, 80, 0.07);
-      border: 1px solid rgba(63, 185, 80, 0.22);
-      font-size: 0.825rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
-    }
-
-    .key-point-head {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--ok);
-      margin-right: 6px;
-    }
-
-    .card-sub {
-      margin: 12px 0 0;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(242, 244, 247, 0.08);
-      font-size: 0.8125rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
     }
 
     .media-box {
@@ -494,30 +373,13 @@
       overflow: hidden;
     }
 
-    .media-frame.is-loading::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(242, 244, 247, 0.06) 45%,
-        rgba(88, 166, 255, 0.09) 50%,
-        rgba(242, 244, 247, 0.06) 55%,
-        transparent 100%
-      );
-      transform: translateX(-100%);
-      animation: mediaShimmer 1.35s ease-in-out infinite;
-      pointer-events: none;
-    }
-
     .media-frame img {
       display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
 
     .media-frame.is-ready img {
@@ -585,47 +447,6 @@
       white-space: nowrap;
     }
 
-    .delta-strip {
-      margin-top: 14px;
-      padding: 11px 13px;
-      border-radius: var(--radius-md);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      display: grid;
-      gap: 8px;
-    }
-
-    .delta-line {
-      font-size: 0.8125rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
-    }
-
-    .delta-line strong {
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .why-today {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(88, 166, 255, 0.07);
-      border-left: 3px solid var(--accent);
-      font-size: 0.8125rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
-    }
-
-    .why-today-head {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--text-primary);
-      font-weight: 600;
-      margin-right: 4px;
-    }
-
     .related-strip {
       margin-top: 12px;
       padding-top: 10px;
@@ -654,13 +475,6 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 3px 9px;
-      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
-    }
-
-    .related-pill:hover {
-      color: var(--accent);
-      border-color: rgba(88, 166, 255, 0.35);
-      background: var(--accent-soft);
     }
 
     .news-meta-footer {
@@ -764,7 +578,6 @@
       font-size: 0.8125rem;
       font-weight: 600;
       white-space: nowrap;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
     .chip.active {
@@ -838,7 +651,6 @@
     }
 
     .nav-btn {
-      position: relative;
       min-height: 46px;
       padding: 0 8px;
       border-radius: var(--radius-md);
@@ -852,7 +664,6 @@
       justify-content: center;
       gap: 6px;
       white-space: nowrap;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
     .nav-btn.active {
@@ -867,40 +678,6 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
     }
-
-    @keyframes spinGlow {
-      to {
-        --glow-angle: 360deg;
-      }
-    }
-
-    @keyframes mediaShimmer {
-      0% {
-        transform: translateX(-100%);
-      }
-      100% {
-        transform: translateX(100%);
-      }
-    }
-
-    @keyframes fadeSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(5px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .gemini-glow-wrap,
-      .gemini-glow-wrap::before,
-      .media-frame.is-loading::before {
-        animation: none;
-      }
-    }
   </style>
 </head>
 <body>
@@ -908,8 +685,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_11_online_only_state";
-      const ROTATION_INTERVAL_MS = 1000 * 60 * 10;
+      const STORAGE_KEY = "almanac_state_v5";
       const IMAGE_TIMEOUT_MS = 8000;
       const PAGE_STEP = 6;
       const MAX_STORED_CARDS_PER_CAT = 140;
@@ -1023,7 +799,6 @@
           search: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
           close: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
           spark: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9L12 3z"/></svg>`,
-          compass: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
           globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
           chevDown: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
           chevUp: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
@@ -1062,7 +837,7 @@
         return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
       }
 
-      function formatCompleteExcerpt(rawText, maxChars = 190) {
+      function formatCompleteExcerpt(rawText, maxChars = 260) {
         const cleaned = stripHtmlTags(rawText)
           .replace(/\s+/g, " ")
           .replace(/\s*([.,;:!?])/g, "$1")
@@ -1077,21 +852,21 @@
         if (punctuationMatches.length > 0) {
           const lastMatch = punctuationMatches[punctuationMatches.length - 1];
           const cutIndex = lastMatch.index + 1;
-          if (cutIndex >= Math.min(60, maxChars * 0.35)) {
+          if (cutIndex >= Math.min(80, maxChars * 0.4)) {
             return slice.slice(0, cutIndex).trim();
           }
         }
 
         const lastSpace = slice.lastIndexOf(" ");
-        const safeSlice = (lastSpace > 36 ? slice.slice(0, lastSpace) : cleaned.slice(0, maxChars))
+        const safeSlice = (lastSpace > 45 ? slice.slice(0, lastSpace) : cleaned.slice(0, maxChars))
           .replace(/[,;:\-–—]+$/g, "")
           .trim();
         return normalizeSentence(safeSlice);
       }
 
       function formatExtendedExcerpt(rawText, shortText) {
-        const full = formatCompleteExcerpt(rawText, 620);
-        if (!full || full.length <= (shortText || "").length + 25) return "";
+        const full = formatCompleteExcerpt(rawText, 650);
+        if (!full || full.length <= (shortText || "").length + 30) return "";
         return full;
       }
 
@@ -1164,7 +939,6 @@
           category: "Tutte",
           search: "",
           savedIds: [],
-          readIds: [],
           expandedIds: [],
           shownHistory: [],
           seenFingerprints: [],
@@ -1192,7 +966,6 @@
             category: CATEGORIES.includes(parsed.category) ? parsed.category : "Tutte",
             search: typeof parsed.search === "string" ? parsed.search : "",
             savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
-            readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
             expandedIds: Array.isArray(parsed.expandedIds) ? parsed.expandedIds : [],
             shownHistory: prevShown.slice(-MAX_SHOWN_HISTORY),
             seenFingerprints: prevFingerprints.slice(-MAX_SEEN_FINGERPRINTS),
@@ -1215,7 +988,6 @@
       }
 
       let state = loadState();
-      let rotationTimer = null;
       let visibleIds = new Set();
       let isFetching = false;
       let isFetchingNews = false;
@@ -1252,7 +1024,6 @@
           category: state.category,
           search: state.search,
           savedIds: state.savedIds.slice(-300),
-          readIds: state.readIds.slice(-600),
           expandedIds: state.expandedIds.slice(-100),
           shownHistory: state.shownHistory.slice(-Math.min(MAX_SHOWN_HISTORY, fpLimit)),
           seenFingerprints: state.seenFingerprints.slice(-fpLimit),
@@ -1330,7 +1101,6 @@
 
       function hasBeenSeenBefore(item) {
         if (!item) return false;
-        if (state.readIds.includes(item.id)) return true;
         if (state.shownHistory.includes(item.id)) return true;
         const fp = normalizeFingerprint(
           item.title,
@@ -1342,7 +1112,6 @@
 
       function scoreUnseenForLoad(item) {
         if (!item || !item.id) return 0;
-        const isRead = state.readIds.includes(item.id) ? 2000 : 0;
         const fp = normalizeFingerprint(
           item.title,
           item.fact || item.text,
@@ -1351,7 +1120,7 @@
         const fpSeen = fp && state.seenFingerprints.includes(fp) ? 1000 : 0;
         const idx = state.shownHistory.lastIndexOf(item.id);
         const histSeen = idx !== -1 ? 500 + (state.shownHistory.length - idx) : 0;
-        return isRead + fpSeen + histSeen;
+        return fpSeen + histSeen;
       }
 
       function orderForFreshLoad(list, seed) {
@@ -1407,102 +1176,21 @@
         return result;
       }
 
-      function buildKeyPoint(title, category, extract, seedOffset = 0) {
-        const pointsByCat = {
-          Scienza: [
-            `"${title}" descrive una relazione causale misurabile: isolando la variabile dominante si capisce subito il comportamento del sistema.`,
-            `Nel caso di "${title}", la regola pratica sta nel collegare il fenomeno osservato alla scala e alle condizioni in cui avviene.`,
-            `Il punto fermo di "${title}" è che non è un'eccezione isolata, ma un principio ripetibile e verificabile.`
-          ],
-          Storia: [
-            `Su "${title}" il punto chiave è capire quale vincolo o interesse concreto ha spinto gli attori dell'epoca a cambiare assetto.`,
-            `Leggendo "${title}" emerge come una singola svolta abbia ridefinito regole, gerarchie o pratiche nel medio-lungo periodo.`,
-            `Il nucleo di "${title}" sta nel passaggio tra una fase precedente ormai instabile e un nuovo ordine operativo.`
-          ],
-          Geografia: [
-            `Con "${title}" la chiave di lettura è il legame diretto tra forma fisica del luogo, clima e accessibilità.`,
-            `In "${title}" conta la posizione relativa rispetto a corridoi, acque o rilievi più che la sola distanza chilometrica.`,
-            `Il punto essenziale di "${title}" è come le caratteristiche naturali condizionino insediamenti e flussi.`
-          ],
-          Geopolitica: [
-            `Su "${title}" il punto chiave è individuare chi controlla il passaggio, la risorsa o l'infrastruttura e quale costo comporta il blocco.`,
-            `In "${title}" le mosse strategiche dipendono dall'equilibrio tra autonomia interna, dipendenza esterna e costi di sostituzione.`,
-            `Il nucleo di "${title}" è il rapporto tra geografia fisica, potere statale e tenuta delle reti globali.`
-          ]
-        };
-
-        const pool = pointsByCat[category] || [
-          `Il punto chiave di "${title}" è cogliere l'idea centrale in una sola regola chiara.`
-        ];
-        const idx = ((state.sessionSeed + seedOffset + (extract ? extract.length : 0)) % pool.length + pool.length) % pool.length;
-        return pool[idx];
-      }
-
-      function buildDynamicWhyToday(title, category, extract, seedOffset = 0) {
-        const templatesByCat = {
-          Scienza: [
-            `Aiuta a leggere fenomeni fisici o biologici che ricorrono nella tecnologia e nella ricerca quotidiana.`,
-            `Torna utile per distinguere causa ed effetto in sistemi complessi e misurazioni reali.`,
-            `Offre una chiave pratica per interpretare innovazioni scientifiche e vincoli naturali.`
-          ],
-          Storia: [
-            `Chiarisce come scelte istituzionali, tecniche o sociali abbiano definito regole ancora attive.`,
-            `Permette di leggere le trasformazioni di lungo periodo senza fermarsi agli eventi isolati.`,
-            `Aiuta a collocare nel tempo i cambiamenti che oggi diamo per scontati.`
-          ],
-          Geografia: [
-            `Aiuta a collegare conformazione del territorio, clima e distribuzione delle risorse.`,
-            `Incide su mobilità, uso del suolo e vulnerabilità ambientali su scala locale e regionale.`,
-            `Chiarisce perché luoghi vicini possano avere condizioni fisiche molto diverse.`
-          ],
-          Geopolitica: [
-            `Aiuta a comprendere come rotte, confini e risorse influenzino equilibri e catene di approvvigionamento.`,
-            `Si riflette su scambi commerciali, sicurezza energetica e cooperazione internazionale.`,
-            `Chiarisce quali leve strategiche pesano davvero nelle decisioni tra Stati e reti globali.`
-          ]
-        };
-
-        const pool = templatesByCat[category] || [
-          `Offre un riferimento concreto per analizzare il tema con maggiore precisione.`
-        ];
-        const idx = ((state.sessionSeed + seedOffset + (extract ? extract.length : 0)) % pool.length + pool.length) % pool.length;
-        return pool[idx];
-      }
-
-      function buildDynamicBeforeAfter(year, title, factText, dayNum, monthNum, seedOffset = 0) {
-        const yearsAgo = Math.max(1, new Date().getFullYear() - year);
-        const beforeVariants = [
-          `Prima del ${year}, il quadro legato a "${title}" non aveva ancora preso forma in questo modo.`,
-          `Fino al ${year}, quel passaggio non aveva ancora inciso sull'assetto successivo del contesto.`,
-          `Prima del ${year}, l'equilibrio attorno a questo episodio seguiva dinamiche differenti.`
-        ];
-        const afterVariants = [
-          `Dal ${year} (${yearsAgo} anni fa) l'evento resta un punto di riferimento nella cronologia del ${dayNum}/${monthNum}.`,
-          `Dopo il ${year}, quanto accaduto ha lasciato un segno duraturo nella memoria legata al ${dayNum}/${monthNum}.`,
-          `A partire dal ${year} (${yearsAgo} anni fa), l'episodio entra tra i fatti notevoli associati a questa data.`
-        ];
-
-        const baseNum = state.sessionSeed + seedOffset + year + (factText ? factText.length : 0);
-        const bIdx = ((baseNum % beforeVariants.length) + beforeVariants.length) % beforeVariants.length;
-        const aIdx = (((baseNum + 1) % afterVariants.length) + afterVariants.length) % afterVariants.length;
-
-        return {
-          before: beforeVariants[bIdx],
-          after: afterVariants[aIdx]
-        };
-      }
-
       function renderMedia(media) {
         const safeSrc = media ? sanitizeImageUrl(media.src) : null;
         if (!safeSrc) return "";
         const safeSourceUrl = media.sourceUrl ? sanitizeImageUrl(media.sourceUrl) : null;
+        const hasDistinctCaption =
+          media.caption &&
+          media.titleRef &&
+          media.caption.trim().toLowerCase() !== media.titleRef.trim().toLowerCase();
 
         return `
           <div class="media-box">
             <div class="media-frame is-loading" data-media-frame data-src="${escapeAttr(safeSrc)}">
               <img
                 src="${escapeAttr(safeSrc)}"
-                alt="${escapeAttr(media.alt || media.caption)}"
+                alt="${escapeAttr(media.alt || media.caption || "Illustrazione")}"
                 decoding="async"
                 referrerpolicy="no-referrer"
                 data-media-img
@@ -1520,11 +1208,11 @@
               </div>
             </div>
             <div class="media-caption">
-              <span>${escapeHtml(media.caption)}</span>
+              <span>${hasDistinctCaption ? escapeHtml(media.caption) : escapeHtml(media.credit || "Fonte")}</span>
               ${
                 safeSourceUrl
                   ? `<a href="${escapeAttr(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(media.credit || "Fonte")}</a>`
-                  : `<span>${escapeHtml(media.credit || "Fonte")}</span>`
+                  : ""
               }
             </div>
           </div>`;
@@ -1546,9 +1234,9 @@
       }
 
       function formatNewsDateLabel(isoString) {
-        if (!isoString) return "Online";
+        if (!isoString) return "";
         const parsed = new Date(isoString);
-        if (Number.isNaN(parsed.getTime())) return "Online";
+        if (Number.isNaN(parsed.getTime())) return "";
         return parsed.toLocaleString("it-IT", {
           day: "numeric",
           month: "short",
@@ -1557,24 +1245,21 @@
         });
       }
 
-      function formatEventRecord(rawEvent, year, monthNum, dayNum) {
+      function formatEventRecord(rawEvent, year) {
         const evYear = typeof rawEvent.year === "number" ? rawEvent.year : year;
         const yearsAgo = Math.max(1, year - evYear);
-        const ba = buildDynamicBeforeAfter(evYear, rawEvent.title, rawEvent.fact, dayNum, monthNum, 5);
-        const shortFact = formatCompleteExcerpt(rawEvent.fact, 190);
+        const shortFact = formatCompleteExcerpt(rawEvent.fact, 260);
         return {
           ...rawEvent,
           year: evYear,
           yearsAgo,
           fact: shortFact,
-          extendedFact: formatExtendedExcerpt(rawEvent.rawFact || rawEvent.fact, shortFact),
-          before: ba.before,
-          after: ba.after
+          extendedFact: formatExtendedExcerpt(rawEvent.rawFact || rawEvent.fact, shortFact)
         };
       }
 
       function buildTodayEventItem(todayInfo) {
-        const { key, year, monthNum, dayNum } = todayInfo;
+        const { key, year } = todayInfo;
         const cached = state.remoteTodayByKey[key];
         const rawList = cached && Array.isArray(cached.events) ? cached.events : [];
         if (!rawList.length) return null;
@@ -1582,14 +1267,14 @@
         if (pinnedTodayId) {
           const pinnedMatch = rawList.find((item) => item.id === pinnedTodayId);
           if (pinnedMatch) {
-            return formatEventRecord(pinnedMatch, year, monthNum, dayNum);
+            return formatEventRecord(pinnedMatch, year);
           }
         }
 
         const ordered = orderForFreshLoad(rawList, state.sessionSeed);
         const chosen = ordered[0];
         pinnedTodayId = chosen.id;
-        return formatEventRecord(chosen, year, monthNum, dayNum);
+        return formatEventRecord(chosen, year);
       }
 
       function buildTopicsList() {
@@ -1605,7 +1290,7 @@
           if (!catOk) return false;
           if (!q) return true;
           const relatedText = Array.isArray(card.relatedLabels) ? card.relatedLabels.join(" ") : "";
-          const haystack = `${card.category} ${card.title} ${card.fact} ${card.extendedFact || ""} ${card.keyPoint || ""} ${card.whyToday} ${relatedText}`.toLowerCase();
+          const haystack = `${card.category} ${card.title} ${card.fact} ${card.extendedFact || ""} ${relatedText}`.toLowerCase();
           return haystack.includes(q);
         });
 
@@ -1625,13 +1310,13 @@
         return String(slug || "").replace(/_/g, " ").trim();
       }
 
-      function mapWikiPageToCard(page, seedMeta, index) {
+      function mapWikiPageToCard(page, seedMeta) {
         const category = seedMeta.category;
         const title = page && page.title ? String(page.title).trim() : "";
         const extract = page && page.extract ? String(page.extract).trim() : "";
         if (!title || !extract || extract.length < 40) return null;
 
-        const cleanExtract = formatCompleteExcerpt(extract, 185);
+        const cleanExtract = formatCompleteExcerpt(extract, 260);
         const extendedExtract = formatExtendedExcerpt(extract, cleanExtract);
         const thumb = sanitizeImageUrl(page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null);
         const pageUrl =
@@ -1651,14 +1336,13 @@
           title,
           fact: cleanExtract,
           extendedFact: extendedExtract,
-          keyPoint: buildKeyPoint(title, category, cleanExtract, index + 1),
-          whyToday: buildDynamicWhyToday(title, category, cleanExtract, index + 1),
           relatedLabels,
           media: thumb
             ? {
                 src: thumb,
                 sourceUrl: pageUrl,
                 alt: title,
+                titleRef: title,
                 caption: title,
                 credit: "Wikipedia"
               }
@@ -1712,28 +1396,27 @@
           if (!cleanTitle || !safeUrl) continue;
 
           const rawSummary = stripHtmlTags(descMatch ? descMatch[1] : cleanTitle).replace(/\s+/g, " ").trim();
-          const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 195);
+          const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 260);
           const extendedFact = formatExtendedExcerpt(rawSummary, fact);
           const thumb = sanitizeImageUrl((encMatch && encMatch[1]) || (medMatch && medMatch[1]) || "");
           const pubDate = stripHtmlTags(dateMatch ? dateMatch[1] : "").trim();
 
           items.push({
             id: `online-news-${fnv1aHash(`${cleanTitle}|${safeUrl}`)}`,
-            category: "Mondo",
-            topicLabel: meta.topic,
+            category: meta.topic || "Mondo",
+            topicLabel: meta.topic || "Mondo",
             sourceName: meta.source,
             url: safeUrl,
             publishedAt: pubDate,
             title: cleanTitle,
             fact,
             extendedFact,
-            keyPoint: `Aggiornamento su ${meta.topic.toLowerCase()} riportato da ${meta.source}.`,
-            whyToday: `Aggiornamento online su ${meta.topic.toLowerCase()} da ${meta.source}.`,
             media: thumb
               ? {
                   src: thumb,
                   sourceUrl: safeUrl,
                   alt: cleanTitle,
+                  titleRef: cleanTitle,
                   caption: cleanTitle,
                   credit: meta.source
                 }
@@ -1764,26 +1447,25 @@
                 const cleanTitle = stripHtmlTags(it.title).replace(/\s+/g, " ").trim();
                 const safeUrl = sanitizeHttpUrl(it.link);
                 const rawSummary = stripHtmlTags(it.description || cleanTitle).replace(/\s+/g, " ").trim();
-                const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 195);
+                const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 260);
                 const extendedFact = formatExtendedExcerpt(rawSummary, fact);
                 const thumb = sanitizeImageUrl(it.thumbnail || (it.enclosure && it.enclosure.link) || "");
                 return {
                   id: `online-news-${fnv1aHash(`${cleanTitle}|${safeUrl}`)}`,
-                  category: "Mondo",
-                  topicLabel: feed.topic,
+                  category: feed.topic || "Mondo",
+                  topicLabel: feed.topic || "Mondo",
                   sourceName: feed.source,
                   url: safeUrl,
                   publishedAt: it.pubDate || "",
                   title: cleanTitle,
                   fact,
                   extendedFact,
-                  keyPoint: `Aggiornamento su ${feed.topic.toLowerCase()} riportato da ${feed.source}.`,
-                  whyToday: `Aggiornamento online su ${feed.topic.toLowerCase()} da ${feed.source}.`,
                   media: thumb
                     ? {
                         src: thumb,
                         sourceUrl: safeUrl,
                         alt: cleanTitle,
+                        titleRef: cleanTitle,
                         caption: cleanTitle,
                         credit: feed.source
                       }
@@ -1848,13 +1530,13 @@
             lastNewsError = "";
             saveState();
           } else if (getNewsPool().length === 0) {
-            lastNewsError = "Nessuna notizia ricevuta online al momento. Riprova tra poco o verifica l'accesso ai relay RSS.";
+            lastNewsError = "Nessuna notizia disponibile al momento.";
           } else {
-            lastNewsError = "Nuovo controllo online senza nuovi articoli ricevuti; mostro gli ultimi elementi scaricati dalla rete.";
+            lastNewsError = "Nessun nuovo articolo trovato; restano visibili quelli già scaricati.";
           }
         } catch (_) {
           if (getNewsPool().length === 0) {
-            lastNewsError = "Errore di rete durante il recupero delle notizie online.";
+            lastNewsError = "Errore di rete durante il caricamento delle notizie.";
           }
         } finally {
           isFetchingNews = false;
@@ -1943,7 +1625,7 @@
                   .map((s) => s.title.replace(/\s+/g, "_"));
 
                 const meta = { category: cat, related: siblingTitles };
-                const cardItem = mapWikiPageToCard(page, meta, currentOffset + idx);
+                const cardItem = mapWikiPageToCard(page, meta);
                 if (cardItem) {
                   const fp = normalizeFingerprint(
                     cardItem.title,
@@ -2037,13 +1719,14 @@
                   id: `wiki-${key}-${item.year}-${idx}`,
                   year: item.year,
                   title: shortTitle,
-                  fact: formatCompleteExcerpt(item.text, 190),
+                  fact: formatCompleteExcerpt(item.text, 260),
                   rawFact: combinedRaw,
                   media: thumb
                     ? {
                         src: thumb,
                         sourceUrl: pageUrl,
                         alt: shortTitle,
+                        titleRef: shortTitle,
                         caption: shortTitle,
                         credit: "Wikipedia"
                       }
@@ -2070,7 +1753,7 @@
             const fetchedCards = [];
 
             const pageResults = await Promise.allSettled(
-              rotatedSeeds.map(async (seed, i) => {
+              rotatedSeeds.map(async (seed) => {
                 const res = await fetch(
                   `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(seed.query)}`,
                   {
@@ -2080,14 +1763,14 @@
                 );
                 if (!res.ok) return null;
                 const page = await res.json();
-                return { page, seed, index: i };
+                return { page, seed };
               })
             );
 
             pageResults.forEach((entry) => {
               if (entry.status !== "fulfilled" || !entry.value) return;
-              const { page, seed, index } = entry.value;
-              const cardItem = mapWikiPageToCard(page, seed, index);
+              const { page, seed } = entry.value;
+              const cardItem = mapWikiPageToCard(page, seed);
               if (cardItem) fetchedCards.push(cardItem);
             });
 
@@ -2146,7 +1829,7 @@
 
         let newHtml = "";
         if (found.type === "today") {
-          newHtml = renderTodayCardInner(getDateKeyAndParts(), found.item);
+          newHtml = renderTodayCardInner(found.item);
         } else if (found.type === "news") {
           newHtml = renderNewsCardInner(found.item);
         } else {
@@ -2180,17 +1863,6 @@
         rerenderSingleCardInDom(id);
       }
 
-      function toggleRead(id) {
-        if (!id) return;
-        if (state.readIds.includes(id)) {
-          state.readIds = state.readIds.filter((item) => item !== id);
-        } else {
-          state.readIds = [...state.readIds, id];
-        }
-        saveState();
-        rerenderSingleCardInDom(id);
-      }
-
       function toggleExpanded(id) {
         if (!id) return;
         if (state.expandedIds.includes(id)) {
@@ -2209,24 +1881,6 @@
         }
       }
 
-      function triggerTenMinuteRotation() {
-        state.sessionSeed = (state.sessionSeed + 1 + randomSeed()) % 1000000;
-        pinnedTodayId = null;
-        render();
-        fetchDynamicFeedItems();
-      }
-
-      function startTenMinuteCycle() {
-        if (rotationTimer) {
-          clearInterval(rotationTimer);
-        }
-        rotationTimer = setInterval(() => {
-          if (!document.hidden) {
-            triggerTenMinuteRotation();
-          }
-        }, ROTATION_INTERVAL_MS);
-      }
-
       let cardObserver = null;
       let sentinelObserver = null;
 
@@ -2239,7 +1893,8 @@
           if (isCardInViewport(el)) {
             nextVisible.add(id);
             if (!visibleIds.has(id)) {
-              const matchedItem = currentDisplayedTopics.find((c) => c.id === id) ||
+              const matchedItem =
+                currentDisplayedTopics.find((c) => c.id === id) ||
                 (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id ? currentDisplayedTodayEvent : null);
               recordShown(matchedItem || id);
               changed = true;
@@ -2288,7 +1943,8 @@
               if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
                 if (!visibleIds.has(id)) {
                   visibleIds.add(id);
-                  const matchedItem = currentDisplayedTopics.find((c) => c.id === id) ||
+                  const matchedItem =
+                    currentDisplayedTopics.find((c) => c.id === id) ||
                     (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id ? currentDisplayedTodayEvent : null);
                   recordShown(matchedItem || id);
                   changed = true;
@@ -2334,7 +1990,7 @@
             ${
               isExpanded
                 ? `<div class="extended-box">
-                    <div class="extended-badge">Approfondimento rapido</div>
+                    <div class="extended-badge">Approfondimento</div>
                     <div>${escapeHtml(extendedText)}</div>
                   </div>`
                 : ""
@@ -2342,47 +1998,31 @@
           </div>`;
       }
 
-      function renderTodayCardInner(todayInfo, ev) {
+      function renderTodayCardInner(ev) {
         const isSaved = state.savedIds.includes(ev.id);
-        const isRead = state.readIds.includes(ev.id);
+        const isSeen = hasBeenSeenBefore(ev);
 
         return `
-          <article class="card ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(ev.id)}">
+          <article class="card" data-card-id="${escapeAttr(ev.id)}">
             <div class="card-top">
               <div class="tag-row">
                 <span class="tag warm">${svgIcon("calendar", 12)} ${ev.year}</span>
                 <span class="tag">${ev.yearsAgo} anni fa</span>
-                ${isRead ? `<span class="tag read">${svgIcon("check", 12)} Già letta</span>` : ""}
+                ${isSeen ? `<span class="tag seen">${svgIcon("check", 12)} Vista</span>` : ""}
               </div>
-              <div class="card-actions-inline">
-                <button
-                  type="button"
-                  class="mini-btn ${isRead ? "done" : ""}"
-                  data-action="toggle-read"
-                  data-id="${escapeAttr(ev.id)}"
-                  aria-label="Segna evento come già letto"
-                >
-                  ${svgIcon("check", 14)}
-                  <span>${isRead ? "Letta" : "Letta?"}</span>
-                </button>
-                <button
-                  type="button"
-                  class="mini-btn ${isSaved ? "active" : ""}"
-                  data-action="toggle-save"
-                  data-id="${escapeAttr(ev.id)}"
-                  aria-label="Salva evento"
-                >
-                  ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
-                </button>
-              </div>
+              <button
+                type="button"
+                class="mini-btn ${isSaved ? "active" : ""}"
+                data-action="toggle-save"
+                data-id="${escapeAttr(ev.id)}"
+                aria-label="Salva evento"
+              >
+                ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
+              </button>
             </div>
             <h3 class="card-title">${escapeHtml(ev.title)}</h3>
-            ${renderExpandableFact(ev.id, "calendar", "Sintesi rapida", ev.fact, ev.extendedFact)}
+            ${renderExpandableFact(ev.id, "calendar", "Sintesi", ev.fact, ev.extendedFact)}
             ${ev.media ? renderMedia(ev.media) : ""}
-            <div class="delta-strip">
-              <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
-              <div class="delta-line"><strong>Dopo:</strong> ${escapeHtml(ev.after)}</div>
-            </div>
           </article>`;
       }
 
@@ -2397,9 +2037,9 @@
                 </div>
                 <span class="section-meta">${todayInfo.formatted}</span>
               </div>
-              <div class="gemini-glow-wrap">
+              <div class="today-shell">
                 <article class="card">
-                  <p class="card-body">Caricamento eventi storici del giorno dalla rete...</p>
+                  <p class="card-body">Caricamento eventi del giorno...</p>
                 </article>
               </div>
             </section>`;
@@ -2414,56 +2054,42 @@
               </div>
               <span class="section-meta">${todayInfo.formatted} · ${todayInfo.sourceLabel}</span>
             </div>
-            <div class="gemini-glow-wrap">
-              ${renderTodayCardInner(todayInfo, ev)}
+            <div class="today-shell">
+              ${renderTodayCardInner(ev)}
             </div>
           </section>`;
       }
 
       function renderNewsCardInner(newsItem) {
         const isSaved = state.savedIds.includes(newsItem.id);
-        const isRead = state.readIds.includes(newsItem.id);
         const dateLabel = formatNewsDateLabel(newsItem.publishedAt);
 
         return `
-          <article class="card is-topic ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(newsItem.id)}">
+          <article class="card is-topic" data-card-id="${escapeAttr(newsItem.id)}">
             <div class="card-top">
               <div class="tag-row">
-                <span class="tag warm">${svgIcon("globe", 12)} ${escapeHtml(newsItem.sourceName || "Notizia")}</span>
-                <span class="tag">${escapeHtml(newsItem.topicLabel || "Mondo")}</span>
-                ${isRead ? `<span class="tag read">${svgIcon("check", 12)} Già letta</span>` : ""}
+                <span class="tag warm">${escapeHtml(newsItem.sourceName || "Fonte")}</span>
+                <span class="tag">${escapeHtml(newsItem.topicLabel || newsItem.category || "Mondo")}</span>
               </div>
-              <div class="card-actions-inline">
-                <button
-                  type="button"
-                  class="mini-btn ${isRead ? "done" : ""}"
-                  data-action="toggle-read"
-                  data-id="${escapeAttr(newsItem.id)}"
-                  aria-label="Segna notizia come già letta"
-                >
-                  ${svgIcon("check", 14)}
-                  <span>${isRead ? "Letta" : "Letta?"}</span>
-                </button>
-                <button
-                  type="button"
-                  class="mini-btn ${isSaved ? "active" : ""}"
-                  data-action="toggle-save"
-                  data-id="${escapeAttr(newsItem.id)}"
-                  aria-label="Salva notizia"
-                >
-                  ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
-                </button>
-              </div>
+              <button
+                type="button"
+                class="mini-btn ${isSaved ? "active" : ""}"
+                data-action="toggle-save"
+                data-id="${escapeAttr(newsItem.id)}"
+                aria-label="Salva notizia"
+              >
+                ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
+              </button>
             </div>
             <h3 class="card-title">${escapeHtml(newsItem.title)}</h3>
-            ${renderExpandableFact(newsItem.id, "globe", "Sintesi rapida", newsItem.fact, newsItem.extendedFact)}
+            ${renderExpandableFact(newsItem.id, "globe", "Sintesi", newsItem.fact, newsItem.extendedFact)}
             ${newsItem.media ? renderMedia(newsItem.media) : ""}
             <div class="news-meta-footer">
-              <span>${escapeHtml(newsItem.sourceName || "Fonte")} · ${escapeHtml(dateLabel)}</span>
+              <span>${dateLabel ? escapeHtml(dateLabel) : ""}</span>
               ${
                 newsItem.url
                   ? `<a class="news-ext-link" href="${escapeAttr(newsItem.url)}" target="_blank" rel="noopener noreferrer">
-                      <span>Fonte</span>
+                      <span>Apri articolo</span>
                       ${svgIcon("link", 12)}
                     </a>`
                   : ""
@@ -2474,54 +2100,33 @@
 
       function renderTopicCardInner(card) {
         const isSaved = state.savedIds.includes(card.id);
-        const isRead = state.readIds.includes(card.id);
+        const isSeen = hasBeenSeenBefore(card);
         const relatedLabels = Array.isArray(card.relatedLabels) ? card.relatedLabels : [];
-        const keyPointText = card.keyPoint || buildKeyPoint(card.title, card.category, card.fact, 1);
 
         return `
-          <article class="card is-topic ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(card.id)}">
+          <article class="card is-topic" data-card-id="${escapeAttr(card.id)}">
             <div class="card-top">
               <div class="tag-row">
                 <span class="tag">${escapeHtml(card.category)}</span>
-                ${isRead ? `<span class="tag read">${svgIcon("check", 12)} Già letta</span>` : ""}
+                ${isSeen ? `<span class="tag seen">${svgIcon("check", 12)} Vista</span>` : ""}
               </div>
-              <div class="card-actions-inline">
-                <button
-                  type="button"
-                  class="mini-btn ${isRead ? "done" : ""}"
-                  data-action="toggle-read"
-                  data-id="${escapeAttr(card.id)}"
-                  aria-label="Segna scheda come già letta"
-                >
-                  ${svgIcon("check", 14)}
-                  <span>${isRead ? "Letta" : "Letta?"}</span>
-                </button>
-                <button
-                  type="button"
-                  class="mini-btn ${isSaved ? "active" : ""}"
-                  data-action="toggle-save"
-                  data-id="${escapeAttr(card.id)}"
-                  aria-label="Salva scheda"
-                >
-                  ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
-                </button>
-              </div>
+              <button
+                type="button"
+                class="mini-btn ${isSaved ? "active" : ""}"
+                data-action="toggle-save"
+                data-id="${escapeAttr(card.id)}"
+                aria-label="Salva scheda"
+              >
+                ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
+              </button>
             </div>
             <h3 class="card-title">${escapeHtml(card.title)}</h3>
-            ${renderExpandableFact(card.id, "spark", "Sintesi rapida", card.fact, card.extendedFact)}
-            <div class="key-point-box">
-              <span class="key-point-head">${svgIcon("check", 12)} Punto chiave</span>
-              <span>${escapeHtml(keyPointText)}</span>
-            </div>
+            ${renderExpandableFact(card.id, "spark", "Sintesi", card.fact, card.extendedFact)}
             ${card.media ? renderMedia(card.media) : ""}
-            <div class="why-today">
-              <span class="why-today-head">${svgIcon("compass", 13)} Perché conta oggi:</span>
-              <span>${escapeHtml(card.whyToday)}</span>
-            </div>
             ${
               relatedLabels.length
                 ? `<div class="related-strip">
-                    <span class="related-label">Vedi anche:</span>
+                    <span class="related-label">Correlati:</span>
                     ${relatedLabels
                       .map(
                         (rel) => `
@@ -2567,8 +2172,6 @@
               title: item.title,
               fact: item.fact,
               extendedFact: item.extendedFact || "",
-              keyPoint: item.keyPoint || `${item.before || ""} ${item.after || ""}`.trim(),
-              whyToday: item.whyToday || `Anniversario (${item.year || ""}).`,
               relatedLabels: item.relatedLabels || [],
               media: item.media || null
             });
@@ -2652,19 +2255,19 @@
           ? slice.map(renderTopicCard).join("")
           : `<div class="empty-state">${
               isExpandingStream
-                ? "Ricerca nuove pillole mai viste..."
-                : "Nessuna nuova pillola trovata al momento. Scorri o premi + Altre pillole per cercare altre voci."
+                ? "Ricerca nuove schede..."
+                : "Nessuna scheda trovata per il filtro corrente. Premi Carica altre per cercare."
             }</div>`;
 
         const footerHtml = `
           <div class="stream-footer" id="infinite-scroll-sentinel">
             <span>${
               isExpandingStream
-                ? "Recupero nuove pillole mai viste..."
-                : `Mostrate ${slice.length} di ${filteredTopics.length} inedite · Scroll per continuare`
+                ? "Caricamento schede..."
+                : `Mostrate ${slice.length} di ${filteredTopics.length}`
             }</span>
             <button type="button" class="load-more-btn" data-action="load-more-force">
-              ${isExpandingStream ? "Carico..." : "+ Altre pillole"}
+              ${isExpandingStream ? "Carico..." : "Carica altre"}
             </button>
           </div>`;
 
@@ -2681,7 +2284,7 @@
           stackEl.innerHTML = renderTopicsStreamHtml(filteredTopics);
         }
         if (countEl) {
-          countEl.textContent = `${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length} pillole`;
+          countEl.textContent = `${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length}`;
         }
         bindMediaFallbacks();
         setupVisibilityObserver();
@@ -2690,16 +2293,16 @@
       function renderNewsHtml() {
         const newsList = getNewsPool();
         const statusLabel = isFetchingNews
-          ? "Carico online..."
-          : `${newsList.length} notizie`;
+          ? "Aggiorno..."
+          : `${newsList.length} articoli`;
 
         const noticeHtml = lastNewsError
           ? `<div class="empty-state" style="margin-bottom:12px;">${escapeHtml(lastNewsError)}</div>`
           : "";
 
         const emptyMsg = isFetchingNews
-          ? "Recupero notizie online in corso..."
-          : lastNewsError || "Nessuna notizia online ricevuta al momento. Premi Aggiorna per riprovare.";
+          ? "Caricamento notizie..."
+          : lastNewsError || "Nessuna notizia disponibile. Premi Aggiorna per riprovare.";
 
         const bodyHtml = newsList.length
           ? `${noticeHtml}<div class="cards-stack">${newsList.map(renderNewsCardInner).join("")}</div>`
@@ -2710,7 +2313,7 @@
             <div class="section-head tier-topics">
               <div class="section-title-group">
                 <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="news-heading">Notizie dal mondo</h2>
+                <h2 class="section-label" id="news-heading">Notizie</h2>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <span class="section-meta">${statusLabel}</span>
@@ -2733,19 +2336,15 @@
 
         const savedItems = getSavedItems();
 
-        if (todayEv) recordShown(todayEv);
-        filteredTopics.slice(0, 2).forEach((c) => recordShown(c));
-        saveState();
-
         const feedHtml = `
           ${renderTodayCard(todayInfo, todayEv)}
           <section class="zone-block" aria-labelledby="topics-heading">
             <div class="section-head tier-topics">
               <div class="section-title-group">
                 <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="topics-heading">Micro-apprendimento</h2>
+                <h2 class="section-label" id="topics-heading">Schede</h2>
               </div>
-              <span class="section-meta" id="topics-count-meta">${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length} pillole</span>
+              <span class="section-meta" id="topics-count-meta">${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length}</span>
             </div>
             <div class="controls-box">
               <div class="search-wrap" id="search-wrap-box">
@@ -2755,7 +2354,7 @@
                   class="search-input"
                   id="search-input"
                   value="${escapeAttr(state.search)}"
-                  placeholder="Cerca scienza, storia, geografia..."
+                  placeholder="Cerca argomento..."
                   autocomplete="off"
                 />
                 ${
@@ -2788,15 +2387,15 @@
             <div class="section-head tier-topics">
               <div class="section-title-group">
                 <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="saved-heading">Salvati in locale</h2>
+                <h2 class="section-label" id="saved-heading">Salvati</h2>
               </div>
-              <span class="section-meta">${savedItems.length} elementi</span>
+              <span class="section-meta">${savedItems.length}</span>
             </div>
             <div class="cards-stack">
               ${
                 savedItems.length
                   ? savedItems.map(renderTopicCard).join("")
-                  : `<div class="empty-state">Non hai ancora salvato nessuna pillola. Tocca l'icona segnalibro su una scheda per ritrovarla qui.</div>`
+                  : `<div class="empty-state">Nessun elemento salvato. Tocca il segnalibro su una scheda per conservarla qui.</div>`
               }
             </div>
           </section>`;
@@ -2813,7 +2412,6 @@
             <div class="brand">
               <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v4.11</span>
             </div>
             <div class="topbar-right">
               <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
@@ -2833,7 +2431,7 @@
                 data-tab="feed"
               >
                 ${svgIcon("spark", 15)}
-                <span>Pillole</span>
+                <span>Schede</span>
               </button>
               <button
                 type="button"
@@ -2896,8 +2494,6 @@
         const action = btn.getAttribute("data-action");
         if (action === "toggle-save") {
           toggleSaved(btn.getAttribute("data-id"));
-        } else if (action === "toggle-read") {
-          toggleRead(btn.getAttribute("data-id"));
         } else if (action === "toggle-expand") {
           toggleExpanded(btn.getAttribute("data-id"));
         } else if (action === "retry-img") {
@@ -2950,7 +2546,6 @@
       });
 
       render();
-      startTenMinuteCycle();
       fetchDynamicFeedItems();
       if (state.tab === "news") {
         fetchWorldNews();
