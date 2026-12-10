@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC · v0.8.2</title>
+  <title>ALMANAC · v0.8.3</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -1073,6 +1073,9 @@
         if (!rawUrl || typeof rawUrl !== "string") return null;
         const trimmed = rawUrl.trim();
         if (!trimmed) return null;
+        if (trimmed.startsWith("data:image/svg+xml")) {
+          return trimmed;
+        }
         if (trimmed.startsWith("http://")) {
           return "https://" + trimmed.slice(7);
         }
@@ -1944,7 +1947,7 @@
               <div class="fact-kicker-row" style="${cardTitle ? "justify-content:space-between;" : ""}">
                 ${cardTitle ? `<h3 class="fact-heading-title">${escapeHtml(cardTitle)}</h3>` : ""}
               </div>
-              <p class="card-body" style="max-height:none;overflow:visible;display:block;-webkit-line-clamp:unset;">${escapeHtml(fullBody)}</p>
+              <p class="card-body" style="min-height:calc(8 * 1.44em);max-height:none;overflow:visible;display:block;-webkit-line-clamp:unset;">${escapeHtml(fullBody)}</p>
             </div>`;
         }
 
@@ -2043,42 +2046,86 @@
           </section>`;
       }
 
-      const NEWS_FALLBACK_IMAGES = {
-        Cronaca: {
-          src: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          credit: "Unsplash"
-        },
-        Energia: {
-          src: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          credit: "Unsplash"
-        },
-        Mondo: {
-          src: "https://images.unsplash.com/photo-1526778537825-5791a25e05be?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          credit: "Unsplash"
-        },
-        Geopolitica: {
-          src: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          credit: "Unsplash"
+      function svgEscape(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function wrapSvgDataUrl(svgString) {
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString.trim());
+      }
+
+      function buildThematicFallbackSvg(categoryOrTopic, subjectTitle, isNews = false) {
+        const label = String(categoryOrTopic || (isNews ? "Notizia" : "Curiosità")).toUpperCase();
+        const rawSub = String(subjectTitle || "Approfondimento").trim();
+        const words = rawSub.split(/\s+/);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? `${cur} ${w}` : w;
+          if (test.length <= 34) {
+            cur = test;
+          } else {
+            if (cur) lines.push(cur);
+            cur = w;
+            if (lines.length === 2) break;
+          }
         }
-      };
+        if (cur && lines.length < 3) lines.push(cur);
+
+        const palette = isNews
+          ? { a: "#58A6FF", b: "#38BDF8", bg1: "#0E1522", bg2: "#162033" }
+          : { a: "#9B72CB", b: "#58A6FF", bg1: "#111522", bg2: "#191E30" };
+
+        const line1 = lines[0] ? `<text x="36" y="108" fill="#F2F4F7" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700">${svgEscape(lines[0])}</text>` : "";
+        const line2 = lines[1] ? `<text x="36" y="138" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="500">${svgEscape(lines[1])}</text>` : "";
+        const statusText = isNews
+          ? "Foto originale non fornita dal feed · Scheda tematica"
+          : "Immagine originale non presente · Scheda a tema";
+
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+            <defs>
+              <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${palette.bg1}"/>
+                <stop offset="100%" stop-color="${palette.bg2}"/>
+              </linearGradient>
+              <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="${palette.a}"/>
+                <stop offset="100%" stop-color="${palette.b}"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="450" fill="url(#bgGrad)"/>
+            <circle cx="670" cy="95" r="140" fill="${palette.a}" opacity="0.09"/>
+            <circle cx="130" cy="390" r="165" fill="${palette.b}" opacity="0.08"/>
+            <rect x="36" y="34" width="144" height="30" rx="15" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.16)"/>
+            <text x="108" y="54" text-anchor="middle" fill="${palette.b}" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">${svgEscape(label)}</text>
+            ${line1}
+            ${line2}
+            <line x1="36" y1="378" x2="764" y2="378" stroke="url(#accentLine)" stroke-width="2" opacity="0.55"/>
+            <text x="36" y="410" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="600">${svgEscape(statusText)}</text>
+          </svg>
+        `;
+        return wrapSvgDataUrl(svg);
+      }
 
       function resolveNewsMedia(newsItem) {
         if (newsItem && newsItem.media && sanitizeImageUrl(newsItem.media.src)) {
           return newsItem.media;
         }
         const t = (newsItem && (newsItem.topicLabel || newsItem.topic)) || "Mondo";
-        const fb = NEWS_FALLBACK_IMAGES[t] || NEWS_FALLBACK_IMAGES.Mondo;
+        const title = (newsItem && newsItem.title) || "Notizia";
         return {
-          src: fb.src,
-          sourceUrl: (newsItem && newsItem.url) || fb.sourceUrl,
-          alt: (newsItem && newsItem.title) || "Notizia",
-          titleRef: (newsItem && newsItem.title) || "Notizia",
-          caption: (newsItem && newsItem.title) || "Notizia",
-          credit: fb.credit
+          src: buildThematicFallbackSvg(t, title, true),
+          sourceUrl: (newsItem && newsItem.url) || "https://it.wikipedia.org",
+          alt: `${t}: ${title}`,
+          titleRef: title,
+          caption: `${t}: ${title}`,
+          credit: "Scheda tematica"
         };
       }
 
@@ -2120,94 +2167,19 @@
           </article>`;
       }
 
-      const TOPIC_FALLBACK_IMAGES = {
-        Spazio: {
-          src: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Spazio e nebulose",
-          credit: "Unsplash"
-        },
-        Storia: {
-          src: "https://images.unsplash.com/photo-1564399579883-451a5d44ec08?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Architettura e storia",
-          credit: "Unsplash"
-        },
-        Geografia: {
-          src: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Paesaggio geografico",
-          credit: "Unsplash"
-        },
-        Misteri: {
-          src: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Notte stellata e misteri",
-          credit: "Unsplash"
-        },
-        Scoperte: {
-          src: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Ricerca e scoperte scientifiche",
-          credit: "Unsplash"
-        },
-        Natura: {
-          src: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Foresta e natura",
-          credit: "Unsplash"
-        },
-        Animali: {
-          src: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Fauna e animali",
-          credit: "Unsplash"
-        },
-        "Corpo umano": {
-          src: "https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Biologia e corpo umano",
-          credit: "Unsplash"
-        },
-        Invenzioni: {
-          src: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Ingegneria e invenzioni",
-          credit: "Unsplash"
-        },
-        Mare: {
-          src: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Oceano e mare",
-          credit: "Unsplash"
-        },
-        Cibo: {
-          src: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Ingredienti e cultura del cibo",
-          credit: "Unsplash"
-        },
-        Lingue: {
-          src: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80",
-          sourceUrl: "https://unsplash.com",
-          alt: "Scrittura e lingue",
-          credit: "Unsplash"
-        }
-      };
-
       function resolveCuriosityMedia(item) {
         if (item && item.media && sanitizeImageUrl(item.media.src)) {
           return item.media;
         }
         const t = (item && item.topic) || "Spazio";
-        const fb = TOPIC_FALLBACK_IMAGES[t] || TOPIC_FALLBACK_IMAGES.Spazio;
+        const title = (item && item.title) || t;
         return {
-          src: fb.src,
-          sourceUrl: fb.sourceUrl,
-          alt: (item && item.title) || fb.alt,
-          titleRef: (item && item.title) || fb.alt,
-          caption: (item && item.title) || fb.alt,
-          credit: fb.credit
+          src: buildThematicFallbackSvg(t, title, false),
+          sourceUrl: "https://it.wikipedia.org",
+          alt: `${t}: ${title} (immagine originale non disponibile)`,
+          titleRef: title,
+          caption: `${t}: ${title}`,
+          credit: "Scheda tematica"
         };
       }
 
@@ -2763,7 +2735,7 @@
           <header class="topbar">
             <div class="brand">
               <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
-              <h1 class="brand-title">ALMANAC</h1><span class="section-meta" style="margin-left:4px;font-weight:600;color:var(--text-muted);">v0.8.2</span>
+              <h1 class="brand-title">ALMANAC</h1><span class="section-meta" style="margin-left:4px;font-weight:600;color:var(--text-muted);">v0.8.3</span>
             </div>
             <div class="topbar-right">
               <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
