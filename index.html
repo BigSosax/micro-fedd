@@ -3,40 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090B0E" />
+  <meta name="theme-color" content="#ECEAE4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v4.12</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>ALMANAC v4.13</title>
   <style>
     :root {
-      --bg-app: #090B0E;
-      --bg-card: #11151C;
-      --bg-card-alt: #151A23;
-      --bg-elevated: #181E28;
-      --border: rgba(242, 244, 247, 0.09);
-      --border-strong: rgba(242, 244, 247, 0.16);
-      --text-primary: #F2F4F7;
-      --text-secondary: #A4AEBE;
-      --text-muted: #6C7686;
-      --accent: #58A6FF;
-      --accent-soft: rgba(88, 166, 255, 0.14);
-      --ok: #3FB950;
-      --ok-soft: rgba(63, 185, 80, 0.13);
-      --warn: #D29922;
-      --warn-soft: rgba(210, 153, 34, 0.14);
-      --violet: #A855F7;
+      --bg-canvas: #ECEAE4;
+      --bg-surface: #F7F6F2;
+      --bg-pill: #E3E0D7;
+      --bg-accent: #1E242B;
+      --text-ink: #181B20;
+      --text-sub: #575E68;
+      --text-faint: #7E8691;
+      --line: rgba(24, 27, 32, 0.11);
+      --line-strong: rgba(24, 27, 32, 0.22);
+      --accent-warm: #9A4A24;
+      --accent-warm-soft: rgba(154, 74, 36, 0.11);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --radius-lg: 18px;
-      --radius-md: 13px;
-      --radius-sm: 9px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
-    }
-
-    @property --glow-angle {
-      syntax: "<angle>";
-      initial-value: 0deg;
-      inherits: false;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * {
@@ -46,24 +33,22 @@
 
     html {
       font-size: 16px;
-      background: var(--bg-app);
-      color: var(--text-primary);
+      background: var(--bg-canvas);
+      color: var(--text-ink);
       font-family: var(--font-sans);
-      overscroll-behavior-y: none;
     }
 
     body {
       margin: 0;
       min-height: 100dvh;
-      background: var(--bg-app);
-      color: var(--text-primary);
-      line-height: 1.52;
+      background: var(--bg-canvas);
+      color: var(--text-ink);
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
     button,
-    input,
-    textarea {
+    input {
       font-family: inherit;
       color: inherit;
       font-size: 16px;
@@ -77,974 +62,377 @@
       touch-action: manipulation;
     }
 
-    .app {
+    .frame {
       max-width: 440px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding-top: calc(var(--safe-top) + 12px);
+      padding-top: calc(var(--safe-top) + 16px);
       padding-bottom: calc(var(--safe-bottom) + 92px);
       padding-left: 16px;
       padding-right: 16px;
     }
 
-    .topbar {
+    .header {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line-strong);
+      margin-bottom: 16px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .wordmark {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .ver {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-faint);
+    }
+
+    .date-label {
+      font-size: 0.8125rem;
+      color: var(--text-sub);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
       gap: 10px;
       margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(242, 244, 247, 0.08);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .brand-logo {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(88, 166, 255, 0.22), rgba(168, 85, 247, 0.22));
-      border: 1px solid rgba(242, 244, 247, 0.14);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
-      flex: 0 0 auto;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-    }
-
-    .version-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(88, 166, 255, 0.28);
-      padding: 2px 7px;
-      border-radius: 999px;
-      letter-spacing: 0.03em;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .date-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .zone-block {
-      margin-top: 28px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(242, 244, 247, 0.12);
-    }
-
-    .zone-block:first-child {
-      margin-top: 2px;
-      padding-top: 0;
-      border-top: 0;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding: 8px 11px;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(242, 244, 247, 0.06);
-    }
-
-    .section-head.tier-today {
-      border-left: 3px solid var(--warn);
-    }
-
-    .section-head.tier-topics {
-      border-left: 3px solid var(--accent);
-    }
-
-    .section-title-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .zone-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      flex: 0 0 auto;
-    }
-
-    .zone-dot.today {
-      background: var(--warn);
-      box-shadow: 0 0 10px rgba(210, 153, 34, 0.6);
-    }
-
-    .zone-dot.topics {
-      background: var(--accent);
-      box-shadow: 0 0 10px rgba(88, 166, 255, 0.6);
-    }
-
-    .section-label {
-      margin: 0;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--text-primary);
-    }
-
-    .section-meta {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .gemini-glow-wrap {
-      position: relative;
-      border-radius: var(--radius-lg);
-      padding: 1.5px;
-      background: conic-gradient(
-        from var(--glow-angle),
-        #4285F4 0deg,
-        #9B72CB 75deg,
-        #D96570 150deg,
-        #F2994A 225deg,
-        #4ECDC4 300deg,
-        #4285F4 360deg
-      );
-      animation: spinGlow 7s linear infinite;
-    }
-
-    .gemini-glow-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border-radius: calc(var(--radius-lg) + 3px);
-      background: conic-gradient(
-        from var(--glow-angle),
-        rgba(66, 133, 244, 0.34),
-        rgba(155, 114, 203, 0.34),
-        rgba(217, 101, 112, 0.32),
-        rgba(242, 153, 74, 0.34),
-        rgba(78, 205, 196, 0.34),
-        rgba(66, 133, 244, 0.34)
-      );
-      filter: blur(11px);
-      opacity: 0.72;
-      z-index: 0;
-      pointer-events: none;
-      animation: spinGlow 7s linear infinite;
-    }
-
-    .gemini-glow-wrap .card {
-      position: relative;
-      z-index: 1;
-      background: #10141C;
-      border-color: transparent;
-      padding: 17px;
-    }
-
-    .card.is-topic {
-      padding: 16px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 15px;
-      transition: border-color 0.22s ease, opacity 0.22s ease;
-    }
-
-    .card.is-read {
-      opacity: 0.78;
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(242, 244, 247, 0.06);
-    }
-
-    .tag-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--bg-elevated);
-      color: var(--accent);
-      border: 1px solid rgba(88, 166, 255, 0.22);
-    }
-
-    .tag.warm {
-      color: var(--warn);
-      background: var(--warn-soft);
-      border-color: rgba(210, 153, 34, 0.3);
-    }
-
-    .tag.read {
-      color: var(--ok);
-      background: var(--ok-soft);
-      border-color: rgba(63, 185, 80, 0.26);
-    }
-
-    .tag.muted-pill {
-      color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(242, 244, 247, 0.08);
-    }
-
-    .card-actions-inline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      min-height: 30px;
-      padding: 0 9px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-      font-size: 0.75rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
-    }
-
-    .mini-btn:active {
-      transform: scale(0.97);
-    }
-
-    .mini-btn.active {
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-color: rgba(88, 166, 255, 0.35);
-    }
-
-    .mini-btn.done {
-      color: var(--ok);
-      background: var(--ok-soft);
-      border-color: rgba(63, 185, 80, 0.32);
-    }
-
-    .card-title {
-      margin: 0 0 12px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      line-height: 1.28;
-      letter-spacing: -0.015em;
-      color: var(--text-primary);
-    }
-
-    .micro-steps {
-      display: grid;
-      gap: 10px;
-    }
-
-    .fact-box {
-      padding: 12px 13px;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(242, 244, 247, 0.08);
-    }
-
-    .fact-kicker-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .fact-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .expand-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(88, 166, 255, 0.1);
-      border: 1px solid rgba(88, 166, 255, 0.24);
-      border-radius: 999px;
-      padding: 2px 8px;
-      transition: background 0.18s ease, border-color 0.18s ease;
-    }
-
-    .expand-pill-btn:hover {
-      background: rgba(88, 166, 255, 0.18);
-    }
-
-    .card-body {
-      margin: 0;
-      font-size: 0.94rem;
-      line-height: 1.56;
-      color: var(--text-primary);
-    }
-
-    .extended-box {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(242, 244, 247, 0.08);
-      font-size: 0.875rem;
-      line-height: 1.56;
-      color: var(--text-secondary);
-      animation: fadeSlideIn 0.2s ease;
-    }
-
-    .extended-badge {
-      display: inline-block;
-      font-size: 0.66rem;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .key-point-box {
-      padding: 11px 13px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(90deg, rgba(63, 185, 80, 0.09) 0%, rgba(63, 185, 80, 0.03) 100%);
-      border: 1px solid rgba(63, 185, 80, 0.24);
-      border-left: 3px solid var(--ok);
-      font-size: 0.845rem;
-      line-height: 1.52;
-      color: var(--text-primary);
-    }
-
-    .key-point-head {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ok);
-      margin-bottom: 4px;
-    }
-
-    .media-box {
-      margin-top: 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    .media-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #0D1016;
-      overflow: hidden;
-    }
-
-    .media-frame.is-loading::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(242, 244, 247, 0.06) 45%,
-        rgba(88, 166, 255, 0.09) 50%,
-        rgba(242, 244, 247, 0.06) 55%,
-        transparent 100%
-      );
-      transform: translateX(-100%);
-      animation: mediaShimmer 1.35s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .media-frame img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    .media-frame.is-ready img {
-      opacity: 1;
-    }
-
-    .media-fallback {
-      display: none;
-      padding: 12px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      line-height: 1.4;
-    }
-
-    .media-frame.is-broken img {
-      display: none;
-    }
-
-    .media-frame.is-broken .media-fallback {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      height: 100%;
-    }
-
-    .media-fallback-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .retry-img-btn {
-      padding: 4px 8px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-size: 0.74rem;
-      font-weight: 600;
-    }
-
-    .media-source-link {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .media-caption {
-      padding: 8px 11px;
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .media-caption a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .delta-strip {
-      margin-top: 14px;
-      padding: 11px 13px;
-      border-radius: var(--radius-md);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      display: grid;
-      gap: 8px;
-    }
-
-    .delta-line {
-      font-size: 0.8125rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
-    }
-
-    .delta-line strong {
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .why-today {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(88, 166, 255, 0.07);
-      border-left: 3px solid var(--accent);
-      font-size: 0.8125rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
-    }
-
-    .why-today-head {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--text-primary);
-      font-weight: 600;
-      margin-right: 4px;
-    }
-
-    .related-strip {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(242, 244, 247, 0.06);
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .related-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-right: 2px;
-    }
-
-    .related-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.73rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 9px;
-      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
-    }
-
-    .related-pill:hover {
-      color: var(--accent);
-      border-color: rgba(88, 166, 255, 0.35);
-      background: var(--accent-soft);
-    }
-
-    .news-meta-footer {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(242, 244, 247, 0.06);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .news-ext-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--accent);
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .controls-box {
-      display: grid;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.015);
-      border: 1px solid rgba(242, 244, 247, 0.06);
-    }
-
-    .search-wrap {
+    .search-box {
       position: relative;
       display: flex;
       align-items: center;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      color: var(--text-muted);
-      pointer-events: none;
-      display: flex;
     }
 
     .search-input {
       width: 100%;
-      min-height: 44px;
-      padding: 10px 38px 10px 38px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-primary);
+      min-height: 42px;
+      padding: 8px 36px 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--text-ink);
       outline: none;
     }
 
     .search-input:focus {
-      border-color: var(--accent);
+      border-color: var(--bg-accent);
     }
 
     .search-input::placeholder {
-      color: var(--text-muted);
+      color: var(--text-faint);
     }
 
-    .clear-search {
+    .clear-btn {
       position: absolute;
       right: 8px;
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
       display: grid;
       place-items: center;
-      color: var(--text-secondary);
+      color: var(--text-sub);
+      font-size: 0.9rem;
     }
 
-    .filter-scroll {
+    .cats {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       overflow-x: auto;
       padding-bottom: 2px;
       scrollbar-width: none;
     }
 
-    .filter-scroll::-webkit-scrollbar {
+    .cats::-webkit-scrollbar {
       display: none;
     }
 
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 36px;
+    .cat-btn {
+      min-height: 34px;
       padding: 0 12px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-secondary);
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      color: var(--text-sub);
       font-size: 0.8125rem;
       font-weight: 600;
       white-space: nowrap;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
-    .chip.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(88, 166, 255, 0.35);
+    .cat-btn.active {
+      background: var(--bg-accent);
+      color: #F7F6F2;
+      border-color: var(--bg-accent);
     }
 
-    .cards-stack {
-      display: grid;
-      gap: 16px;
+    .pill-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .stream-footer {
+    .pill-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .pill-card.is-read {
+      opacity: 0.65;
+    }
+
+    .pill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-faint);
+    }
+
+    .pill-cat {
+      font-weight: 700;
+      color: var(--accent-warm);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pill-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-chip {
+      min-height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-canvas);
+      color: var(--text-sub);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .action-chip.on {
+      background: var(--accent-warm-soft);
+      border-color: rgba(154, 74, 36, 0.35);
+      color: var(--accent-warm);
+    }
+
+    .pill-title {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-ink);
+    }
+
+    .pill-summary {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.52;
+      color: var(--text-ink);
+    }
+
+    .pill-more {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 0.875rem;
+      line-height: 1.52;
+      color: var(--text-sub);
+    }
+
+    .pill-key {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--bg-pill);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--text-ink);
+    }
+
+    .pill-key strong {
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .pill-foot {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--text-faint);
+    }
+
+    .text-link {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-warm);
+      text-decoration: none;
+    }
+
+    .footer-bar {
       margin-top: 16px;
       padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       font-size: 0.8125rem;
-      color: var(--text-secondary);
+      color: var(--text-sub);
     }
 
-    .load-more-btn {
+    .primary-btn {
       min-height: 34px;
       padding: 0 12px;
-      border-radius: var(--radius-sm);
-      background: var(--accent-soft);
-      border: 1px solid rgba(88, 166, 255, 0.32);
-      color: var(--accent);
+      border-radius: 9px;
+      background: var(--bg-accent);
+      color: #F7F6F2;
       font-size: 0.78rem;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    .empty-state {
+    .empty-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px 16px;
       text-align: center;
-      padding: 28px 16px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      font-size: 0.9rem;
+      font-size: 0.875rem;
+      color: var(--text-sub);
     }
 
-    .bottom-nav {
+    .dock {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(9, 11, 14, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(242, 244, 247, 0.08);
+      background: rgba(236, 234, 228, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line-strong);
       padding-top: 8px;
       padding-bottom: calc(var(--safe-bottom) + 8px);
-      z-index: 20;
     }
 
-    .bottom-nav-inner {
+    .dock-inner {
       max-width: 440px;
       margin: 0 auto;
-      padding: 0 12px;
+      padding: 0 16px;
       display: grid;
-      grid-template-columns: 1fr 1fr 1.05fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
-    .nav-btn {
-      position: relative;
-      min-height: 46px;
-      padding: 0 8px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
+    .dock-btn {
+      min-height: 42px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      color: var(--text-sub);
       font-size: 0.8125rem;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      gap: 5px;
     }
 
-    .nav-btn.active {
-      background: rgba(88, 166, 255, 0.11);
-      border-color: rgba(88, 166, 255, 0.38);
-      color: var(--text-primary);
-    }
-
-    .nav-count {
-      font-size: 0.72rem;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    @keyframes spinGlow {
-      to {
-        --glow-angle: 360deg;
-      }
-    }
-
-    @keyframes mediaShimmer {
-      0% {
-        transform: translateX(-100%);
-      }
-      100% {
-        transform: translateX(100%);
-      }
-    }
-
-    @keyframes fadeSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(5px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .gemini-glow-wrap,
-      .gemini-glow-wrap::before,
-      .media-frame.is-loading::before {
-        animation: none;
-      }
+    .dock-btn.active {
+      background: var(--bg-accent);
+      border-color: var(--bg-accent);
+      color: #F7F6F2;
     }
   </style>
 </head>
 <body>
-  <div class="app" id="app"></div>
+  <div class="frame" id="root"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_12_online_only_state";
-      const ROTATION_INTERVAL_MS = 1000 * 60 * 10;
-      const IMAGE_TIMEOUT_MS = 8000;
-      const PAGE_STEP = 6;
-      const MAX_STORED_CARDS_PER_CAT = 140;
-      const MAX_SEEN_FINGERPRINTS = 2500;
-      const MAX_SHOWN_HISTORY = 400;
-
-      const ONLINE_NEWS_FEEDS = [
-        {
-          source: "ANSA Cronaca",
-          topic: "Cronaca",
-          url: "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml"
-        },
-        {
-          source: "ANSA Ambiente & Energia",
-          topic: "Energia",
-          url: "https://www.ansa.it/canale_ambiente/notizie/ambiente_rss.xml"
-        },
-        {
-          source: "Il Sole 24 ORE Energia",
-          topic: "Energia",
-          url: "https://www.ilsole24ore.com/rss/economia--energia-e-ambiente.xml"
-        },
-        {
-          source: "ANSA Mondo",
-          topic: "Mondo",
-          url: "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml"
-        },
-        {
-          source: "Sky TG24 Mondo",
-          topic: "Mondo",
-          url: "https://tg24.sky.it/rss/tg24_mondo.xml"
-        },
-        {
-          source: "The Guardian World",
-          topic: "Geopolitica",
-          url: "https://www.theguardian.com/world/rss"
-        }
-      ];
-
-      const ONLINE_TOPICS = [
-        { query: "Effetto_Doppler", category: "Scienza", related: ["Rifrazione", "Raggi_cosmici"] },
-        { query: "Principio_di_indeterminazione_di_Heisenberg", category: "Scienza", related: ["Entropia", "Superconduttività"] },
-        { query: "Simbiosi", category: "Scienza", related: ["Crispr", "Entropia"] },
-        { query: "Rifrazione", category: "Scienza", related: ["Effetto_Doppler", "Raggi_cosmici"] },
-        { query: "Entropia", category: "Scienza", related: ["Superconduttività", "Principio_di_indeterminazione_di_Heisenberg"] },
-        { query: "Crispr", category: "Scienza", related: ["Simbiosi", "Superconduttività"] },
-        { query: "Superconduttività", category: "Scienza", related: ["Entropia", "Raggi_cosmici"] },
-        { query: "Raggi_cosmici", category: "Scienza", related: ["Effetto_Doppler", "Rifrazione"] },
-        { query: "Trattato_di_Westfalia", category: "Storia", related: ["Pace_di_Augusta", "Lega_anseatica"] },
-        { query: "Rivoluzione_industriale", category: "Storia", related: ["Storia_della_stampa", "Rotta_delle_spezie"] },
-        { query: "Rotta_delle_spezie", category: "Storia", related: ["Lega_anseatica", "Rivoluzione_industriale"] },
-        { query: "Storia_della_stampa", category: "Storia", related: ["Rivoluzione_industriale", "Pace_di_Augusta"] },
-        { query: "Pace_di_Augusta", category: "Storia", related: ["Trattato_di_Westfalia", "Storia_della_stampa"] },
-        { query: "Lega_anseatica", category: "Storia", related: ["Rotta_delle_spezie", "Trattato_di_Westfalia"] },
-        { query: "Corrente_del_Golfo", category: "Geografia", related: ["Bacino_idrografico", "Atollo"] },
-        { query: "Tettonica_a_placche", category: "Geografia", related: ["Faglia_trasforme", "Atollo"] },
-        { query: "Bacino_idrografico", category: "Geografia", related: ["Corrente_del_Golfo", "Atollo"] },
-        { query: "Faglia_trasforme", category: "Geografia", related: ["Tettonica_a_placche", "Bacino_idrografico"] },
-        { query: "Atollo", category: "Geografia", related: ["Corrente_del_Golfo", "Tettonica_a_placche"] },
-        { query: "Zona_economica_esclusiva", category: "Geopolitica", related: ["Stretto_di_Malacca", "Cavo_di_telecomunicazione_sottomarino"] },
-        { query: "Stretto_di_Malacca", category: "Geopolitica", related: ["Stretto_di_Hormuz", "Canale_di_Panama"] },
-        { query: "Cavo_di_telecomunicazione_sottomarino", category: "Geopolitica", related: ["Zona_economica_esclusiva", "Canale_di_Panama"] },
-        { query: "Canale_di_Panama", category: "Geopolitica", related: ["Stretto_di_Malacca", "Stretto_di_Hormuz"] },
-        { query: "Stretto_di_Hormuz", category: "Geopolitica", related: ["Stretto_di_Malacca", "Zona_economica_esclusiva"] }
-      ];
-
-      const CATEGORY_SEARCH_SEEDS = {
-        Scienza: [
-          "Fisica quantistica", "Termodinamica", "Astrofisica", "Genetica",
-          "Elettromagnetismo", "Meccanica celeste", "Biologia molecolare", "Ottica",
-          "Fotonica", "Neuroscienze", "Chimica organica", "Acustica",
-          "Relatività", "Meccanica statistica", "Microbiologia", "Biochimica",
-          "Cibernetica", "Cristallografia", "Spintronica", "Cosmologia",
-          "Ecologia", "Immunologia", "Geochimica", "Sismologia"
-        ],
-        Storia: [
-          "Impero romano", "Rinascimento", "Guerra fredda", "Medioevo",
-          "Antico Egitto", "Illuminismo", "Colonialismo", "Impero ottomano",
-          "Riforma protestante", "Antica Grecia", "Impero bizantino", "Repubblica di Venezia",
-          "Trattati internazionali", "Storia economica", "Storia navale", "Diplomazia",
-          "Guerra dei trent'anni", "Impero persiano", "Storia della scienza", "Congresso di Vienna",
-          "Dinastia Ming", "Impero mongolo", "Storia dell'arte", "Storia moderna"
-        ],
-        Geografia: [
-          "Climatologia", "Geomorfologia", "Oceanografia", "Idrologia",
-          "Desertificazione", "Catena montuosa", "Arcipelago", "Delta fluviale",
-          "Ghiacciaio", "Vulcanologia", "Bioma", "Moncone continentale",
-          "Corrente marina", "Stretto", "Penisola", "Bacino sedimentario",
-          "Fiordo", "Altopiano", "Steppe", "Barriera corallina",
-          "Estuario", "Canyon", "Bacino endoreico", "Geografia fisica"
-        ],
-        Geopolitica: [
-          "Geopolitica", "Relazioni internazionali", "Sicurezza energetica", "Rotte commerciali",
-          "Geoeconomia", "Confine marittimo", "Sovranità", "Alleanza militare",
-          "Catena di approvvigionamento", "Materie prime critiche", "Diritto internazionale", "Potenza marittima",
-          "Sanzioni economiche", "Corridoio logistico", "Artico geopolitica", "Indo-Pacifico",
-          "Equilibrio di potenza", "Strategia marittima", "Geopolitica delle risorse", "Mar Nero geopolitica",
-          "Geopolitica dello spazio", "Crisi diplomatica", "Organizzazione internazionale", "Area d'influenza"
-        ]
-      };
-
+      const STORAGE_KEY = "almanac_v4_13_fresh_pills";
+      const PAGE_SIZE = 6;
       const CATEGORIES = ["Tutte", "Scienza", "Storia", "Geografia", "Geopolitica"];
 
-      function svgIcon(name, size = 16) {
-        const icons = {
-          logo: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
-          calendar: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
-          bookmark: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
-          bookmarkFill: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
-          check: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
-          search: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-          close: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-          spark: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9L12 3z"/></svg>`,
-          compass: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
-          globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
-          chevDown: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
-          chevUp: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
-          link: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`
-        };
-        return icons[name] || "";
-      }
+      const TOPIC_SEEDS = [
+        { query: "Effetto_Doppler", category: "Scienza" },
+        { query: "Entropia", category: "Scienza" },
+        { query: "Rifrazione", category: "Scienza" },
+        { query: "Crispr", category: "Scienza" },
+        { query: "Superconduttività", category: "Scienza" },
+        { query: "Principio_di_indeterminazione_di_Heisenberg", category: "Scienza" },
+        { query: "Trattato_di_Westfalia", category: "Storia" },
+        { query: "Rivoluzione_industriale", category: "Storia" },
+        { query: "Storia_della_stampa", category: "Storia" },
+        { query: "Lega_anseatica", category: "Storia" },
+        { query: "Corrente_del_Golfo", category: "Geografia" },
+        { query: "Tettonica_a_placche", category: "Geografia" },
+        { query: "Bacino_idrografico", category: "Geografia" },
+        { query: "Atollo", category: "Geografia" },
+        { query: "Stretto_di_Malacca", category: "Geopolitica" },
+        { query: "Zona_economica_esclusiva", category: "Geopolitica" },
+        { query: "Canale_di_Panama", category: "Geopolitica" },
+        { query: "Cavo_di_telecomunicazione_sottomarino", category: "Geopolitica" }
+      ];
 
-      function randomSeed() {
+      const SEARCH_TERMS = {
+        Scienza: ["Termodinamica", "Ottica", "Genetica", "Elettromagnetismo", "Neuroscienze", "Acustica"],
+        Storia: ["Impero romano", "Rinascimento", "Illuminismo", "Colonialismo", "Diplomazia", "Economia storica"],
+        Geografia: ["Climatologia", "Oceanografia", "Idrologia", "Geomorfologia", "Stretto", "Arcipelago"],
+        Geopolitica: ["Sicurezza energetica", "Rotte commerciali", "Geoeconomia", "Confine marittimo", "Sovranità", "Corridoio logistico"]
+      };
+
+      const NEWS_FEEDS = [
+        { source: "ANSA Cronaca", topic: "Cronaca", url: "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml" },
+        { source: "ANSA Ambiente & Energia", topic: "Energia", url: "https://www.ansa.it/canale_ambiente/notizie/ambiente_rss.xml" },
+        { source: "Il Sole 24 ORE Energia", topic: "Energia", url: "https://www.ilsole24ore.com/rss/economia--energia-e-ambiente.xml" },
+        { source: "ANSA Mondo", topic: "Mondo", url: "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml" },
+        { source: "The Guardian World", topic: "Geopolitica", url: "https://www.theguardian.com/world/rss" }
+      ];
+
+      function makeSeed() {
         if (window.crypto && window.crypto.getRandomValues) {
-          const arr = new Uint32Array(1);
-          window.crypto.getRandomValues(arr);
-          return arr[0] % 1000000;
+          const buf = new Uint32Array(1);
+          window.crypto.getRandomValues(buf);
+          return buf[0] % 1000000;
         }
         return Math.floor(Math.random() * 1000000);
       }
 
-      function stripHtmlTags(raw) {
-        return String(raw || "")
+      function stripHtml(str) {
+        return String(str || "")
           .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
           .replace(/<[^>]+>/g, " ")
           .replace(/&nbsp;/gi, " ")
@@ -1052,1981 +440,523 @@
           .replace(/&quot;/gi, '"')
           .replace(/&#039;|&apos;|&#39;/gi, "'")
           .replace(/&lt;/gi, "<")
-          .replace(/&gt;/gi, ">");
-      }
-
-      function cleanRssNoise(raw) {
-        return stripHtmlTags(raw)
-          .replace(/Leggi l['’]articolo completo su [^\n.]+/gi, " ")
-          .replace(/Continua a leggere su [^\n.]+/gi, " ")
-          .replace(/Scopri di più su [^\n.]+/gi, " ")
-          .replace(/\b(ANSA|AGI|ADNKRONOS|REUTERS|AFP|AP)\s*[-–—:]\s*/gi, " ")
-          .replace(/\[\s*\+\s*\d+\s*chars?\]/gi, " ")
-          .replace(/\s*\|\s*(ANSA|Sky TG24|Il Sole 24 ORE|The Guardian)[^|]*$/i, " ")
+          .replace(/&gt;/gi, ">")
           .replace(/\s+/g, " ")
           .trim();
       }
 
-      function normalizeSentence(text) {
-        const cleaned = String(text || "")
+      function cleanCopy(raw) {
+        return stripHtml(raw)
+          .replace(/\b(ANSA|AGI|ADNKRONOS|REUTERS|AFP|AP)\s*[-–—:]\s*/gi, "")
+          .replace(/Leggi l['’]articolo completo su [^\n.]+/gi, "")
           .replace(/\s+/g, " ")
-          .replace(/\s*([.,;:!?])/g, "$1")
-          .replace(/^[.,;:\-–—\s]+/, "")
           .trim();
-        if (!cleaned) return "";
-        const capped = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-        return /[.!?]$/.test(capped) ? capped : `${capped}.`;
       }
 
-      function splitSentences(text) {
-        const cleaned = String(text || "").replace(/\s+/g, " ").trim();
-        if (!cleaned) return [];
-        const matches = cleaned.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g);
-        return matches ? matches.map((s) => s.trim()).filter(Boolean) : [cleaned];
-      }
-
-      function formatCompleteExcerpt(rawText, maxChars = 175) {
-        const cleaned = cleanRssNoise(rawText)
-          .replace(/\s*([.,;:!?])/g, "$1")
-          .trim();
-        if (!cleaned) return "";
-        if (cleaned.length <= maxChars) {
-          return normalizeSentence(cleaned);
+      function shortSentence(raw, maxLen = 155) {
+        const txt = cleanCopy(raw);
+        if (!txt) return "";
+        if (txt.length <= maxLen) {
+          return /[.!?]$/.test(txt) ? txt : `${txt}.`;
         }
-
-        const slice = cleaned.slice(0, maxChars + 1);
-        const punctuationMatches = [...slice.matchAll(/[.!?](?=\s|$)/g)];
-        if (punctuationMatches.length > 0) {
-          const lastMatch = punctuationMatches[punctuationMatches.length - 1];
-          const cutIndex = lastMatch.index + 1;
-          if (cutIndex >= Math.min(55, maxChars * 0.35)) {
-            return normalizeSentence(slice.slice(0, cutIndex).trim());
-          }
+        const cut = txt.slice(0, maxLen + 1);
+        const ends = [...cut.matchAll(/[.!?](?=\s|$)/g)];
+        if (ends.length > 0) {
+          const idx = ends[ends.length - 1].index + 1;
+          if (idx >= 45) return cut.slice(0, idx).trim();
         }
-
-        const lastSpace = slice.lastIndexOf(" ");
-        const safeSlice = (lastSpace > 34 ? slice.slice(0, lastSpace) : cleaned.slice(0, maxChars))
-          .replace(/[,;:\-–—]+$/g, "")
-          .trim();
-        return normalizeSentence(safeSlice);
+        const sp = cut.lastIndexOf(" ");
+        const safe = (sp > 35 ? cut.slice(0, sp) : txt.slice(0, maxLen)).replace(/[,;:\-–—]+$/g, "").trim();
+        return /[.!?]$/.test(safe) ? safe : `${safe}.`;
       }
 
-      function formatExtendedExcerpt(rawText, shortText) {
-        const full = formatCompleteExcerpt(rawText, 580);
-        if (!full || full.length <= (shortText || "").length + 25) return "";
+      function extraCopy(raw, summary) {
+        const full = shortSentence(raw, 480);
+        if (!full || full.length <= summary.length + 20) return "";
         return full;
       }
 
-      function buildRssSummaryAndKeyPoint(rawSummary, title, topicLabel, sourceName) {
-        const cleaned = cleanRssNoise(rawSummary);
-        const sentences = splitSentences(cleaned);
-
-        const leadRaw = sentences[0] || cleaned || title;
-        const fact = formatCompleteExcerpt(leadRaw, 165);
-
-        let keyPoint = "";
-        if (sentences.length > 1) {
-          const secondCandidate = formatCompleteExcerpt(sentences.slice(1).join(" "), 145);
-          if (secondCandidate && secondCandidate !== fact) {
-            keyPoint = secondCandidate;
-          }
+      function hashStr(s) {
+        let h = 0x811c9dc5;
+        const str = String(s || "");
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
         }
+        return (h >>> 0).toString(36);
+      }
 
-        if (!keyPoint) {
-          const topicClean = String(topicLabel || "attualità").toLowerCase();
-          keyPoint = `Aggiornamento su ${topicClean} verificato da ${sourceName || "fonte online"}.`;
-        }
+      function safeUrl(u) {
+        if (!u || typeof u !== "string") return "";
+        const t = u.trim();
+        return t.startsWith("https://") || t.startsWith("http://") ? t : "";
+      }
 
-        const extendedFact = formatExtendedExcerpt(cleaned, fact);
+      function readTimeSec(item) {
+        const words = `${item.title || ""} ${item.summary || ""} ${item.keyPoint || ""}`.trim().split(/\s+/).filter(Boolean).length;
+        return `~${Math.max(15, Math.min(45, Math.round((words / 200) * 60)))}s`;
+      }
 
-        return {
-          fact,
-          keyPoint,
-          extendedFact
+      function makeKeyPoint(title, category) {
+        const map = {
+          Scienza: `Osserva quale variabile cambia per prima e come reagisce il sistema.`,
+          Storia: `Individua l'interesse o il vincolo che ha reso possibile il cambiamento.`,
+          Geografia: `Collega forma del luogo, clima e facilità di passaggio.`,
+          Geopolitica: `Guarda chi controlla il passaggio o la risorsa e qual è il costo di un blocco.`
         };
-      }
-
-      function estimateReadSeconds(cardOrItem) {
-        const parts = [
-          cardOrItem.title || "",
-          cardOrItem.fact || "",
-          cardOrItem.keyPoint || "",
-          cardOrItem.whyToday || ""
-        ].join(" ");
-        const words = parts.trim().split(/\s+/).filter(Boolean).length;
-        const seconds = Math.max(15, Math.min(60, Math.round((words / 190) * 60)));
-        return `~${seconds}s`;
-      }
-
-      function sanitizeImageUrl(rawUrl) {
-        if (!rawUrl || typeof rawUrl !== "string") return null;
-        const trimmed = rawUrl.trim();
-        if (!trimmed) return null;
-        if (trimmed.startsWith("http://")) {
-          return "https://" + trimmed.slice(7);
-        }
-        return trimmed.startsWith("https://") ? trimmed : null;
-      }
-
-      function sanitizeHttpUrl(rawUrl) {
-        if (!rawUrl || typeof rawUrl !== "string") return null;
-        const trimmed = rawUrl.trim();
-        if (!trimmed) return null;
-        if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
-          return trimmed;
-        }
-        return null;
-      }
-
-      function fnv1aHash(str) {
-        let hash = 0x811c9dc5;
-        const s = String(str || "");
-        for (let i = 0; i < s.length; i++) {
-          hash ^= s.charCodeAt(i);
-          hash = Math.imul(hash, 0x01000193);
-        }
-        return (hash >>> 0).toString(36);
-      }
-
-      function normalizeFingerprint(title, fact, extendedFact = "") {
-        const t = String(title || "")
-          .toLowerCase()
-          .replace(/[^a-z0-9àèéìòù]+/g, " ")
-          .trim();
-        const f = String(fact || "")
-          .toLowerCase()
-          .replace(/[^a-z0-9àèéìòù]+/g, " ")
-          .trim();
-        const ext = String(extendedFact || "")
-          .toLowerCase()
-          .replace(/[^a-z0-9àèéìòù]+/g, " ")
-          .trim()
-          .slice(0, 140);
-        if (!t && !f) return "";
-        return `fp:${fnv1aHash(`${t}|${f}|${ext}`)}`;
-      }
-
-      function normalizeTitleKey(title) {
-        const t = String(title || "")
-          .toLowerCase()
-          .replace(/[^a-z0-9àèéìòù]+/g, " ")
-          .trim();
-        return t ? `tk:${fnv1aHash(t)}` : "";
-      }
-
-      function normalizeTab(rawTab) {
-        if (rawTab === "saved") return "saved";
-        if (rawTab === "news") return "news";
-        return "feed";
+        return map[category] || `Cogli l'idea centrale di ${title} in una sola frase.`;
       }
 
       function loadState() {
-        const freshSeed = randomSeed();
-        const fallback = {
-          tab: "feed",
+        const defaults = {
+          tab: "pills",
           category: "Tutte",
           search: "",
           savedIds: [],
           readIds: [],
           expandedIds: [],
-          shownHistory: [],
-          seenFingerprints: [],
-          remoteTodayByKey: {},
-          remoteCards: [],
-          remoteNews: [],
-          newsFetchedAt: 0,
-          categoryOffsets: {
-            Tutte: 0,
-            Scienza: 0,
-            Storia: 0,
-            Geografia: 0,
-            Geopolitica: 0
-          },
-          sessionSeed: freshSeed
+          pills: [],
+          news: [],
+          offsets: { Scienza: 0, Storia: 0, Geografia: 0, Geopolitica: 0 },
+          seed: makeSeed()
         };
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return fallback;
-          const parsed = JSON.parse(raw);
-          const prevShown = Array.isArray(parsed.shownHistory) ? parsed.shownHistory : [];
-          const prevFingerprints = Array.isArray(parsed.seenFingerprints) ? parsed.seenFingerprints : [];
+          if (!raw) return defaults;
+          const p = JSON.parse(raw);
           return {
-            tab: normalizeTab(parsed.tab),
-            category: CATEGORIES.includes(parsed.category) ? parsed.category : "Tutte",
-            search: typeof parsed.search === "string" ? parsed.search : "",
-            savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
-            readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
-            expandedIds: Array.isArray(parsed.expandedIds) ? parsed.expandedIds : [],
-            shownHistory: prevShown.slice(-MAX_SHOWN_HISTORY),
-            seenFingerprints: prevFingerprints.slice(-MAX_SEEN_FINGERPRINTS),
-            remoteTodayByKey:
-              parsed.remoteTodayByKey && typeof parsed.remoteTodayByKey === "object"
-                ? parsed.remoteTodayByKey
-                : {},
-            remoteCards: Array.isArray(parsed.remoteCards) ? parsed.remoteCards : [],
-            remoteNews: Array.isArray(parsed.remoteNews) ? parsed.remoteNews.slice(-60) : [],
-            newsFetchedAt: typeof parsed.newsFetchedAt === "number" ? parsed.newsFetchedAt : 0,
-            categoryOffsets:
-              parsed.categoryOffsets && typeof parsed.categoryOffsets === "object"
-                ? { ...fallback.categoryOffsets, ...parsed.categoryOffsets }
-                : fallback.categoryOffsets,
-            sessionSeed: freshSeed
+            tab: ["pills", "news", "saved"].includes(p.tab) ? p.tab : "pills",
+            category: CATEGORIES.includes(p.category) ? p.category : "Tutte",
+            search: typeof p.search === "string" ? p.search : "",
+            savedIds: Array.isArray(p.savedIds) ? p.savedIds : [],
+            readIds: Array.isArray(p.readIds) ? p.readIds : [],
+            expandedIds: Array.isArray(p.expandedIds) ? p.expandedIds : [],
+            pills: Array.isArray(p.pills) ? p.pills.slice(-160) : [],
+            news: Array.isArray(p.news) ? p.news.slice(-40) : [],
+            offsets: p.offsets && typeof p.offsets === "object" ? { ...defaults.offsets, ...p.offsets } : defaults.offsets,
+            seed: makeSeed()
           };
         } catch (_) {
-          return fallback;
+          return defaults;
         }
       }
 
       let state = loadState();
-      let rotationTimer = null;
-      let visibleIds = new Set();
-      let isFetching = false;
-      let isFetchingNews = false;
-      let lastNewsError = "";
-      let isExpandingStream = false;
-      let visibleLimit = PAGE_STEP;
-      const searchCursorByCategory = {
-        Scienza: 0,
-        Storia: 0,
-        Geografia: 0,
-        Geopolitica: 0
-      };
-
-      let pinnedTodayId = null;
-      let currentDisplayedTodayEvent = null;
-      let currentDisplayedTopics = [];
-
-      function buildCompactPayload(cardLimitPerCat, fpLimit) {
-        const trimmedCards = (() => {
-          const byCat = new Map();
-          CATEGORIES.filter((c) => c !== "Tutte").forEach((c) => byCat.set(c, []));
-          (state.remoteCards || []).forEach((item) => {
-            if (item && byCat.has(item.category)) {
-              byCat.get(item.category).push(item);
-            }
-          });
-          const out = [];
-          byCat.forEach((list) => out.push(...list.slice(-cardLimitPerCat)));
-          return out;
-        })();
-
-        return JSON.stringify({
-          tab: state.tab,
-          category: state.category,
-          search: state.search,
-          savedIds: state.savedIds.slice(-300),
-          readIds: state.readIds.slice(-600),
-          expandedIds: state.expandedIds.slice(-100),
-          shownHistory: state.shownHistory.slice(-Math.min(MAX_SHOWN_HISTORY, fpLimit)),
-          seenFingerprints: state.seenFingerprints.slice(-fpLimit),
-          remoteTodayByKey: state.remoteTodayByKey,
-          remoteCards: trimmedCards,
-          remoteNews: (state.remoteNews || []).slice(-45),
-          newsFetchedAt: state.newsFetchedAt || 0,
-          categoryOffsets: state.categoryOffsets
-        });
-      }
+      let visibleCount = PAGE_SIZE;
+      let loadingPills = false;
+      let loadingNews = false;
+      let newsError = "";
 
       function saveState() {
-        const attempts = [
-          [MAX_STORED_CARDS_PER_CAT, MAX_SEEN_FINGERPRINTS],
-          [80, 1200],
-          [40, 600],
-          [20, 250]
-        ];
-        for (const [cardCap, fpCap] of attempts) {
-          try {
-            localStorage.setItem(STORAGE_KEY, buildCompactPayload(cardCap, fpCap));
-            return;
-          } catch (_) {}
-        }
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              tab: state.tab,
+              category: state.category,
+              search: state.search,
+              savedIds: state.savedIds.slice(-200),
+              readIds: state.readIds.slice(-400),
+              expandedIds: state.expandedIds.slice(-80),
+              pills: state.pills.slice(-160),
+              news: state.news.slice(-40),
+              offsets: state.offsets
+            })
+          );
+        } catch (_) {}
       }
 
-      function escapeHtml(str) {
-        return String(str || "")
+      function esc(s) {
+        return String(s || "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
       }
 
-      function escapeAttr(str) {
-        return escapeHtml(str).replace(/'/g, "&#39;");
-      }
-
-      function getCardsPool() {
-        return Array.isArray(state.remoteCards) ? state.remoteCards : [];
-      }
-
-      function getNewsPool() {
-        return Array.isArray(state.remoteNews) ? state.remoteNews : [];
-      }
-
-      function isCardInViewport(el) {
-        if (!el) return false;
-        const rect = el.getBoundingClientRect();
-        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-        const margin = 40;
-        return rect.bottom > -margin && rect.top < vh + margin;
-      }
-
-      function recordShown(itemOrId) {
-        const id = typeof itemOrId === "string" ? itemOrId : itemOrId && itemOrId.id;
-        if (!id) return;
-        const withoutDup = state.shownHistory.filter((itemId) => itemId !== id);
-        withoutDup.push(id);
-        state.shownHistory = withoutDup.slice(-MAX_SHOWN_HISTORY);
-
-        if (typeof itemOrId === "object" && itemOrId) {
-          const fp = normalizeFingerprint(
-            itemOrId.title,
-            itemOrId.fact || itemOrId.text,
-            itemOrId.extendedFact || itemOrId.extendedText || ""
-          );
-          if (fp) {
-            const fpList = state.seenFingerprints.filter((x) => x !== fp);
-            fpList.push(fp);
-            state.seenFingerprints = fpList.slice(-MAX_SEEN_FINGERPRINTS);
-          }
-        }
-      }
-
-      function hasBeenSeenBefore(item) {
-        if (!item) return false;
-        if (state.readIds.includes(item.id)) return true;
-        if (state.shownHistory.includes(item.id)) return true;
-        const fp = normalizeFingerprint(
-          item.title,
-          item.fact || item.text,
-          item.extendedFact || item.extendedText || ""
-        );
-        return fp ? state.seenFingerprints.includes(fp) : false;
-      }
-
-      function scoreUnseenForLoad(item) {
-        if (!item || !item.id) return 0;
-        const isRead = state.readIds.includes(item.id) ? 2000 : 0;
-        const fp = normalizeFingerprint(
-          item.title,
-          item.fact || item.text,
-          item.extendedFact || item.extendedText || ""
-        );
-        const fpSeen = fp && state.seenFingerprints.includes(fp) ? 1000 : 0;
-        const idx = state.shownHistory.lastIndexOf(item.id);
-        const histSeen = idx !== -1 ? 500 + (state.shownHistory.length - idx) : 0;
-        return isRead + fpSeen + histSeen;
-      }
-
-      function orderForFreshLoad(list, seed) {
-        if (!Array.isArray(list) || list.length <= 1) return Array.isArray(list) ? [...list] : [];
-        const shift = ((seed % list.length) + list.length) % list.length;
-        const rotated = [...list.slice(shift), ...list.slice(0, shift)];
-        return rotated.sort((a, b) => scoreUnseenForLoad(a) - scoreUnseenForLoad(b));
-      }
-
-      function deduplicateByTitleAndContent(list) {
-        const seenKeys = new Set();
-        const result = [];
-        for (const item of list) {
-          if (!item || !item.id) continue;
-          const tKey = normalizeTitleKey(item.title);
-          const fpKey = normalizeFingerprint(
-            item.title,
-            item.fact || item.text,
-            item.extendedFact || item.extendedText || ""
-          );
-          if ((tKey && seenKeys.has(tKey)) || (fpKey && seenKeys.has(fpKey))) {
-            continue;
-          }
-          if (tKey) seenKeys.add(tKey);
-          if (fpKey) seenKeys.add(fpKey);
-          result.push(item);
-        }
-        return result;
-      }
-
-      function mergePreservingDisplayedTopics(previousList, nextOrderedList) {
-        if (!Array.isArray(nextOrderedList) || !nextOrderedList.length) return [];
-        if (!Array.isArray(previousList) || !previousList.length) return nextOrderedList;
-
-        const nextById = new Map(nextOrderedList.map((item) => [item.id, item]));
-        const result = [];
-        const usedIds = new Set();
-
-        previousList.forEach((prevItem) => {
-          if (prevItem && nextById.has(prevItem.id) && !usedIds.has(prevItem.id)) {
-            result.push(nextById.get(prevItem.id));
-            usedIds.add(prevItem.id);
-          }
-        });
-
-        nextOrderedList.forEach((item) => {
-          if (!usedIds.has(item.id)) {
-            result.push(item);
-            usedIds.add(item.id);
-          }
-        });
-
-        return result;
-      }
-
-      function buildKeyPoint(title, category, extract, seedOffset = 0) {
-        const pointsByCat = {
-          Scienza: [
-            `"${title}" lega un effetto osservabile a una condizione fisica o biologica ben definita.`,
-            `Capire "${title}" significa individuare quale grandezza o parametro guida il fenomeno.`,
-            `Il punto fermo di "${title}" è che il comportamento resta ripetibile al variare delle condizioni.`
-          ],
-          Storia: [
-            `Su "${title}" il punto chiave è capire quale vincolo o interesse concreto ha spinto il cambiamento.`,
-            `La svolta di "${title}" ha ridefinito regole, rapporti di forza o pratiche durature.`,
-            `Il nucleo di "${title}" sta nel passaggio da un assetto ormai instabile a uno nuovo.`
-          ],
-          Geografia: [
-            `In "${title}" il dato centrale è il legame tra conformazione fisica del luogo, clima e flussi.`,
-            `Con "${title}" pesa la posizione relativa rispetto a corridoi, acque o rilievi più della sola distanza.`,
-            `Il punto essenziale di "${title}" è come l'ambiente fisico orienti insediamenti e risorse.`
-          ],
-          Geopolitica: [
-            `Su "${title}" il punto chiave è chi controlla il passaggio, la risorsa o l'infrastruttura e qual è il costo del blocco.`,
-            `In "${title}" le scelte dipendono dal rapporto tra autonomia interna, dipendenza esterna e alternative.`,
-            `Il nucleo di "${title}" è l'incrocio tra geografia, leve strategiche e tenuta delle reti.`
-          ]
-        };
-
-        const pool = pointsByCat[category] || [
-          `Il punto chiave di "${title}" è cogliere la regola centrale in una frase.`
-        ];
-        const idx = ((state.sessionSeed + seedOffset + (extract ? extract.length : 0)) % pool.length + pool.length) % pool.length;
-        return pool[idx];
-      }
-
-      function buildDynamicWhyToday(title, category, extract, seedOffset = 0) {
-        const templatesByCat = {
-          Scienza: [
-            `Aiuta a leggere fenomeni fisici o biologici che ricorrono nella tecnologia e nella ricerca quotidiana.`,
-            `Torna utile per distinguere causa ed effetto in sistemi complessi e misurazioni reali.`,
-            `Offre una chiave pratica per interpretare innovazioni scientifiche e vincoli naturali.`
-          ],
-          Storia: [
-            `Chiarisce come scelte istituzionali, tecniche o sociali abbiano definito regole ancora attive.`,
-            `Permette di leggere le trasformazioni di lungo periodo senza fermarsi agli eventi isolati.`,
-            `Aiuta a collocare nel tempo i cambiamenti che oggi diamo per scontati.`
-          ],
-          Geografia: [
-            `Aiuta a collegare conformazione del territorio, clima e distribuzione delle risorse.`,
-            `Incide su mobilità, uso del suolo e vulnerabilità ambientali su scala locale e regionale.`,
-            `Chiarisce perché luoghi vicini possano avere condizioni fisiche molto diverse.`
-          ],
-          Geopolitica: [
-            `Aiuta a comprendere come rotte, confini e risorse influenzino equilibri e catene di approvvigionamento.`,
-            `Si riflette su scambi commerciali, sicurezza energetica e cooperazione internazionale.`,
-            `Chiarisce quali leve strategiche pesano davvero nelle decisioni tra Stati e reti globali.`
-          ]
-        };
-
-        const pool = templatesByCat[category] || [
-          `Offre un riferimento concreto per analizzare il tema con maggiore precisione.`
-        ];
-        const idx = ((state.sessionSeed + seedOffset + (extract ? extract.length : 0)) % pool.length + pool.length) % pool.length;
-        return pool[idx];
-      }
-
-      function buildDynamicBeforeAfter(year, title, factText, dayNum, monthNum, seedOffset = 0) {
-        const yearsAgo = Math.max(1, new Date().getFullYear() - year);
-        const beforeVariants = [
-          `Prima del ${year}, il quadro legato a "${title}" non aveva ancora preso forma in questo modo.`,
-          `Fino al ${year}, quel passaggio non aveva ancora inciso sull'assetto successivo del contesto.`,
-          `Prima del ${year}, l'equilibrio attorno a questo episodio seguiva dinamiche differenti.`
-        ];
-        const afterVariants = [
-          `Dal ${year} (${yearsAgo} anni fa) l'evento resta un punto di riferimento nella cronologia del ${dayNum}/${monthNum}.`,
-          `Dopo il ${year}, quanto accaduto ha lasciato un segno duraturo nella memoria legata al ${dayNum}/${monthNum}.`,
-          `A partire dal ${year} (${yearsAgo} anni fa), l'episodio entra tra i fatti notevoli associati a questa data.`
-        ];
-
-        const baseNum = state.sessionSeed + seedOffset + year + (factText ? factText.length : 0);
-        const bIdx = ((baseNum % beforeVariants.length) + beforeVariants.length) % beforeVariants.length;
-        const aIdx = (((baseNum + 1) % afterVariants.length) + afterVariants.length) % afterVariants.length;
-
+      function toPill(page, category) {
+        const title = page && page.title ? cleanCopy(page.title) : "";
+        const rawExtract = page && page.extract ? cleanCopy(page.extract) : "";
+        if (!title || !rawExtract || rawExtract.length < 35) return null;
+        const summary = shortSentence(rawExtract, 155);
+        const moreText = extraCopy(rawExtract, summary);
+        const id = `pill-${hashStr(`${category}|${title}`)}`;
         return {
-          before: beforeVariants[bIdx],
-          after: afterVariants[aIdx]
-        };
-      }
-
-      function renderMedia(media) {
-        const safeSrc = media ? sanitizeImageUrl(media.src) : null;
-        if (!safeSrc) return "";
-        const safeSourceUrl = media.sourceUrl ? sanitizeImageUrl(media.sourceUrl) : null;
-
-        return `
-          <div class="media-box">
-            <div class="media-frame is-loading" data-media-frame data-src="${escapeAttr(safeSrc)}">
-              <img
-                src="${escapeAttr(safeSrc)}"
-                alt="${escapeAttr(media.alt || media.caption)}"
-                decoding="async"
-                referrerpolicy="no-referrer"
-                data-media-img
-              />
-              <div class="media-fallback">
-                <span>Immagine non disponibile al momento.</span>
-                <span class="media-fallback-actions">
-                  <button type="button" class="retry-img-btn" data-action="retry-img">Riprova</button>
-                  ${
-                    safeSourceUrl
-                      ? `<a class="media-source-link" href="${escapeAttr(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">Fonte</a>`
-                      : ""
-                  }
-                </span>
-              </div>
-            </div>
-            <div class="media-caption">
-              <span>${escapeHtml(media.caption)}</span>
-              ${
-                safeSourceUrl
-                  ? `<a href="${escapeAttr(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(media.credit || "Fonte")}</a>`
-                  : `<span>${escapeHtml(media.credit || "Fonte")}</span>`
-              }
-            </div>
-          </div>`;
-      }
-
-      function getDateKeyAndParts() {
-        const now = new Date();
-        const year = now.getFullYear();
-        const monthNum = now.getMonth() + 1;
-        const dayNum = now.getDate();
-        const month = String(monthNum).padStart(2, "0");
-        const day = String(dayNum).padStart(2, "0");
-        const key = `${month}-${day}`;
-        const formatted = now.toLocaleDateString("it-IT", {
-          day: "numeric",
-          month: "short"
-        });
-        return { key, year, monthNum, dayNum, formatted, sourceLabel: "Wikipedia" };
-      }
-
-      function formatNewsDateLabel(isoString) {
-        if (!isoString) return "Online";
-        const parsed = new Date(isoString);
-        if (Number.isNaN(parsed.getTime())) return "Online";
-        return parsed.toLocaleString("it-IT", {
-          day: "numeric",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-      }
-
-      function formatEventRecord(rawEvent, year, monthNum, dayNum) {
-        const evYear = typeof rawEvent.year === "number" ? rawEvent.year : year;
-        const yearsAgo = Math.max(1, year - evYear);
-        const ba = buildDynamicBeforeAfter(evYear, rawEvent.title, rawEvent.fact, dayNum, monthNum, 5);
-        const shortFact = formatCompleteExcerpt(rawEvent.fact, 175);
-        return {
-          ...rawEvent,
-          year: evYear,
-          yearsAgo,
-          fact: shortFact,
-          extendedFact: formatExtendedExcerpt(rawEvent.rawFact || rawEvent.fact, shortFact),
-          before: ba.before,
-          after: ba.after
-        };
-      }
-
-      function buildTodayEventItem(todayInfo) {
-        const { key, year, monthNum, dayNum } = todayInfo;
-        const cached = state.remoteTodayByKey[key];
-        const rawList = cached && Array.isArray(cached.events) ? cached.events : [];
-        if (!rawList.length) return null;
-
-        if (pinnedTodayId) {
-          const pinnedMatch = rawList.find((item) => item.id === pinnedTodayId);
-          if (pinnedMatch) {
-            return formatEventRecord(pinnedMatch, year, monthNum, dayNum);
-          }
-        }
-
-        const ordered = orderForFreshLoad(rawList, state.sessionSeed);
-        const chosen = ordered[0];
-        pinnedTodayId = chosen.id;
-        return formatEventRecord(chosen, year, monthNum, dayNum);
-      }
-
-      function buildTopicsList() {
-        const q = state.search.trim().toLowerCase();
-        const usedTopicKeys = new Set();
-
-        const base = getCardsPool().filter((card) => {
-          if (!card || !card.id) return false;
-          if (card.topicKey && usedTopicKeys.has(card.topicKey)) {
-            return false;
-          }
-          const catOk = state.category === "Tutte" || card.category === state.category;
-          if (!catOk) return false;
-          if (!q) return true;
-          const relatedText = Array.isArray(card.relatedLabels) ? card.relatedLabels.join(" ") : "";
-          const haystack = `${card.category} ${card.title} ${card.fact} ${card.extendedFact || ""} ${card.keyPoint || ""} ${card.whyToday} ${relatedText}`.toLowerCase();
-          return haystack.includes(q);
-        });
-
-        const freshOrdered = orderForFreshLoad(base, state.sessionSeed + 7);
-        const deduped = deduplicateByTitleAndContent(freshOrdered);
-        const unseenOnly = deduped.filter((item) => !hasBeenSeenBefore(item));
-        const finalPool = unseenOnly.length > 0 ? unseenOnly : deduped;
-
-        finalPool.forEach((c) => {
-          if (c.topicKey) usedTopicKeys.add(c.topicKey);
-        });
-
-        return mergePreservingDisplayedTopics(currentDisplayedTopics, finalPool);
-      }
-
-      function querySlugToLabel(slug) {
-        return String(slug || "").replace(/_/g, " ").trim();
-      }
-
-      function mapWikiPageToCard(page, seedMeta, index) {
-        const category = seedMeta.category;
-        const title = page && page.title ? String(page.title).trim() : "";
-        const extract = page && page.extract ? String(page.extract).trim() : "";
-        if (!title || !extract || extract.length < 40) return null;
-
-        const cleanExtract = formatCompleteExcerpt(extract, 165);
-        const extendedExtract = formatExtendedExcerpt(extract, cleanExtract);
-        const thumb = sanitizeImageUrl(page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null);
-        const pageUrl =
-          page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page
-            ? sanitizeImageUrl(page.content_urls.desktop.page)
-            : "https://it.wikipedia.org";
-        const slugId = fnv1aHash(`${category}|${title}`);
-        const topicKey = `${category.toLowerCase()}-${slugId}`;
-        const relatedLabels = Array.isArray(seedMeta.related)
-          ? seedMeta.related.map(querySlugToLabel).filter(Boolean).slice(0, 2)
-          : [];
-
-        return {
-          id: `wiki-card-${topicKey}`,
-          topicKey,
+          id,
           category,
           title,
-          fact: cleanExtract,
-          extendedFact: extendedExtract,
-          keyPoint: buildKeyPoint(title, category, cleanExtract, index + 1),
-          whyToday: buildDynamicWhyToday(title, category, cleanExtract, index + 1),
-          relatedLabels,
-          media: thumb
-            ? {
-                src: thumb,
-                sourceUrl: pageUrl,
-                alt: title,
-                caption: title,
-                credit: "Wikipedia"
-              }
-            : null
+          summary,
+          moreText,
+          keyPoint: makeKeyPoint(title, category)
         };
       }
 
-      function mergeCardsIntoPool(incomingCards) {
-        if (!Array.isArray(incomingCards) || !incomingCards.length) return;
-        const existingMap = new Map(getCardsPool().map((item) => [item.id, item]));
-        incomingCards.forEach((card) => {
-          if (card && card.id && !existingMap.has(card.id)) {
-            existingMap.set(card.id, card);
-          }
+      function mergePills(list) {
+        const map = new Map(state.pills.map((x) => [x.id, x]));
+        list.forEach((p) => {
+          if (p && p.id && !map.has(p.id)) map.set(p.id, p);
         });
-
-        const all = deduplicateByTitleAndContent(Array.from(existingMap.values()));
-        const byCat = new Map();
-        CATEGORIES.filter((c) => c !== "Tutte").forEach((c) => byCat.set(c, []));
-
-        all.forEach((item) => {
-          const bucket = byCat.get(item.category);
-          if (bucket) bucket.push(item);
-        });
-
-        const capped = [];
-        byCat.forEach((list) => {
-          const unseenFirst = list.filter((x) => !hasBeenSeenBefore(x));
-          const seenRest = list.filter((x) => hasBeenSeenBefore(x));
-          const combined = [...seenRest.slice(-Math.max(10, MAX_STORED_CARDS_PER_CAT - unseenFirst.length)), ...unseenFirst];
-          capped.push(...combined.slice(-MAX_STORED_CARDS_PER_CAT));
-        });
-        state.remoteCards = capped;
+        state.pills = Array.from(map.values()).slice(-160);
       }
 
-      function buildNewsRecord(rawTitle, rawUrl, rawSummary, rawPubDate, rawThumb, meta) {
-        const cleanTitle = cleanRssNoise(rawTitle);
-        const safeUrl = sanitizeHttpUrl(rawUrl);
-        if (!cleanTitle || !safeUrl) return null;
-
-        const { fact, keyPoint, extendedFact } = buildRssSummaryAndKeyPoint(
-          rawSummary || cleanTitle,
-          cleanTitle,
-          meta.topic,
-          meta.source
-        );
-        const thumb = sanitizeImageUrl(rawThumb || "");
-        const pubDate = stripHtmlTags(rawPubDate || "").trim();
-
-        return {
-          id: `online-news-${fnv1aHash(`${cleanTitle}|${safeUrl}`)}`,
-          category: "Mondo",
-          topicLabel: meta.topic,
-          sourceName: meta.source,
-          url: safeUrl,
-          publishedAt: pubDate,
-          title: cleanTitle,
-          fact,
-          extendedFact,
-          keyPoint,
-          whyToday: `Sintesi da ${meta.source} su ${String(meta.topic || "attualità").toLowerCase()}.`,
-          media: thumb
-            ? {
-                src: thumb,
-                sourceUrl: safeUrl,
-                alt: cleanTitle,
-                caption: cleanTitle,
-                credit: meta.source
-              }
-            : null
-        };
-      }
-
-      function parseRssXmlOnline(xmlText, meta) {
-        const items = [];
-        const itemMatches = String(xmlText || "").match(/<item\b[\s\S]*?<\/item>/gi) || [];
-
-        for (const rawItem of itemMatches.slice(0, 10)) {
-          const titleMatch = rawItem.match(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/i);
-          const linkMatch = rawItem.match(/<link(?:\s[^>]*)?>([\s\S]*?)<\/link>/i);
-          const descMatch = rawItem.match(/<description(?:\s[^>]*)?>([\s\S]*?)<\/description>/i);
-          const dateMatch = rawItem.match(/<pubDate(?:\s[^>]*)?>([\s\S]*?)<\/pubDate>/i);
-          const encMatch = rawItem.match(/<enclosure[^>]+url=["']([^"']+)["']/i);
-          const medMatch = rawItem.match(/<media:(?:content|thumbnail)[^>]+url=["']([^"']+)["']/i);
-
-          const record = buildNewsRecord(
-            titleMatch ? titleMatch[1] : "",
-            linkMatch ? linkMatch[1] : "",
-            descMatch ? descMatch[1] : "",
-            dateMatch ? dateMatch[1] : "",
-            (encMatch && encMatch[1]) || (medMatch && medMatch[1]) || "",
-            meta
-          );
-          if (record) items.push(record);
-        }
-
-        return items;
-      }
-
-      async function fetchFeedViaRelay(feed) {
-        const relays = [
-          async () => {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 5500);
-            const res = await fetch(
-              `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`,
-              { signal: controller.signal }
-            );
-            clearTimeout(timer);
-            if (!res.ok) return [];
-            const data = await res.json();
-            if (!data || !Array.isArray(data.items)) return [];
-            return data.items
-              .filter((it) => it && it.title && it.link)
-              .slice(0, 8)
-              .map((it) =>
-                buildNewsRecord(
-                  it.title,
-                  it.link,
-                  it.description || it.content || it.title,
-                  it.pubDate || "",
-                  it.thumbnail || (it.enclosure && it.enclosure.link) || "",
-                  feed
-                )
-              )
-              .filter(Boolean);
-          },
-          async () => {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 5500);
-            const res = await fetch(
-              `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`,
-              { signal: controller.signal }
-            );
-            clearTimeout(timer);
-            if (!res.ok) return [];
-            const xml = await res.text();
-            return parseRssXmlOnline(xml, feed);
-          }
-        ];
-
-        for (const runRelay of relays) {
-          try {
-            const items = await runRelay();
-            if (items.length > 0) return items;
-          } catch (_) {}
-        }
-
-        return [];
-      }
-
-      async function fetchWorldNews() {
-        if (isFetchingNews) return;
-        isFetchingNews = true;
-        lastNewsError = "";
-        if (state.tab === "news") {
-          render();
-        }
-
+      async function fetchInitialPills() {
+        if (loadingPills) return;
+        loadingPills = true;
         try {
+          const shift = state.seed % TOPIC_SEEDS.length;
+          const ordered = [...TOPIC_SEEDS.slice(shift), ...TOPIC_SEEDS.slice(0, shift)].slice(0, 12);
           const results = await Promise.allSettled(
-            ONLINE_NEWS_FEEDS.map((feed) => fetchFeedViaRelay(feed))
+            ordered.map(async (item) => {
+              const r = await fetch(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(item.query)}`, {
+                headers: { Accept: "application/json" }
+              });
+              if (!r.ok) return null;
+              const j = await r.json();
+              return toPill(j, item.category);
+            })
           );
-
-          const liveItems = [];
-          results.forEach((r) => {
-            if (r.status === "fulfilled" && Array.isArray(r.value)) {
-              liveItems.push(...r.value);
-            }
-          });
-
-          const sorted = deduplicateByTitleAndContent(liveItems).sort((a, b) => {
-            const ta = Date.parse(a.publishedAt || "") || 0;
-            const tb = Date.parse(b.publishedAt || "") || 0;
-            return tb - ta;
-          });
-
-          if (sorted.length > 0) {
-            state.remoteNews = sorted.slice(0, 45);
-            state.newsFetchedAt = Date.now();
-            lastNewsError = "";
+          const fresh = results.filter((x) => x.status === "fulfilled" && x.value).map((x) => x.value);
+          if (fresh.length) {
+            mergePills(fresh);
             saveState();
-          } else if (getNewsPool().length === 0) {
-            lastNewsError = "Nessuna notizia ricevuta online al momento. Riprova tra poco o verifica l'accesso ai relay RSS.";
-          } else {
-            lastNewsError = "Nuovo controllo online senza nuovi articoli ricevuti; mostro gli ultimi elementi scaricati dalla rete.";
+            if (state.tab === "pills") render();
           }
-        } catch (_) {
-          if (getNewsPool().length === 0) {
-            lastNewsError = "Errore di rete durante il recupero delle notizie online.";
-          }
-        } finally {
-          isFetchingNews = false;
-          if (state.tab === "news") {
-            render();
-          }
+        } catch (_) {}
+        finally {
+          loadingPills = false;
         }
       }
 
-      async function fetchCategoryExpansionBatch(targetCategory, batchCount = 8) {
-        const categoriesToQuery =
-          targetCategory && targetCategory !== "Tutte"
-            ? [targetCategory]
-            : ["Scienza", "Storia", "Geografia", "Geopolitica"];
-
-        const collectedCards = [];
-        const knownIds = new Set(getCardsPool().map((c) => c.id));
-        const knownFingerprints = new Set(state.seenFingerprints);
-        const knownTitles = new Set(getCardsPool().map((c) => normalizeTitleKey(c.title)).filter(Boolean));
-
-        for (const cat of categoriesToQuery) {
-          const seeds = CATEGORY_SEARCH_SEEDS[cat] || [cat];
-          let foundForCat = 0;
-
-          for (let attempt = 0; attempt < 5 && foundForCat < batchCount; attempt++) {
-            const currentOffset = Number(state.categoryOffsets[cat] || 0);
-            const seedTerm = seeds[currentOffset % seeds.length];
-            const cycleRound = Math.floor(currentOffset / seeds.length);
-            const searchOffset = ((searchCursorByCategory[cat] || 0) + cycleRound * 10) % 120;
-
-            state.categoryOffsets[cat] = currentOffset + 1;
-            searchCursorByCategory[cat] = (searchOffset + 14) % 120;
-
-            const queryStr = state.search.trim()
-              ? `${seedTerm} ${state.search.trim()}`
-              : seedTerm;
-
-            const searchUrl = `https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
-              queryStr
-            )}&srnamespace=0&srlimit=15&sroffset=${searchOffset}&format=json&origin=*`;
-
-            try {
-              const res = await fetch(searchUrl, {
-                headers: { Accept: "application/json" },
-                cache: "no-store"
-              });
-              if (!res.ok) continue;
-              const data = await res.json();
-              const hits =
-                data && data.query && Array.isArray(data.query.search)
-                  ? data.query.search
-                  : [];
-
-              const freshHits = hits
-                .filter((h) => h && h.title)
-                .filter((h) => {
-                  const slug = fnv1aHash(`${cat}|${String(h.title).trim()}`);
-                  const id = `wiki-card-${cat.toLowerCase()}-${slug}`;
-                  const tKey = normalizeTitleKey(h.title);
-                  return !knownIds.has(id) && (!tKey || !knownTitles.has(tKey));
-                })
-                .slice(0, batchCount - foundForCat);
-
-              if (!freshHits.length) continue;
-
-              const summaries = await Promise.allSettled(
-                freshHits.map(async (hit) => {
-                  const sumRes = await fetch(
-                    `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`,
-                    {
-                      headers: { Accept: "application/json" },
-                      cache: "no-store"
-                    }
-                  );
-                  if (!sumRes.ok) return null;
-                  return sumRes.json();
-                })
-              );
-
-              summaries.forEach((entry, idx) => {
-                if (entry.status !== "fulfilled" || !entry.value) return;
-                const page = entry.value;
-                const siblingTitles = freshHits
-                  .filter((_, sIdx) => sIdx !== idx)
-                  .slice(0, 2)
-                  .map((s) => s.title.replace(/\s+/g, "_"));
-
-                const meta = { category: cat, related: siblingTitles };
-                const cardItem = mapWikiPageToCard(page, meta, currentOffset + idx);
-                if (cardItem) {
-                  const fp = normalizeFingerprint(
-                    cardItem.title,
-                    cardItem.fact,
-                    cardItem.extendedFact || ""
-                  );
-                  const tKey = normalizeTitleKey(cardItem.title);
-                  if (
-                    !knownIds.has(cardItem.id) &&
-                    (!tKey || !knownTitles.has(tKey)) &&
-                    (!fp || !knownFingerprints.has(fp))
-                  ) {
-                    knownIds.add(cardItem.id);
-                    if (tKey) knownTitles.add(tKey);
-                    if (fp) knownFingerprints.add(fp);
-                    collectedCards.push(cardItem);
-                    foundForCat += 1;
-                  }
-                }
-              });
-            } catch (_) {}
-          }
-        }
-
-        if (collectedCards.length > 0) {
-          mergeCardsIntoPool(collectedCards);
-        }
-
-        return collectedCards.length;
-      }
-
-      async function loadMoreStream(forceFetch = false) {
-        if (isExpandingStream) return;
-        isExpandingStream = true;
-
+      async function fetchMorePills() {
+        if (loadingPills) return;
+        loadingPills = true;
+        render();
         try {
-          const currentMatches = buildTopicsList();
-          const unseenMatches = currentMatches.filter((item) => !hasBeenSeenBefore(item));
+          const cats = state.category === "Tutte" ? ["Scienza", "Storia", "Geografia", "Geopolitica"] : [state.category];
+          const knownIds = new Set(state.pills.map((x) => x.id));
+          const added = [];
 
-          if (forceFetch || unseenMatches.length < PAGE_STEP + 4) {
-            await fetchCategoryExpansionBatch(state.category, 8);
-            saveState();
-          }
+          for (const cat of cats) {
+            const terms = SEARCH_TERMS[cat] || [cat];
+            const idx = Number(state.offsets[cat] || 0);
+            const term = terms[idx % terms.length];
+            state.offsets[cat] = idx + 1;
+            const q = state.search.trim() ? `${term} ${state.search.trim()}` : term;
 
-          const refreshedMatches = buildTopicsList();
-          visibleLimit = Math.min(Math.max(PAGE_STEP, visibleLimit + PAGE_STEP), Math.max(PAGE_STEP, refreshedMatches.length));
-          updateTopicsOnly();
-        } finally {
-          isExpandingStream = false;
-        }
-      }
+            const sr = await fetch(
+              `https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srnamespace=0&srlimit=8&format=json&origin=*`
+            );
+            if (!sr.ok) continue;
+            const sd = await sr.json();
+            const hits = (sd && sd.query && Array.isArray(sd.query.search) ? sd.query.search : [])
+              .filter((h) => h && h.title && !knownIds.has(`pill-${hashStr(`${cat}|${cleanCopy(h.title)}`)}`))
+              .slice(0, 2);
 
-      async function fetchDynamicFeedItems() {
-        if (isFetching) return;
-        isFetching = true;
-
-        const { key, monthNum, dayNum } = getDateKeyAndParts();
-        const tasks = [];
-
-        tasks.push(
-          (async () => {
-            const url = `https://it.wikipedia.org/api/rest_v1/feed/onthisday/events/${monthNum}/${dayNum}`;
-            const res = await fetch(url, {
-              headers: { Accept: "application/json" },
-              cache: "no-store"
-            });
-            if (!res.ok) return;
-            const data = await res.json();
-            if (!data || !Array.isArray(data.events) || !data.events.length) return;
-
-            const normalized = data.events
-              .filter((item) => typeof item.year === "number" && item.year > 0 && typeof item.text === "string" && item.text.trim())
-              .slice(0, 30)
-              .map((item, idx) => {
-                const firstPage = Array.isArray(item.pages) && item.pages.length ? item.pages[0] : null;
-                const thumb = sanitizeImageUrl(
-                  firstPage && firstPage.thumbnail && firstPage.thumbnail.source ? firstPage.thumbnail.source : null
-                );
-                const pageUrl =
-                  firstPage && firstPage.content_urls && firstPage.content_urls.desktop && firstPage.content_urls.desktop.page
-                    ? sanitizeImageUrl(firstPage.content_urls.desktop.page)
-                    : "https://it.wikipedia.org";
-                const shortTitle =
-                  firstPage && firstPage.titles && firstPage.titles.normalized
-                    ? firstPage.titles.normalized
-                    : `Evento del ${dayNum}/${monthNum}`;
-                const pageExtract = firstPage && firstPage.extract ? String(firstPage.extract).trim() : "";
-                const combinedRaw = pageExtract ? `${item.text} ${pageExtract}` : item.text;
-
-                return {
-                  id: `wiki-${key}-${item.year}-${idx}`,
-                  year: item.year,
-                  title: shortTitle,
-                  fact: formatCompleteExcerpt(item.text, 175),
-                  rawFact: combinedRaw,
-                  media: thumb
-                    ? {
-                        src: thumb,
-                        sourceUrl: pageUrl,
-                        alt: shortTitle,
-                        caption: shortTitle,
-                        credit: "Wikipedia"
-                      }
-                    : null
-                };
-              });
-
-            if (normalized.length > 0) {
-              state.remoteTodayByKey[key] = {
-                fetchedAt: Date.now(),
-                events: deduplicateByTitleAndContent(normalized)
-              };
-            }
-          })()
-        );
-
-        tasks.push(
-          (async () => {
-            const rotatedSeeds = orderForFreshLoad(
-              ONLINE_TOPICS.map((t, i) => ({ ...t, id: `seed-${t.query}-${i}` })),
-              state.sessionSeed
-            ).slice(0, 14);
-
-            const fetchedCards = [];
-
-            const pageResults = await Promise.allSettled(
-              rotatedSeeds.map(async (seed, i) => {
-                const res = await fetch(
-                  `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(seed.query)}`,
-                  {
-                    headers: { Accept: "application/json" },
-                    cache: "no-store"
-                  }
-                );
+            const summaries = await Promise.allSettled(
+              hits.map(async (h) => {
+                const res = await fetch(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(h.title)}`);
                 if (!res.ok) return null;
-                const page = await res.json();
-                return { page, seed, index: i };
+                return toPill(await res.json(), cat);
               })
             );
-
-            pageResults.forEach((entry) => {
-              if (entry.status !== "fulfilled" || !entry.value) return;
-              const { page, seed, index } = entry.value;
-              const cardItem = mapWikiPageToCard(page, seed, index);
-              if (cardItem) fetchedCards.push(cardItem);
+            summaries.forEach((s) => {
+              if (s.status === "fulfilled" && s.value && !knownIds.has(s.value.id)) {
+                knownIds.add(s.value.id);
+                added.push(s.value);
+              }
             });
+          }
 
-            if (fetchedCards.length > 0) {
-              mergeCardsIntoPool(fetchedCards);
-            }
+          if (added.length) {
+            mergePills(added);
+            visibleCount += PAGE_SIZE;
+            saveState();
+          }
+        } catch (_) {}
+        finally {
+          loadingPills = false;
+          if (state.tab === "pills") render();
+        }
+      }
 
-            await fetchCategoryExpansionBatch(state.category, 6);
-          })()
-        );
+      function parseNewsXml(xml, feed) {
+        const out = [];
+        const blocks = String(xml || "").match(/<item\b[\s\S]*?<\/item>/gi) || [];
+        for (const b of blocks.slice(0, 8)) {
+          const tM = b.match(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/i);
+          const lM = b.match(/<link(?:\s[^>]*)?>([\s\S]*?)<\/link>/i);
+          const dM = b.match(/<description(?:\s[^>]*)?>([\s\S]*?)<\/description>/i);
+          const pM = b.match(/<pubDate(?:\s[^>]*)?>([\s\S]*?)<\/pubDate>/i);
+          const title = cleanCopy(tM ? tM[1] : "");
+          const url = safeUrl(stripHtml(lM ? lM[1] : ""));
+          if (!title || !url) continue;
+          const desc = cleanCopy(dM ? dM[1] : title);
+          const summary = shortSentence(desc || title, 155);
+          out.push({
+            id: `news-${hashStr(`${title}|${url}`)}`,
+            category: feed.topic,
+            source: feed.source,
+            url,
+            publishedAt: stripHtml(pM ? pM[1] : ""),
+            title,
+            summary,
+            moreText: extraCopy(desc, summary),
+            keyPoint: `Fonte ${feed.source} · ${feed.topic}.`
+          });
+        }
+        return out;
+      }
+
+      async function fetchNews() {
+        if (loadingNews) return;
+        loadingNews = true;
+        newsError = "";
+        if (state.tab === "news") render();
 
         try {
-          await Promise.allSettled(tasks);
-          saveState();
-          updateTopicsOnly();
-          if (!currentDisplayedTodayEvent) {
-            render();
+          const lists = await Promise.allSettled(
+            NEWS_FEEDS.map(async (f) => {
+              const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(f.url)}`);
+              if (!r.ok) return [];
+              const j = await r.json();
+              if (!j || !Array.isArray(j.items)) return [];
+              return j.items
+                .filter((it) => it && it.title && it.link)
+                .slice(0, 6)
+                .map((it) => {
+                  const title = cleanCopy(it.title);
+                  const url = safeUrl(it.link);
+                  if (!title || !url) return null;
+                  const desc = cleanCopy(it.description || title);
+                  const summary = shortSentence(desc || title, 155);
+                  return {
+                    id: `news-${hashStr(`${title}|${url}`)}`,
+                    category: f.topic,
+                    source: f.source,
+                    url,
+                    publishedAt: it.pubDate || "",
+                    title,
+                    summary,
+                    moreText: extraCopy(desc, summary),
+                    keyPoint: `Fonte ${f.source} · ${f.topic}.`
+                  };
+                })
+                .filter(Boolean);
+            })
+          );
+
+          const merged = [];
+          lists.forEach((res) => {
+            if (res.status === "fulfilled" && Array.isArray(res.value)) merged.push(...res.value);
+          });
+
+          if (merged.length) {
+            state.news = merged.slice(0, 35);
+            saveState();
+          } else if (!state.news.length) {
+            newsError = "Nessuna notizia disponibile al momento.";
           }
+        } catch (_) {
+          if (!state.news.length) newsError = "Errore di connessione per le notizie.";
         } finally {
-          isFetching = false;
+          loadingNews = false;
+          if (state.tab === "news") render();
         }
       }
 
-      function findItemById(id) {
-        if (!id) return null;
-        if (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id) {
-          return { type: "today", item: currentDisplayedTodayEvent };
-        }
-        const topicMatch = currentDisplayedTopics.find((c) => c.id === id);
-        if (topicMatch) {
-          return { type: "topic", item: topicMatch };
-        }
-        const newsMatch = getNewsPool().find((n) => n.id === id);
-        if (newsMatch) {
-          return { type: "news", item: newsMatch };
-        }
-        const poolMatch = getCardsPool().find((c) => c.id === id);
-        if (poolMatch) {
-          return { type: "topic", item: poolMatch };
-        }
-        return null;
-      }
-
-      function rerenderSingleCardInDom(id) {
-        const cardEl = document.querySelector(`[data-card-id="${CSS.escape(id)}"]`);
-        if (!cardEl) {
-          render();
-          return;
-        }
-
-        const found = findItemById(id);
-        if (!found) {
-          render();
-          return;
-        }
-
-        let newHtml = "";
-        if (found.type === "today") {
-          newHtml = renderTodayCardInner(getDateKeyAndParts(), found.item);
-        } else if (found.type === "news") {
-          newHtml = renderNewsCardInner(found.item);
-        } else {
-          newHtml = renderTopicCardInner(found.item);
-        }
-
-        const temp = document.createElement("div");
-        temp.innerHTML = newHtml.trim();
-        const replacement = temp.firstElementChild;
-        if (replacement) {
-          cardEl.replaceWith(replacement);
-          const frame = replacement.querySelector("[data-media-frame]");
-          const img = replacement.querySelector("[data-media-img]");
-          if (frame && img) {
-            frame.classList.remove("is-loading", "is-broken");
-            frame.classList.add("is-ready");
-            img.style.opacity = "1";
-          }
-        }
-      }
-
-      function toggleSaved(id) {
-        if (!id) return;
-        if (state.savedIds.includes(id)) {
-          state.savedIds = state.savedIds.filter((item) => item !== id);
-        } else {
-          state.savedIds = [id, ...state.savedIds];
-        }
-        saveState();
-        updateSavedCounterInNav();
-        rerenderSingleCardInDom(id);
-      }
-
-      function toggleRead(id) {
-        if (!id) return;
-        if (state.readIds.includes(id)) {
-          state.readIds = state.readIds.filter((item) => item !== id);
-        } else {
-          state.readIds = [...state.readIds, id];
-        }
-        saveState();
-        rerenderSingleCardInDom(id);
-      }
-
-      function toggleExpanded(id) {
-        if (!id) return;
-        if (state.expandedIds.includes(id)) {
-          state.expandedIds = state.expandedIds.filter((item) => item !== id);
-        } else {
-          state.expandedIds = [...state.expandedIds, id];
-        }
-        saveState();
-        rerenderSingleCardInDom(id);
-      }
-
-      function updateSavedCounterInNav() {
-        const countEl = document.querySelector('[data-action="set-tab"][data-tab="saved"] .nav-count');
-        if (countEl) {
-          countEl.textContent = String(state.savedIds.length);
-        }
-      }
-
-      function triggerTenMinuteRotation() {
-        state.sessionSeed = (state.sessionSeed + 1 + randomSeed()) % 1000000;
-        pinnedTodayId = null;
-        render();
-        fetchDynamicFeedItems();
-      }
-
-      function startTenMinuteCycle() {
-        if (rotationTimer) {
-          clearInterval(rotationTimer);
-        }
-        rotationTimer = setInterval(() => {
-          if (!document.hidden) {
-            triggerTenMinuteRotation();
-          }
-        }, ROTATION_INTERVAL_MS);
-      }
-
-      let cardObserver = null;
-      let sentinelObserver = null;
-
-      function syncViewportVisibleIds() {
-        const nextVisible = new Set();
-        let changed = false;
-        document.querySelectorAll("[data-card-id]").forEach((el) => {
-          const id = el.getAttribute("data-card-id");
-          if (!id) return;
-          if (isCardInViewport(el)) {
-            nextVisible.add(id);
-            if (!visibleIds.has(id)) {
-              const matchedItem = currentDisplayedTopics.find((c) => c.id === id) ||
-                (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id ? currentDisplayedTodayEvent : null);
-              recordShown(matchedItem || id);
-              changed = true;
-            }
-          }
-        });
-        visibleIds = nextVisible;
-        if (changed) saveState();
-      }
-
-      function setupSentinelObserver() {
-        if (sentinelObserver) {
-          sentinelObserver.disconnect();
-        }
-        const sentinel = document.getElementById("infinite-scroll-sentinel");
-        if (!sentinel || !("IntersectionObserver" in window) || state.tab !== "feed") return;
-
-        sentinelObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting && !isExpandingStream) {
-                loadMoreStream(false);
-              }
-            });
-          },
-          { rootMargin: "260px 0px" }
-        );
-
-        sentinelObserver.observe(sentinel);
-      }
-
-      function setupVisibilityObserver() {
-        if (cardObserver) {
-          cardObserver.disconnect();
-        }
-        syncViewportVisibleIds();
-        setupSentinelObserver();
-        if (!("IntersectionObserver" in window)) return;
-
-        cardObserver = new IntersectionObserver(
-          (entries) => {
-            let changed = false;
-            entries.forEach((entry) => {
-              const id = entry.target.getAttribute("data-card-id");
-              if (!id) return;
-              if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
-                if (!visibleIds.has(id)) {
-                  visibleIds.add(id);
-                  const matchedItem = currentDisplayedTopics.find((c) => c.id === id) ||
-                    (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id ? currentDisplayedTodayEvent : null);
-                  recordShown(matchedItem || id);
-                  changed = true;
-                }
-              } else {
-                visibleIds.delete(id);
-              }
-            });
-            if (changed) saveState();
-          },
-          { threshold: [0, 0.4, 0.75] }
-        );
-
-        document.querySelectorAll("[data-card-id]").forEach((el) => {
-          cardObserver.observe(el);
+      function filteredPills() {
+        const q = state.search.trim().toLowerCase();
+        return state.pills.filter((p) => {
+          const catOk = state.category === "Tutte" || p.category === state.category;
+          if (!catOk) return false;
+          if (!q) return true;
+          return `${p.title} ${p.summary} ${p.category}`.toLowerCase().includes(q);
         });
       }
 
-      function renderExpandableFact(id, kickerIcon, kickerLabel, shortText, extendedText) {
-        const hasExtended = Boolean(extendedText);
-        const isExpanded = hasExtended && state.expandedIds.includes(id);
+      function renderCard(item, isNews = false) {
+        const isSaved = state.savedIds.includes(item.id);
+        const isRead = state.readIds.includes(item.id);
+        const isExpanded = state.expandedIds.includes(item.id);
 
         return `
-          <div class="fact-box">
-            <div class="fact-kicker-row">
-              <span class="fact-kicker">${svgIcon(kickerIcon, 12)} ${escapeHtml(kickerLabel)}</span>
-              ${
-                hasExtended
-                  ? `<button
-                      type="button"
-                      class="expand-pill-btn"
-                      data-action="toggle-expand"
-                      data-id="${escapeAttr(id)}"
-                      aria-expanded="${isExpanded ? "true" : "false"}"
-                    >
-                      <span>${isExpanded ? "Riduci" : "Leggi in 30s"}</span>
-                      ${svgIcon(isExpanded ? "chevUp" : "chevDown", 12)}
-                    </button>`
-                  : ""
-              }
+          <article class="pill-card ${isRead ? "is-read" : ""}">
+            <div class="pill-top">
+              <div class="pill-meta">
+                <span class="pill-cat">${esc(item.category)}</span>
+                <span>${esc(isNews ? item.source : readTimeSec(item))}</span>
+              </div>
+              <div class="pill-actions">
+                <button type="button" class="action-chip ${isRead ? "on" : ""}" data-act="read" data-id="${esc(item.id)}">
+                  ${isRead ? "Letta" : "Segna"}
+                </button>
+                <button type="button" class="action-chip ${isSaved ? "on" : ""}" data-act="save" data-id="${esc(item.id)}">
+                  ${isSaved ? "Salvata" : "Salva"}
+                </button>
+              </div>
             </div>
-            <p class="card-body">${escapeHtml(shortText)}</p>
+            <h2 class="pill-title">${esc(item.title)}</h2>
+            <p class="pill-summary">${esc(item.summary)}</p>
             ${
-              isExpanded
-                ? `<div class="extended-box">
-                    <div class="extended-badge">Approfondimento rapido</div>
-                    <div>${escapeHtml(extendedText)}</div>
-                  </div>`
+              item.moreText && isExpanded
+                ? `<div class="pill-more">${esc(item.moreText)}</div>`
                 : ""
             }
-          </div>`;
-      }
-
-      function renderTodayCardInner(todayInfo, ev) {
-        const isSaved = state.savedIds.includes(ev.id);
-        const isRead = state.readIds.includes(ev.id);
-
-        return `
-          <article class="card ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(ev.id)}">
-            <div class="card-top">
-              <div class="tag-row">
-                <span class="tag warm">${svgIcon("calendar", 12)} ${ev.year}</span>
-                <span class="tag">${ev.yearsAgo} anni fa</span>
-                ${isRead ? `<span class="tag read">${svgIcon("check", 12)} Già letta</span>` : ""}
-              </div>
-              <div class="card-actions-inline">
-                <button
-                  type="button"
-                  class="mini-btn ${isRead ? "done" : ""}"
-                  data-action="toggle-read"
-                  data-id="${escapeAttr(ev.id)}"
-                  aria-label="Segna evento come già letto"
-                >
-                  ${svgIcon("check", 14)}
-                  <span>${isRead ? "Letta" : "Letta?"}</span>
-                </button>
-                <button
-                  type="button"
-                  class="mini-btn ${isSaved ? "active" : ""}"
-                  data-action="toggle-save"
-                  data-id="${escapeAttr(ev.id)}"
-                  aria-label="Salva evento"
-                >
-                  ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
-                </button>
-              </div>
-            </div>
-            <h3 class="card-title">${escapeHtml(ev.title)}</h3>
-            <div class="micro-steps">
-              ${renderExpandableFact(ev.id, "calendar", "Sintesi rapida", ev.fact, ev.extendedFact)}
-            </div>
-            ${ev.media ? renderMedia(ev.media) : ""}
-            <div class="delta-strip">
-              <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
-              <div class="delta-line"><strong>Dopo:</strong> ${escapeHtml(ev.after)}</div>
-            </div>
-          </article>`;
-      }
-
-      function renderTodayCard(todayInfo, ev) {
-        if (!ev) {
-          return `
-            <section class="zone-block" aria-labelledby="today-heading">
-              <div class="section-head tier-today">
-                <div class="section-title-group">
-                  <span class="zone-dot today" aria-hidden="true"></span>
-                  <h2 class="section-label" id="today-heading">In questo giorno</h2>
-                </div>
-                <span class="section-meta">${todayInfo.formatted}</span>
-              </div>
-              <div class="gemini-glow-wrap">
-                <article class="card">
-                  <p class="card-body">Caricamento eventi storici del giorno dalla rete...</p>
-                </article>
-              </div>
-            </section>`;
-        }
-
-        return `
-          <section class="zone-block" aria-labelledby="today-heading">
-            <div class="section-head tier-today">
-              <div class="section-title-group">
-                <span class="zone-dot today" aria-hidden="true"></span>
-                <h2 class="section-label" id="today-heading">In questo giorno</h2>
-              </div>
-              <span class="section-meta">${todayInfo.formatted} · ${todayInfo.sourceLabel}</span>
-            </div>
-            <div class="gemini-glow-wrap">
-              ${renderTodayCardInner(todayInfo, ev)}
-            </div>
-          </section>`;
-      }
-
-      function renderNewsCardInner(newsItem) {
-        const isSaved = state.savedIds.includes(newsItem.id);
-        const isRead = state.readIds.includes(newsItem.id);
-        const dateLabel = formatNewsDateLabel(newsItem.publishedAt);
-        const keyPointText =
-          newsItem.keyPoint ||
-          `Aggiornamento su ${String(newsItem.topicLabel || "attualità").toLowerCase()} da ${newsItem.sourceName || "fonte online"}.`;
-
-        return `
-          <article class="card is-topic ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(newsItem.id)}">
-            <div class="card-top">
-              <div class="tag-row">
-                <span class="tag warm">${svgIcon("globe", 12)} ${escapeHtml(newsItem.sourceName || "Notizia")}</span>
-                <span class="tag">${escapeHtml(newsItem.topicLabel || "Mondo")}</span>
-                ${isRead ? `<span class="tag read">${svgIcon("check", 12)} Già letta</span>` : ""}
-              </div>
-              <div class="card-actions-inline">
-                <button
-                  type="button"
-                  class="mini-btn ${isRead ? "done" : ""}"
-                  data-action="toggle-read"
-                  data-id="${escapeAttr(newsItem.id)}"
-                  aria-label="Segna notizia come già letta"
-                >
-                  ${svgIcon("check", 14)}
-                  <span>${isRead ? "Letta" : "Letta?"}</span>
-                </button>
-                <button
-                  type="button"
-                  class="mini-btn ${isSaved ? "active" : ""}"
-                  data-action="toggle-save"
-                  data-id="${escapeAttr(newsItem.id)}"
-                  aria-label="Salva notizia"
-                >
-                  ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
-                </button>
-              </div>
-            </div>
-            <h3 class="card-title">${escapeHtml(newsItem.title)}</h3>
-            <div class="micro-steps">
-              ${renderExpandableFact(newsItem.id, "globe", "Sintesi notizia", newsItem.fact, newsItem.extendedFact)}
-              <div class="key-point-box">
-                <span class="key-point-head">${svgIcon("check", 12)} Punto chiave</span>
-                <span>${escapeHtml(keyPointText)}</span>
-              </div>
-            </div>
-            ${newsItem.media ? renderMedia(newsItem.media) : ""}
-            <div class="news-meta-footer">
-              <span>${escapeHtml(newsItem.sourceName || "Fonte")} · ${escapeHtml(dateLabel)}</span>
+            <div class="pill-key"><strong>Punto chiave:</strong>${esc(item.keyPoint)}</div>
+            <div class="pill-foot">
+              <span>${
+                item.moreText
+                  ? `<button type="button" class="text-link" data-act="expand" data-id="${esc(item.id)}">${isExpanded ? "Riduci" : "Approfonisci"}</button>`
+                  : "Sintesi essenziale"
+              }</span>
               ${
-                newsItem.url
-                  ? `<a class="news-ext-link" href="${escapeAttr(newsItem.url)}" target="_blank" rel="noopener noreferrer">
-                      <span>Fonte</span>
-                      ${svgIcon("link", 12)}
-                    </a>`
+                isNews && item.url
+                  ? `<a class="text-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Apri fonte</a>`
                   : ""
               }
             </div>
           </article>`;
-      }
-
-      function renderTopicCardInner(card) {
-        const isSaved = state.savedIds.includes(card.id);
-        const isRead = state.readIds.includes(card.id);
-        const relatedLabels = Array.isArray(card.relatedLabels) ? card.relatedLabels : [];
-        const keyPointText = card.keyPoint || buildKeyPoint(card.title, card.category, card.fact, 1);
-        const readTime = estimateReadSeconds(card);
-
-        return `
-          <article class="card is-topic ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(card.id)}">
-            <div class="card-top">
-              <div class="tag-row">
-                <span class="tag">${escapeHtml(card.category)}</span>
-                <span class="tag muted-pill">${escapeHtml(readTime)}</span>
-                ${isRead ? `<span class="tag read">${svgIcon("check", 12)} Già letta</span>` : ""}
-              </div>
-              <div class="card-actions-inline">
-                <button
-                  type="button"
-                  class="mini-btn ${isRead ? "done" : ""}"
-                  data-action="toggle-read"
-                  data-id="${escapeAttr(card.id)}"
-                  aria-label="Segna pillola come già letta"
-                >
-                  ${svgIcon("check", 14)}
-                  <span>${isRead ? "Letta" : "Letta?"}</span>
-                </button>
-                <button
-                  type="button"
-                  class="mini-btn ${isSaved ? "active" : ""}"
-                  data-action="toggle-save"
-                  data-id="${escapeAttr(card.id)}"
-                  aria-label="Salva pillola"
-                >
-                  ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
-                </button>
-              </div>
-            </div>
-            <h3 class="card-title">${escapeHtml(card.title)}</h3>
-            <div class="micro-steps">
-              ${renderExpandableFact(card.id, "spark", "Sintesi rapida", card.fact, card.extendedFact)}
-              <div class="key-point-box">
-                <span class="key-point-head">${svgIcon("check", 12)} Punto chiave</span>
-                <span>${escapeHtml(keyPointText)}</span>
-              </div>
-            </div>
-            ${card.media ? renderMedia(card.media) : ""}
-            <div class="why-today">
-              <span class="why-today-head">${svgIcon("compass", 13)} Perché conta oggi:</span>
-              <span>${escapeHtml(card.whyToday)}</span>
-            </div>
-            ${
-              relatedLabels.length
-                ? `<div class="related-strip">
-                    <span class="related-label">Collega:</span>
-                    ${relatedLabels
-                      .map(
-                        (rel) => `
-                          <button
-                            type="button"
-                            class="related-pill"
-                            data-action="search-related"
-                            data-query="${escapeAttr(rel)}"
-                          >
-                            ${svgIcon("link", 11)}
-                            <span>${escapeHtml(rel)}</span>
-                          </button>`
-                      )
-                      .join("")}
-                  </div>`
-                : ""
-            }
-          </article>`;
-      }
-
-      function renderTopicCard(card) {
-        return renderTopicCardInner(card);
-      }
-
-      function getSavedItems() {
-        const cachedEvents = Object.values(state.remoteTodayByKey || {}).flatMap((entry) =>
-          entry && Array.isArray(entry.events) ? entry.events : []
-        );
-
-        const allItems = [
-          ...(currentDisplayedTodayEvent ? [currentDisplayedTodayEvent] : []),
-          ...cachedEvents,
-          ...getNewsPool(),
-          ...getCardsPool()
-        ];
-
-        const uniqueMap = new Map();
-        allItems.forEach((item) => {
-          if (item && item.id && !uniqueMap.has(item.id)) {
-            uniqueMap.set(item.id, {
-              id: item.id,
-              category: item.category || "In questo giorno",
-              title: item.title,
-              fact: item.fact,
-              extendedFact: item.extendedFact || "",
-              keyPoint: item.keyPoint || `${item.before || ""} ${item.after || ""}`.trim(),
-              whyToday: item.whyToday || `Anniversario (${item.year || ""}).`,
-              relatedLabels: item.relatedLabels || [],
-              media: item.media || null
-            });
-          }
-        });
-
-        return state.savedIds
-          .map((id) => uniqueMap.get(id))
-          .filter(Boolean);
-      }
-
-      function attachImageLoadHandler(frame, img) {
-        if (!frame || !img) return;
-        let settled = false;
-
-        const markReady = () => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timerId);
-          frame.classList.remove("is-loading", "is-broken");
-          frame.classList.add("is-ready");
-        };
-
-        const markBroken = () => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timerId);
-          frame.classList.remove("is-loading", "is-ready");
-          frame.classList.add("is-broken");
-        };
-
-        const timerId = setTimeout(() => {
-          if (!img.complete || img.naturalWidth === 0) {
-            markBroken();
-          } else {
-            markReady();
-          }
-        }, IMAGE_TIMEOUT_MS);
-
-        if (img.complete) {
-          if (img.naturalWidth > 0) {
-            markReady();
-          } else {
-            markBroken();
-          }
-          return;
-        }
-
-        img.addEventListener("load", markReady, { once: true });
-        img.addEventListener("error", markBroken, { once: true });
-      }
-
-      function bindMediaFallbacks() {
-        document.querySelectorAll("[data-media-frame]").forEach((frame) => {
-          const img = frame.querySelector("[data-media-img]");
-          if (!img) return;
-          frame.classList.remove("is-ready", "is-broken");
-          frame.classList.add("is-loading");
-          attachImageLoadHandler(frame, img);
-        });
-      }
-
-      function retryImage(btn) {
-        const frame = btn ? btn.closest("[data-media-frame]") : null;
-        if (!frame) return;
-        const baseSrc = frame.getAttribute("data-src");
-        if (!baseSrc) return;
-        const img = frame.querySelector("[data-media-img]");
-        if (!img) return;
-
-        frame.classList.remove("is-ready", "is-broken");
-        frame.classList.add("is-loading");
-        const sep = baseSrc.includes("?") ? "&" : "?";
-        img.src = `${baseSrc}${sep}retry=${Date.now()}`;
-        attachImageLoadHandler(frame, img);
-      }
-
-      function renderTopicsStreamHtml(filteredTopics) {
-        const slice = filteredTopics.slice(0, visibleLimit);
-        const cardsHtml = slice.length
-          ? slice.map(renderTopicCard).join("")
-          : `<div class="empty-state">${
-              isExpandingStream
-                ? "Ricerca nuove pillole mai viste..."
-                : "Nessuna nuova pillola trovata al momento. Scorri o premi + Altre pillole per cercare altre voci."
-            }</div>`;
-
-        const footerHtml = `
-          <div class="stream-footer" id="infinite-scroll-sentinel">
-            <span>${
-              isExpandingStream
-                ? "Recupero nuove pillole mai viste..."
-                : `Mostrate ${slice.length} di ${filteredTopics.length} inedite · Scroll per continuare`
-            }</span>
-            <button type="button" class="load-more-btn" data-action="load-more-force">
-              ${isExpandingStream ? "Carico..." : "+ Altre pillole"}
-            </button>
-          </div>`;
-
-        return `${cardsHtml}${footerHtml}`;
-      }
-
-      function updateTopicsOnly() {
-        const filteredTopics = buildTopicsList();
-        currentDisplayedTopics = filteredTopics;
-
-        const stackEl = document.getElementById("topics-cards-stack");
-        const countEl = document.getElementById("topics-count-meta");
-        if (stackEl) {
-          stackEl.innerHTML = renderTopicsStreamHtml(filteredTopics);
-        }
-        if (countEl) {
-          countEl.textContent = `${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length} pillole`;
-        }
-        bindMediaFallbacks();
-        setupVisibilityObserver();
-      }
-
-      function renderNewsHtml() {
-        const newsList = getNewsPool();
-        const statusLabel = isFetchingNews
-          ? "Carico online..."
-          : `${newsList.length} notizie`;
-
-        const noticeHtml = lastNewsError
-          ? `<div class="empty-state" style="margin-bottom:12px;">${escapeHtml(lastNewsError)}</div>`
-          : "";
-
-        const emptyMsg = isFetchingNews
-          ? "Recupero notizie online in corso..."
-          : lastNewsError || "Nessuna notizia online ricevuta al momento. Premi Aggiorna per riprovare.";
-
-        const bodyHtml = newsList.length
-          ? `${noticeHtml}<div class="cards-stack">${newsList.map(renderNewsCardInner).join("")}</div>`
-          : `<div class="empty-state">${escapeHtml(emptyMsg)}</div>`;
-
-        return `
-          <section class="zone-block" aria-labelledby="news-heading">
-            <div class="section-head tier-topics">
-              <div class="section-title-group">
-                <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="news-heading">Notizie dal mondo</h2>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span class="section-meta">${statusLabel}</span>
-                <button type="button" class="load-more-btn" data-action="refresh-news">
-                  ${isFetchingNews ? "Aggiorno..." : "Aggiorna"}
-                </button>
-              </div>
-            </div>
-            ${bodyHtml}
-          </section>`;
       }
 
       function render() {
-        const todayInfo = getDateKeyAndParts();
-        const todayEv = buildTodayEventItem(todayInfo);
-        currentDisplayedTodayEvent = todayEv;
+        const today = new Date().toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+        let body = "";
 
-        const filteredTopics = buildTopicsList();
-        currentDisplayedTopics = filteredTopics;
-
-        const savedItems = getSavedItems();
-
-        if (todayEv) recordShown(todayEv);
-        filteredTopics.slice(0, 2).forEach((c) => recordShown(c));
-        saveState();
-
-        const feedHtml = `
-          ${renderTodayCard(todayInfo, todayEv)}
-          <section class="zone-block" aria-labelledby="topics-heading">
-            <div class="section-head tier-topics">
-              <div class="section-title-group">
-                <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="topics-heading">Micro-apprendimento</h2>
+        if (state.tab === "pills") {
+          const list = filteredPills();
+          const slice = list.slice(0, visibleCount);
+          body = `
+            <div class="toolbar">
+              <div class="search-box">
+                <input type="search" class="search-input" id="q-input" value="${esc(state.search)}" placeholder="Cerca una pillola..." autocomplete="off" />
+                ${state.search ? `<button type="button" class="clear-btn" data-act="clear-q" aria-label="Pulisci">×</button>` : ""}
               </div>
-              <span class="section-meta" id="topics-count-meta">${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length} pillole</span>
-            </div>
-            <div class="controls-box">
-              <div class="search-wrap" id="search-wrap-box">
-                <span class="search-icon">${svgIcon("search", 16)}</span>
-                <input
-                  type="search"
-                  class="search-input"
-                  id="search-input"
-                  value="${escapeAttr(state.search)}"
-                  placeholder="Cerca scienza, storia, geografia..."
-                  autocomplete="off"
-                />
-                ${
-                  state.search
-                    ? `<button type="button" class="clear-search" data-action="clear-search" aria-label="Pulisci ricerca">${svgIcon("close", 15)}</button>`
-                    : ""
-                }
-              </div>
-              <div class="filter-scroll" role="tablist" aria-label="Categorie">
+              <div class="cats">
                 ${CATEGORIES.map(
-                  (cat) => `
-                    <button
-                      type="button"
-                      class="chip ${state.category === cat ? "active" : ""}"
-                      data-action="set-category"
-                      data-category="${escapeAttr(cat)}"
-                    >
-                      <span>${escapeHtml(cat)}</span>
-                    </button>`
+                  (c) => `<button type="button" class="cat-btn ${state.category === c ? "active" : ""}" data-act="cat" data-cat="${esc(c)}">${esc(c)}</button>`
                 ).join("")}
               </div>
             </div>
-            <div class="cards-stack" id="topics-cards-stack">
-              ${renderTopicsStreamHtml(filteredTopics)}
-            </div>
-          </section>`;
-
-        const savedHtml = `
-          <section class="zone-block" aria-labelledby="saved-heading">
-            <div class="section-head tier-topics">
-              <div class="section-title-group">
-                <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="saved-heading">Salvati in locale</h2>
-              </div>
-              <span class="section-meta">${savedItems.length} elementi</span>
-            </div>
-            <div class="cards-stack">
+            <div class="pill-list">
               ${
-                savedItems.length
-                  ? savedItems.map(renderTopicCard).join("")
-                  : `<div class="empty-state">Non hai ancora salvato nessuna pillola. Tocca l'icona segnalibro su una scheda per ritrovarla qui.</div>`
+                slice.length
+                  ? slice.map((p) => renderCard(p, false)).join("")
+                  : `<div class="empty-box">${loadingPills ? "Caricamento pillole..." : "Nessuna pillola trovata. Prova a caricarne altre."}</div>`
               }
             </div>
-          </section>`;
-
-        let mainContentHtml = feedHtml;
-        if (state.tab === "saved") {
-          mainContentHtml = savedHtml;
+            <div class="footer-bar">
+              <span>${slice.length} di ${list.length} pillole</span>
+              <button type="button" class="primary-btn" data-act="more">${loadingPills ? "Carico..." : "Altre pillole"}</button>
+            </div>`;
         } else if (state.tab === "news") {
-          mainContentHtml = renderNewsHtml();
+          body = `
+            <div class="footer-bar" style="margin-top:0;margin-bottom:14px;">
+              <span>${state.news.length} notizie online</span>
+              <button type="button" class="primary-btn" data-act="refresh-news">${loadingNews ? "Aggiorno..." : "Aggiorna"}</button>
+            </div>
+            <div class="pill-list">
+              ${
+                state.news.length
+                  ? state.news.map((n) => renderCard(n, true)).join("")
+                  : `<div class="empty-box">${loadingNews ? "Caricamento notizie..." : esc(newsError || "Nessuna notizia.")}</div>`
+              }
+            </div>`;
+        } else {
+          const allMap = new Map([...state.pills, ...state.news].map((x) => [x.id, x]));
+          const saved = state.savedIds.map((id) => allMap.get(id)).filter(Boolean);
+          body = `
+            <div class="pill-list">
+              ${
+                saved.length
+                  ? saved.map((s) => renderCard(s, Boolean(s.url))).join("")
+                  : `<div class="empty-box">Nessuna scheda salvata.</div>`
+              }
+            </div>`;
         }
 
-        document.getElementById("app").innerHTML = `
-          <header class="topbar">
-            <div class="brand">
-              <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
-              <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v4.12</span>
+        document.getElementById("root").innerHTML = `
+          <header class="header">
+            <div class="title-wrap">
+              <h1 class="wordmark">ALMANAC</h1>
+              <span class="ver">v4.13</span>
             </div>
-            <div class="topbar-right">
-              <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
-            </div>
+            <span class="date-label">${esc(today)}</span>
           </header>
-
-          <main>
-            ${mainContentHtml}
-          </main>
-
-          <nav class="bottom-nav" aria-label="Navigazione principale">
-            <div class="bottom-nav-inner">
-              <button
-                type="button"
-                class="nav-btn ${state.tab === "feed" ? "active" : ""}"
-                data-action="set-tab"
-                data-tab="feed"
-              >
-                ${svgIcon("spark", 15)}
-                <span>Pillole</span>
-              </button>
-              <button
-                type="button"
-                class="nav-btn ${state.tab === "news" ? "active" : ""}"
-                data-action="set-tab"
-                data-tab="news"
-              >
-                ${svgIcon("globe", 15)}
-                <span>Notizie</span>
-              </button>
-              <button
-                type="button"
-                class="nav-btn ${state.tab === "saved" ? "active" : ""}"
-                data-action="set-tab"
-                data-tab="saved"
-              >
-                ${svgIcon("bookmark", 15)}
-                <span>Salvati</span>
-                <span class="nav-count">${savedItems.length}</span>
-              </button>
+          <main>${body}</main>
+          <nav class="dock" aria-label="Sezioni">
+            <div class="dock-inner">
+              <button type="button" class="dock-btn ${state.tab === "pills" ? "active" : ""}" data-act="tab" data-tab="pills">Pillole</button>
+              <button type="button" class="dock-btn ${state.tab === "news" ? "active" : ""}" data-act="tab" data-tab="news">Notizie</button>
+              <button type="button" class="dock-btn ${state.tab === "saved" ? "active" : ""}" data-act="tab" data-tab="saved">Salvati (${state.savedIds.length})</button>
             </div>
-          </nav>
-        `;
+          </nav>`;
 
-        bindMediaFallbacks();
-        setupVisibilityObserver();
-
-        const searchEl = document.getElementById("search-input");
-        if (searchEl) {
-          searchEl.addEventListener("input", (e) => {
+        const qEl = document.getElementById("q-input");
+        if (qEl) {
+          qEl.addEventListener("input", (e) => {
             state.search = e.target.value;
-            visibleLimit = PAGE_STEP;
+            visibleCount = PAGE_SIZE;
             saveState();
-            syncClearSearchButton();
-            updateTopicsOnly();
+            render();
+            const nextInput = document.getElementById("q-input");
+            if (nextInput) {
+              nextInput.focus();
+              nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+            }
           });
-        }
-      }
-
-      function syncClearSearchButton() {
-        const wrap = document.getElementById("search-wrap-box");
-        if (!wrap) return;
-        const existingBtn = wrap.querySelector('[data-action="clear-search"]');
-        if (state.search && !existingBtn) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "clear-search";
-          btn.setAttribute("data-action", "clear-search");
-          btn.setAttribute("aria-label", "Pulisci ricerca");
-          btn.innerHTML = svgIcon("close", 15);
-          wrap.appendChild(btn);
-        } else if (!state.search && existingBtn) {
-          existingBtn.remove();
         }
       }
 
       document.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-action]");
+        const btn = e.target.closest("[data-act]");
         if (!btn) return;
-        const action = btn.getAttribute("data-action");
-        if (action === "toggle-save") {
-          toggleSaved(btn.getAttribute("data-id"));
-        } else if (action === "toggle-read") {
-          toggleRead(btn.getAttribute("data-id"));
-        } else if (action === "toggle-expand") {
-          toggleExpanded(btn.getAttribute("data-id"));
-        } else if (action === "retry-img") {
-          retryImage(btn);
-        } else if (action === "load-more-force") {
-          loadMoreStream(true);
-        } else if (action === "refresh-news") {
-          fetchWorldNews();
-        } else if (action === "search-related") {
-          const query = btn.getAttribute("data-query") || "";
-          state.tab = "feed";
-          state.category = "Tutte";
-          state.search = query;
-          visibleLimit = PAGE_STEP;
+        const act = btn.getAttribute("data-act");
+        const id = btn.getAttribute("data-id");
+
+        if (act === "tab") {
+          state.tab = btn.getAttribute("data-tab") || "pills";
+          saveState();
+          window.scrollTo({ top: 0 });
+          render();
+          if (state.tab === "news" && !state.news.length) fetchNews();
+        } else if (act === "cat") {
+          state.category = btn.getAttribute("data-cat") || "Tutte";
+          visibleCount = PAGE_SIZE;
           saveState();
           render();
-          const topicsHeading = document.getElementById("topics-heading");
-          if (topicsHeading) {
-            topicsHeading.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        } else if (action === "set-category") {
-          state.category = btn.getAttribute("data-category");
-          visibleLimit = PAGE_STEP;
-          saveState();
-          updateTopicsOnly();
-          document.querySelectorAll(".chip").forEach((chip) => {
-            chip.classList.toggle("active", chip.getAttribute("data-category") === state.category);
-          });
-          if (buildTopicsList().length < PAGE_STEP + 2) {
-            loadMoreStream(true);
-          }
-        } else if (action === "clear-search") {
+        } else if (act === "clear-q") {
           state.search = "";
-          visibleLimit = PAGE_STEP;
+          visibleCount = PAGE_SIZE;
           saveState();
-          const inputEl = document.getElementById("search-input");
-          if (inputEl) inputEl.value = "";
-          btn.remove();
-          updateTopicsOnly();
-        } else if (action === "set-tab") {
-          const nextTab = normalizeTab(btn.getAttribute("data-tab"));
-          state.tab = nextTab;
-          saveState();
-          window.scrollTo({ top: 0, behavior: "smooth" });
           render();
-          if (nextTab === "news") {
-            fetchWorldNews();
-          }
+        } else if (act === "more") {
+          fetchMorePills();
+        } else if (act === "refresh-news") {
+          fetchNews();
+        } else if (act === "save" && id) {
+          state.savedIds = state.savedIds.includes(id)
+            ? state.savedIds.filter((x) => x !== id)
+            : [id, ...state.savedIds];
+          saveState();
+          render();
+        } else if (act === "read" && id) {
+          state.readIds = state.readIds.includes(id)
+            ? state.readIds.filter((x) => x !== id)
+            : [...state.readIds, id];
+          saveState();
+          render();
+        } else if (act === "expand" && id) {
+          state.expandedIds = state.expandedIds.includes(id)
+            ? state.expandedIds.filter((x) => x !== id)
+            : [...state.expandedIds, id];
+          saveState();
+          render();
         }
       });
 
       render();
-      startTenMinuteCycle();
-      fetchDynamicFeedItems();
-      if (state.tab === "news") {
-        fetchWorldNews();
-      }
+      fetchInitialPills();
+      if (state.tab === "news") fetchNews();
     })();
   </script>
 </body>
