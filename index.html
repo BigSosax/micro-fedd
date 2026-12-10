@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC</title>
+  <title>ALMANAC · v0.8.1</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -43,6 +43,7 @@
       color: var(--text-primary);
       font-family: var(--font-sans);
       overscroll-behavior-y: none;
+      overflow-anchor: none;
     }
 
     body {
@@ -436,11 +437,19 @@
     }
 
     /* Swipeable Curiosity Deck + Side Genre Preview */
+    .swipe-deck-shell {
+      position: relative;
+      overflow: visible;
+      overflow-anchor: none;
+      transition: min-height 0.24s ease;
+    }
+
     .swipe-stage {
       position: relative;
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
+      overflow-anchor: none;
     }
 
     .swipe-deck-shell {
@@ -1584,7 +1593,7 @@
 
       function parseRssXmlOnline(xmlText, meta) {
         const items = [];
-        const itemMatches = String(xmlText || "").match(/<item\b[\s\S]*?<\/item>/gi) || [];
+        const itemMatches = String(xmlText || "").match(/<item [\s\S]*?<\/item>/gi) || [];
 
         for (const rawItem of itemMatches.slice(0, 10)) {
           const titleMatch = rawItem.match(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/i);
@@ -2165,8 +2174,9 @@
           </section>`;
       }
 
-      function updateSwipeCardOnly(enterDirection = null) {
+      function updateSwipeCardOnly(enterDirection = null, holdMinHeight = 0, restoreScrollY = null) {
         if (state.tab !== "feed") return;
+        const targetScrollY = typeof restoreScrollY === "number" ? restoreScrollY : window.scrollY;
         const current = rebuildCuriosityDeck(activeCuriosityCard ? activeCuriosityCard.id : null);
         activeCuriosityCard = current;
         const sectionEl = document.getElementById("curiosity-swipe-section");
@@ -2175,6 +2185,16 @@
           return;
         }
         sectionEl.innerHTML = renderSwipeCuriositySection(current, enterDirection);
+
+        const nextShell = sectionEl.querySelector(".swipe-deck-shell");
+        if (nextShell && holdMinHeight > 0) {
+          nextShell.style.minHeight = `${Math.round(holdMinHeight)}px`;
+        }
+
+        if (window.scrollY !== targetScrollY) {
+          window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" });
+        }
+
         bindMediaFallbacks();
         bindSwipeGestures();
         if (current) {
@@ -2184,6 +2204,9 @@
         if (enterDirection) {
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
+              if (window.scrollY !== targetScrollY) {
+                window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" });
+              }
               const motionEl = document.getElementById("swipe-card-motion");
               if (motionEl) {
                 motionEl.classList.remove("is-entering");
@@ -2192,10 +2215,20 @@
                   motionEl.classList.remove("is-animating-in");
                   motionEl.style.transform = "";
                   motionEl.style.opacity = "";
+                  if (nextShell) {
+                    nextShell.style.minHeight = "";
+                  }
+                  if (window.scrollY !== targetScrollY && Math.abs(window.scrollY - targetScrollY) < 260) {
+                    window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" });
+                  }
                 }, 360);
               }
             });
           });
+        } else if (nextShell && holdMinHeight > 0) {
+          setTimeout(() => {
+            nextShell.style.minHeight = "";
+          }, 260);
         }
       }
 
@@ -2219,6 +2252,10 @@
         const outRot = direction === "next" ? -5.5 : 5.5;
         const enterDir = direction === "next" ? "from-right" : "from-left";
 
+        const lockedScrollY = window.scrollY;
+        const deckShell = document.querySelector("#curiosity-swipe-section .swipe-deck-shell");
+        const prevShellHeight = deckShell ? deckShell.getBoundingClientRect().height : 0;
+
         const finishStep = () => {
           const len = orderedCuriosityDeck.length;
           if (direction === "next") {
@@ -2231,7 +2268,7 @@
             recordShown(activeCuriosityCard);
           }
           saveState();
-          updateSwipeCardOnly(enterDir);
+          updateSwipeCardOnly(enterDir, prevShellHeight, lockedScrollY);
 
           const remainingUnseen = orderedCuriosityDeck.filter((it) => !hasBeenSeenBefore(it)).length;
           if (remainingUnseen <= 3 && !isFetchingSwipeBatch) {
@@ -2583,7 +2620,7 @@
           <header class="topbar">
             <div class="brand">
               <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
-              <h1 class="brand-title">ALMANAC</h1>
+              <h1 class="brand-title">ALMANAC</h1><span class="section-meta" style="margin-left:4px;font-weight:600;color:var(--text-muted);">v0.8.1</span>
             </div>
             <div class="topbar-right">
               <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
