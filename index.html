@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ECEAE4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>ALMANAC v4.14</title>
+  <title>ALMANAC v4.15</title>
   <style>
     :root {
       --bg-canvas: #ECEAE4;
@@ -242,29 +242,65 @@
       color: var(--accent-warm);
     }
 
+    .pill-hook {
+      margin: 0 0 4px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--accent-warm);
+    }
+
     .pill-title {
       margin: 0 0 8px;
       font-family: var(--font-serif);
-      font-size: 1.12rem;
+      font-size: 1.14rem;
       font-weight: 700;
       line-height: 1.3;
       color: var(--text-ink);
     }
 
-    .pill-summary {
+    .pill-teaser {
       margin: 0;
       font-size: 0.9375rem;
-      line-height: 1.55;
+      line-height: 1.54;
       color: var(--text-ink);
     }
 
-    .pill-continuation {
-      margin-top: 10px;
-      padding-top: 10px;
+    .pill-deep {
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pill-deep-body {
+      margin: 0;
       font-size: 0.9rem;
-      line-height: 1.55;
+      line-height: 1.56;
       color: var(--text-sub);
+    }
+
+    .pill-figure {
+      margin: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--bg-canvas);
+    }
+
+    .pill-figure img {
+      display: block;
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+    }
+
+    .pill-caption {
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      color: var(--text-faint);
+      border-top: 1px solid var(--line);
     }
 
     .pill-foot {
@@ -277,6 +313,22 @@
       gap: 10px;
       font-size: 0.78rem;
       color: var(--text-faint);
+    }
+
+    .deep-btn {
+      min-height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
+      background: var(--bg-accent);
+      color: #F7F6F2;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .deep-btn.open {
+      background: var(--bg-canvas);
+      color: var(--text-ink);
+      border: 1px solid var(--line-strong);
     }
 
     .text-link {
@@ -368,29 +420,29 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_14_clean_pills";
+      const STORAGE_KEY = "almanac_v4_15_inviting_pills";
       const PAGE_SIZE = 6;
       const CATEGORIES = ["Tutte", "Scienza", "Storia", "Geografia", "Geopolitica"];
 
       const TOPIC_SEEDS = [
-        { query: "Effetto_Doppler", category: "Scienza" },
-        { query: "Entropia", category: "Scienza" },
-        { query: "Rifrazione", category: "Scienza" },
-        { query: "Crispr", category: "Scienza" },
-        { query: "Superconduttività", category: "Scienza" },
-        { query: "Principio_di_indeterminazione_di_Heisenberg", category: "Scienza" },
-        { query: "Trattato_di_Westfalia", category: "Storia" },
-        { query: "Rivoluzione_industriale", category: "Storia" },
-        { query: "Storia_della_stampa", category: "Storia" },
-        { query: "Lega_anseatica", category: "Storia" },
-        { query: "Corrente_del_Golfo", category: "Geografia" },
-        { query: "Tettonica_a_placche", category: "Geografia" },
-        { query: "Bacino_idrografico", category: "Geografia" },
-        { query: "Atollo", category: "Geografia" },
-        { query: "Stretto_di_Malacca", category: "Geopolitica" },
-        { query: "Zona_economica_esclusiva", category: "Geopolitica" },
-        { query: "Canale_di_Panama", category: "Geopolitica" },
-        { query: "Cavo_di_telecomunicazione_sottomarino", category: "Geopolitica" }
+        { query: "Effetto_Doppler", category: "Scienza", hook: "Perché il suono cambia tono quando una sorgente si muove?" },
+        { query: "Entropia", category: "Scienza", hook: "Perché il calore tende sempre a disperdersi?" },
+        { query: "Rifrazione", category: "Scienza", hook: "Perché un oggetto immerso nell'acqua sembra spezzarsi?" },
+        { query: "Crispr", category: "Scienza", hook: "Come fa una forbice molecolare a tagliare il DNA?" },
+        { query: "Superconduttività", category: "Scienza", hook: "Cosa succede quando la resistenza elettrica scende a zero?" },
+        { query: "Principio_di_indeterminazione_di_Heisenberg", category: "Scienza", hook: "Perché non puoi conoscere tutto insieme su una particella?" },
+        { query: "Trattato_di_Westfalia", category: "Storia", hook: "Da dove nasce l'idea moderna di sovranità degli Stati?" },
+        { query: "Rivoluzione_industriale", category: "Storia", hook: "Come il vapore e le macchine hanno riscritto i tempi del lavoro?" },
+        { query: "Storia_della_stampa", category: "Storia", hook: "Cosa è cambiato quando i libri hanno smesso di essere rari?" },
+        { query: "Lega_anseatica", category: "Storia", hook: "Come facevano città mercantili del Nord a proteggere i traffici?" },
+        { query: "Corrente_del_Golfo", category: "Geografia", hook: "Che ruolo ha una corrente oceanica sul clima atlantico?" },
+        { query: "Tettonica_a_placche", category: "Geografia", hook: "Come si muovono i pezzi della crosta terrestre sotto di noi?" },
+        { query: "Bacino_idrografico", category: "Geografia", hook: "Dove finisce ogni goccia di pioggia che cade su un rilievo?" },
+        { query: "Atollo", category: "Geografia", hook: "Come nasce un anello di coralli attorno a una laguna?" },
+        { query: "Stretto_di_Malacca", category: "Geopolitica", hook: "Perché un passaggio stretto tra due mari pesa così tanto?" },
+        { query: "Zona_economica_esclusiva", category: "Geopolitica", hook: "Fino a dove si estendono i diritti di uno Stato sul mare?" },
+        { query: "Canale_di_Panama", category: "Geopolitica", hook: "Quanto cambia una rotta commerciale tagliando un istmo?" },
+        { query: "Cavo_di_telecomunicazione_sottomarino", category: "Geopolitica", hook: "Su quali cavi sul fondale viaggia la rete globale?" }
       ];
 
       const SEARCH_TERMS = {
@@ -441,36 +493,45 @@
           .trim();
       }
 
-      function splitIntoSentences(text) {
+      function splitSentences(text) {
         const cleaned = cleanText(text);
         if (!cleaned) return [];
         const matches = cleaned.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g);
         return matches ? matches.map((s) => s.trim()).filter(Boolean) : [];
       }
 
-      function buildSummaryAndContinuation(rawText) {
-        const sentences = splitIntoSentences(rawText);
-        if (!sentences.length) return { summary: "", continuation: "" };
+      function makeTeaserAndDeep(rawText) {
+        const sentences = splitSentences(rawText);
+        if (!sentences.length) return { teaser: "", deepText: "" };
 
-        const firstSentence = sentences[0];
-        let summary = firstSentence;
-        let usedCount = 1;
+        const teaserRaw = sentences[0];
+        const teaser = /[.!?]$/.test(teaserRaw) ? teaserRaw : `${teaserRaw}.`;
+        const rest = sentences.slice(1).join(" ").trim();
+        return { teaser, deepText: rest };
+      }
 
-        if (firstSentence.length < 95 && sentences.length > 1 && sentences[1].length <= 135) {
-          summary = `${firstSentence} ${sentences[1]}`.trim();
-          usedCount = 2;
-        }
+      function makeHook(title, category, customHook) {
+        if (customHook) return customHook;
+        const hooks = {
+          Scienza: `Cosa succede davvero quando entra in gioco ${title}?`,
+          Storia: `Quale svolta ha reso decisivo il tema di ${title}?`,
+          Geografia: `Che ruolo ha ${title} nel modellare il territorio?`,
+          Geopolitica: `Perché ${title} pesa sugli equilibri tra Stati e rotte?`
+        };
+        return hooks[category] || `Cosa vale la pena capire su ${title}?`;
+      }
 
-        if (!/[.!?]$/.test(summary)) {
-          summary = `${summary}.`;
-        }
+      function sanitizeImg(url) {
+        if (!url || typeof url !== "string") return "";
+        const t = url.trim();
+        if (t.startsWith("http://")) return "https://" + t.slice(7);
+        return t.startsWith("https://") ? t : "";
+      }
 
-        const remainingSentences = sentences.slice(usedCount);
-        const continuation = remainingSentences.length
-          ? remainingSentences.join(" ").trim()
-          : "";
-
-        return { summary, continuation };
+      function safeUrl(u) {
+        if (!u || typeof u !== "string") return "";
+        const t = u.trim();
+        return t.startsWith("https://") || t.startsWith("http://") ? t : "";
       }
 
       function hashStr(s) {
@@ -481,17 +542,6 @@
           h = Math.imul(h, 0x01000193);
         }
         return (h >>> 0).toString(36);
-      }
-
-      function safeUrl(u) {
-        if (!u || typeof u !== "string") return "";
-        const t = u.trim();
-        return t.startsWith("https://") || t.startsWith("http://") ? t : "";
-      }
-
-      function readTimeSec(item) {
-        const words = `${item.title || ""} ${item.summary || ""}`.trim().split(/\s+/).filter(Boolean).length;
-        return `~${Math.max(12, Math.min(40, Math.round((words / 210) * 60)))}s`;
       }
 
       function loadState() {
@@ -561,21 +611,26 @@
           .replace(/"/g, "&quot;");
       }
 
-      function toPill(page, category) {
+      function toPill(page, seedObj) {
+        const category = seedObj.category;
         const title = page && page.title ? cleanText(page.title) : "";
         const rawExtract = page && page.extract ? cleanText(page.extract) : "";
         if (!title || !rawExtract || rawExtract.length < 40) return null;
 
-        const { summary, continuation } = buildSummaryAndContinuation(rawExtract);
-        if (!summary || summary.length < 25) return null;
+        const { teaser, deepText } = makeTeaserAndDeep(rawExtract);
+        if (!teaser || teaser.length < 20) return null;
 
+        const thumb = sanitizeImg(page.thumbnail && page.thumbnail.source ? page.thumbnail.source : "");
         const id = `pill-${hashStr(`${category}|${title}`)}`;
+
         return {
           id,
           category,
+          hook: makeHook(title, category, seedObj.hook || ""),
           title,
-          summary,
-          continuation
+          teaser,
+          deepText,
+          imageUrl: thumb
         };
       }
 
@@ -600,7 +655,7 @@
               });
               if (!r.ok) return null;
               const j = await r.json();
-              return toPill(j, item.category);
+              return toPill(j, item);
             })
           );
           const fresh = results.filter((x) => x.status === "fulfilled" && x.value).map((x) => x.value);
@@ -644,7 +699,7 @@
               hits.map(async (h) => {
                 const res = await fetch(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(h.title)}`);
                 if (!res.ok) return null;
-                return toPill(await res.json(), cat);
+                return toPill(await res.json(), { category: cat });
               })
             );
             summaries.forEach((s) => {
@@ -688,18 +743,18 @@
                   const url = safeUrl(it.link);
                   if (!title || !url) return null;
                   const desc = cleanText(it.description || it.content || "");
-                  const built = buildSummaryAndContinuation(desc);
-                  const summary = built.summary || `${title}.`;
-                  const continuation = desc && built.continuation ? built.continuation : "";
+                  const built = makeTeaserAndDeep(desc);
+                  const thumb = sanitizeImg(it.thumbnail || (it.enclosure && it.enclosure.link) || "");
                   return {
                     id: `news-${hashStr(`${title}|${url}`)}`,
                     category: f.topic,
                     source: f.source,
                     url,
-                    publishedAt: it.pubDate || "",
+                    hook: `${f.source} · ${f.topic}`,
                     title,
-                    summary,
-                    continuation
+                    teaser: built.teaser || `${title}.`,
+                    deepText: built.deepText || "",
+                    imageUrl: thumb
                   };
                 })
                 .filter(Boolean);
@@ -731,22 +786,27 @@
           const catOk = state.category === "Tutte" || p.category === state.category;
           if (!catOk) return false;
           if (!q) return true;
-          return `${p.title} ${p.summary} ${p.continuation || ""} ${p.category}`.toLowerCase().includes(q);
+          return `${p.hook || ""} ${p.title} ${p.teaser} ${p.deepText || ""} ${p.category}`.toLowerCase().includes(q);
         });
       }
 
       function renderCard(item, isNews = false) {
         const isSaved = state.savedIds.includes(item.id);
         const isRead = state.readIds.includes(item.id);
-        const hasContinuation = Boolean(item.continuation && item.continuation.trim());
-        const isExpanded = hasContinuation && state.expandedIds.includes(item.id);
+        const isOpen = state.expandedIds.includes(item.id);
+
+        const deepBody = item.deepText
+          ? item.deepText
+          : isNews
+            ? "Apri la fonte per leggere il dettaglio completo dell'articolo."
+            : "Questo concetto ha un peso concreto: clicca su Riduci per chiudere la scheda o salva la pillola per rileggerla.";
 
         return `
           <article class="pill-card ${isRead ? "is-read" : ""}">
             <div class="pill-top">
               <div class="pill-meta">
                 <span class="pill-cat">${esc(item.category)}</span>
-                <span>${esc(isNews ? item.source : readTimeSec(item))}</span>
+                <span>${esc(isNews ? item.source : "Micro-lettura")}</span>
               </div>
               <div class="pill-actions">
                 <button type="button" class="action-chip ${isRead ? "on" : ""}" data-act="read" data-id="${esc(item.id)}">
@@ -757,19 +817,28 @@
                 </button>
               </div>
             </div>
+            ${item.hook ? `<p class="pill-hook">${esc(item.hook)}</p>` : ""}
             <h2 class="pill-title">${esc(item.title)}</h2>
-            <p class="pill-summary">${esc(item.summary)}</p>
+            <p class="pill-teaser">${esc(item.teaser)}</p>
             ${
-              isExpanded
-                ? `<div class="pill-continuation">${esc(item.continuation)}</div>`
+              isOpen
+                ? `<div class="pill-deep">
+                    <p class="pill-deep-body">${esc(deepBody)}</p>
+                    ${
+                      item.imageUrl
+                        ? `<figure class="pill-figure">
+                            <img src="${esc(item.imageUrl)}" alt="${esc(item.title)}" loading="lazy" referrerpolicy="no-referrer" />
+                            <figcaption class="pill-caption">${esc(item.title)}</figcaption>
+                          </figure>`
+                        : ""
+                    }
+                  </div>`
                 : ""
             }
             <div class="pill-foot">
-              <span>${
-                hasContinuation
-                  ? `<button type="button" class="text-link" data-act="expand" data-id="${esc(item.id)}">${isExpanded ? "Riduci" : "Approfondisci"}</button>`
-                  : ""
-              }</span>
+              <button type="button" class="deep-btn ${isOpen ? "open" : ""}" data-act="expand" data-id="${esc(item.id)}">
+                ${isOpen ? "Riduci" : "Approfondisci"}
+              </button>
               ${
                 isNews && item.url
                   ? `<a class="text-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Apri fonte</a>`
@@ -789,7 +858,7 @@
           body = `
             <div class="toolbar">
               <div class="search-box">
-                <input type="search" class="search-input" id="q-input" value="${esc(state.search)}" placeholder="Cerca una pillola..." autocomplete="off" />
+                <input type="search" class="search-input" id="q-input" value="${esc(state.search)}" placeholder="Cerca un tema o una domanda..." autocomplete="off" />
                 ${state.search ? `<button type="button" class="clear-btn" data-act="clear-q" aria-label="Pulisci">×</button>` : ""}
               </div>
               <div class="cats">
@@ -839,7 +908,7 @@
           <header class="header">
             <div class="title-wrap">
               <h1 class="wordmark">ALMANAC</h1>
-              <span class="ver">v4.14</span>
+              <span class="ver">v4.15</span>
             </div>
             <span class="date-label">${esc(today)}</span>
           </header>
