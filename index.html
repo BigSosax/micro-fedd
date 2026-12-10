@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090B0E" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v4.11</title>
+  <title>ALMANAC v4.12</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -446,18 +447,18 @@
       margin-bottom: 4px;
     }
 
-    .key-point-box {
+    .context-box {
       margin-top: 12px;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
-      background: rgba(63, 185, 80, 0.07);
-      border: 1px solid rgba(63, 185, 80, 0.22);
+      background: rgba(88, 166, 255, 0.06);
+      border: 1px solid rgba(88, 166, 255, 0.18);
       font-size: 0.825rem;
       line-height: 1.5;
       color: var(--text-secondary);
     }
 
-    .key-point-head {
+    .context-head {
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -465,17 +466,8 @@
       font-weight: 700;
       letter-spacing: 0.07em;
       text-transform: uppercase;
-      color: var(--ok);
+      color: var(--accent);
       margin-right: 6px;
-    }
-
-    .card-sub {
-      margin: 12px 0 0;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(242, 244, 247, 0.08);
-      font-size: 0.8125rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
     }
 
     .media-box {
@@ -585,45 +577,18 @@
       white-space: nowrap;
     }
 
-    .delta-strip {
-      margin-top: 14px;
-      padding: 11px 13px;
-      border-radius: var(--radius-md);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      display: grid;
-      gap: 8px;
-    }
-
-    .delta-line {
-      font-size: 0.8125rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
-    }
-
-    .delta-line strong {
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .why-today {
+    .event-meta-strip {
       margin-top: 12px;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
-      background: rgba(88, 166, 255, 0.07);
-      border-left: 3px solid var(--accent);
-      font-size: 0.8125rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
-    }
-
-    .why-today-head {
-      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
       align-items: center;
-      gap: 5px;
-      color: var(--text-primary);
-      font-weight: 600;
-      margin-right: 4px;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
     }
 
     .related-strip {
@@ -737,6 +702,12 @@
       display: grid;
       place-items: center;
       color: var(--text-secondary);
+    }
+
+    .search-status {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding-left: 2px;
     }
 
     .filter-scroll {
@@ -908,7 +879,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_11_online_only_state";
+      const STORAGE_KEY = "almanac_v4_12_state";
       const ROTATION_INTERVAL_MS = 1000 * 60 * 10;
       const IMAGE_TIMEOUT_MS = 8000;
       const PAGE_STEP = 6;
@@ -981,33 +952,29 @@
           "Fisica quantistica", "Termodinamica", "Astrofisica", "Genetica",
           "Elettromagnetismo", "Meccanica celeste", "Biologia molecolare", "Ottica",
           "Fotonica", "Neuroscienze", "Chimica organica", "Acustica",
-          "Relatività", "Meccanica statistica", "Microbiologia", "Biochimica",
-          "Cibernetica", "Cristallografia", "Spintronica", "Cosmologia",
-          "Ecologia", "Immunologia", "Geochimica", "Sismologia"
+          "Relatività generale", "Meccanica statistica", "Microbiologia", "Biochimica",
+          "Cristallografia", "Cosmologia", "Ecologia", "Immunologia"
         ],
         Storia: [
           "Impero romano", "Rinascimento", "Guerra fredda", "Medioevo",
-          "Antico Egitto", "Illuminismo", "Colonialismo", "Impero ottomano",
-          "Riforma protestante", "Antica Grecia", "Impero bizantino", "Repubblica di Venezia",
-          "Trattati internazionali", "Storia economica", "Storia navale", "Diplomazia",
-          "Guerra dei trent'anni", "Impero persiano", "Storia della scienza", "Congresso di Vienna",
+          "Antico Egitto", "Illuminismo", "Impero ottomano", "Riforma protestante",
+          "Antica Grecia", "Impero bizantino", "Repubblica di Venezia", "Storia economica",
+          "Storia navale", "Guerra dei trent'anni", "Impero persiano", "Congresso di Vienna",
           "Dinastia Ming", "Impero mongolo", "Storia dell'arte", "Storia moderna"
         ],
         Geografia: [
           "Climatologia", "Geomorfologia", "Oceanografia", "Idrologia",
           "Desertificazione", "Catena montuosa", "Arcipelago", "Delta fluviale",
-          "Ghiacciaio", "Vulcanologia", "Bioma", "Moncone continentale",
-          "Corrente marina", "Stretto", "Penisola", "Bacino sedimentario",
-          "Fiordo", "Altopiano", "Steppe", "Barriera corallina",
-          "Estuario", "Canyon", "Bacino endoreico", "Geografia fisica"
+          "Ghiacciaio", "Vulcanologia", "Bioma", "Corrente marina",
+          "Stretto", "Penisola", "Bacino sedimentario", "Fiordo",
+          "Altopiano", "Barriera corallina", "Estuario", "Canyon"
         ],
         Geopolitica: [
-          "Geopolitica", "Relazioni internazionali", "Sicurezza energetica", "Rotte commerciali",
-          "Geoeconomia", "Confine marittimo", "Sovranità", "Alleanza militare",
-          "Catena di approvvigionamento", "Materie prime critiche", "Diritto internazionale", "Potenza marittima",
-          "Sanzioni economiche", "Corridoio logistico", "Artico geopolitica", "Indo-Pacifico",
-          "Equilibrio di potenza", "Strategia marittima", "Geopolitica delle risorse", "Mar Nero geopolitica",
-          "Geopolitica dello spazio", "Crisi diplomatica", "Organizzazione internazionale", "Area d'influenza"
+          "Relazioni internazionali", "Sicurezza energetica", "Rotte commerciali", "Geoeconomia",
+          "Zona economica esclusiva", "Sovranità", "Alleanza militare", "Catena di approvvigionamento",
+          "Materie prime critiche", "Diritto internazionale", "Potenza marittima", "Sanzioni economiche",
+          "Corridoio logistico", "Artico", "Indo-Pacifico", "Stretto di Malacca",
+          "Stretto di Hormuz", "Canale di Panama", "Organizzazione internazionale", "Geopolitica"
         ]
       };
 
@@ -1023,7 +990,6 @@
           search: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
           close: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
           spark: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9L12 3z"/></svg>`,
-          compass: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
           globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
           chevDown: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
           chevUp: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
@@ -1090,9 +1056,15 @@
       }
 
       function formatExtendedExcerpt(rawText, shortText) {
-        const full = formatCompleteExcerpt(rawText, 620);
-        if (!full || full.length <= (shortText || "").length + 25) return "";
-        return full;
+        const full = formatCompleteExcerpt(rawText, 640);
+        if (!full) return "";
+        const normalizedShort = String(shortText || "").trim();
+        if (full === normalizedShort) return "";
+        if (full.startsWith(normalizedShort)) {
+          const remainder = full.slice(normalizedShort.length).trim();
+          return remainder.length >= 25 ? remainder : "";
+        }
+        return full.length > normalizedShort.length + 25 ? full : "";
       }
 
       function sanitizeImageUrl(rawUrl) {
@@ -1109,9 +1081,8 @@
         if (!rawUrl || typeof rawUrl !== "string") return null;
         const trimmed = rawUrl.trim();
         if (!trimmed) return null;
-        if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
-          return trimmed;
-        }
+        if (trimmed.startsWith("https://")) return trimmed;
+        if (trimmed.startsWith("http://")) return "https://" + trimmed.slice(7);
         return null;
       }
 
@@ -1216,9 +1187,11 @@
 
       let state = loadState();
       let rotationTimer = null;
+      let searchDebounceTimer = null;
       let visibleIds = new Set();
       let isFetching = false;
       let isFetchingNews = false;
+      let isSearchingRemote = false;
       let lastNewsError = "";
       let isExpandingStream = false;
       let visibleLimit = PAGE_STEP;
@@ -1232,6 +1205,7 @@
       let pinnedTodayId = null;
       let currentDisplayedTodayEvent = null;
       let currentDisplayedTopics = [];
+      let currentDisplayedNews = [];
 
       function buildCompactPayload(cardLimitPerCat, fpLimit) {
         const trimmedCards = (() => {
@@ -1407,95 +1381,63 @@
         return result;
       }
 
-      function buildKeyPoint(title, category, extract, seedOffset = 0) {
-        const pointsByCat = {
-          Scienza: [
-            `"${title}" descrive una relazione causale misurabile: isolando la variabile dominante si capisce subito il comportamento del sistema.`,
-            `Nel caso di "${title}", la regola pratica sta nel collegare il fenomeno osservato alla scala e alle condizioni in cui avviene.`,
-            `Il punto fermo di "${title}" è che non è un'eccezione isolata, ma un principio ripetibile e verificabile.`
-          ],
-          Storia: [
-            `Su "${title}" il punto chiave è capire quale vincolo o interesse concreto ha spinto gli attori dell'epoca a cambiare assetto.`,
-            `Leggendo "${title}" emerge come una singola svolta abbia ridefinito regole, gerarchie o pratiche nel medio-lungo periodo.`,
-            `Il nucleo di "${title}" sta nel passaggio tra una fase precedente ormai instabile e un nuovo ordine operativo.`
-          ],
-          Geografia: [
-            `Con "${title}" la chiave di lettura è il legame diretto tra forma fisica del luogo, clima e accessibilità.`,
-            `In "${title}" conta la posizione relativa rispetto a corridoi, acque o rilievi più che la sola distanza chilometrica.`,
-            `Il punto essenziale di "${title}" è come le caratteristiche naturali condizionino insediamenti e flussi.`
-          ],
-          Geopolitica: [
-            `Su "${title}" il punto chiave è individuare chi controlla il passaggio, la risorsa o l'infrastruttura e quale costo comporta il blocco.`,
-            `In "${title}" le mosse strategiche dipendono dall'equilibrio tra autonomia interna, dipendenza esterna e costi di sostituzione.`,
-            `Il nucleo di "${title}" è il rapporto tra geografia fisica, potere statale e tenuta delle reti globali.`
-          ]
-        };
+      function buildTopicContextNote(title, category, description, extract) {
+        const descClean = stripHtmlTags(description || "").trim();
+        if (descClean && descClean.length >= 12 && descClean.toLowerCase() !== String(title || "").toLowerCase()) {
+          return normalizeSentence(descClean);
+        }
 
-        const pool = pointsByCat[category] || [
-          `Il punto chiave di "${title}" è cogliere l'idea centrale in una sola regola chiara.`
-        ];
-        const idx = ((state.sessionSeed + seedOffset + (extract ? extract.length : 0)) % pool.length + pool.length) % pool.length;
-        return pool[idx];
+        const sourceText = `${extract || ""} ${title || ""}`.toLowerCase();
+        if (category === "Geopolitica") {
+          if (/stretto|canale|rotta|marittim|porto|zona economica/.test(sourceText)) {
+            return "Voce legata a rotte, corridoi o giurisdizioni marittime e commerciali.";
+          }
+          return "Voce relativa a assetti istituzionali, confini o rapporti tra Stati.";
+        }
+        if (category === "Geografia") {
+          if (/corrente|oceano|mare|ghiacciaio|fiume|bacino|atollo|isola|stretto/.test(sourceText)) {
+            return "Elemento idrografico o costiero legato a circolazione, clima o morfologia.";
+          }
+          return "Elemento fisico o territoriale legato a rilievo, clima o distribuzione spaziale.";
+        }
+        if (category === "Storia") {
+          return "Argomento storico legato a trasformazioni politiche, economiche o tecniche del passato.";
+        }
+        return "Concetto o fenomeno legato a leggi, metodi o osservazioni delle scienze naturali.";
       }
 
-      function buildDynamicWhyToday(title, category, extract, seedOffset = 0) {
-        const templatesByCat = {
-          Scienza: [
-            `Aiuta a leggere fenomeni fisici o biologici che ricorrono nella tecnologia e nella ricerca quotidiana.`,
-            `Torna utile per distinguere causa ed effetto in sistemi complessi e misurazioni reali.`,
-            `Offre una chiave pratica per interpretare innovazioni scientifiche e vincoli naturali.`
-          ],
-          Storia: [
-            `Chiarisce come scelte istituzionali, tecniche o sociali abbiano definito regole ancora attive.`,
-            `Permette di leggere le trasformazioni di lungo periodo senza fermarsi agli eventi isolati.`,
-            `Aiuta a collocare nel tempo i cambiamenti che oggi diamo per scontati.`
-          ],
-          Geografia: [
-            `Aiuta a collegare conformazione del territorio, clima e distribuzione delle risorse.`,
-            `Incide su mobilità, uso del suolo e vulnerabilità ambientali su scala locale e regionale.`,
-            `Chiarisce perché luoghi vicini possano avere condizioni fisiche molto diverse.`
-          ],
-          Geopolitica: [
-            `Aiuta a comprendere come rotte, confini e risorse influenzino equilibri e catene di approvvigionamento.`,
-            `Si riflette su scambi commerciali, sicurezza energetica e cooperazione internazionale.`,
-            `Chiarisce quali leve strategiche pesano davvero nelle decisioni tra Stati e reti globali.`
-          ]
-        };
+      function matchesCategoryRelevance(category, title, extract, description) {
+        const text = `${title || ""} ${description || ""} ${extract || ""}`.toLowerCase();
+        if (!text.trim()) return false;
+        if (/\b(disambigua|lista di|episodio di|stagione di)\b/.test(text)) return false;
 
-        const pool = templatesByCat[category] || [
-          `Offre un riferimento concreto per analizzare il tema con maggiore precisione.`
-        ];
-        const idx = ((state.sessionSeed + seedOffset + (extract ? extract.length : 0)) % pool.length + pool.length) % pool.length;
-        return pool[idx];
-      }
-
-      function buildDynamicBeforeAfter(year, title, factText, dayNum, monthNum, seedOffset = 0) {
-        const yearsAgo = Math.max(1, new Date().getFullYear() - year);
-        const beforeVariants = [
-          `Prima del ${year}, il quadro legato a "${title}" non aveva ancora preso forma in questo modo.`,
-          `Fino al ${year}, quel passaggio non aveva ancora inciso sull'assetto successivo del contesto.`,
-          `Prima del ${year}, l'equilibrio attorno a questo episodio seguiva dinamiche differenti.`
-        ];
-        const afterVariants = [
-          `Dal ${year} (${yearsAgo} anni fa) l'evento resta un punto di riferimento nella cronologia del ${dayNum}/${monthNum}.`,
-          `Dopo il ${year}, quanto accaduto ha lasciato un segno duraturo nella memoria legata al ${dayNum}/${monthNum}.`,
-          `A partire dal ${year} (${yearsAgo} anni fa), l'episodio entra tra i fatti notevoli associati a questa data.`
-        ];
-
-        const baseNum = state.sessionSeed + seedOffset + year + (factText ? factText.length : 0);
-        const bIdx = ((baseNum % beforeVariants.length) + beforeVariants.length) % beforeVariants.length;
-        const aIdx = (((baseNum + 1) % afterVariants.length) + afterVariants.length) % afterVariants.length;
-
-        return {
-          before: beforeVariants[bIdx],
-          after: afterVariants[aIdx]
-        };
+        if (category === "Geopolitica") {
+          return /(geopolit|stato|sovranit|trattato|diplomaz|sanzion|alleanza|confine|marittim|stretto|canale|rotta|energet|commiss|nazioni unite|ue|nato|geoeconom)/.test(
+            text
+          );
+        }
+        if (category === "Geografia") {
+          return /(geograf|territor|clima|oceano|mare|fiume|lago|ghiacciaio|montagn|catena|isola|arcipelago|atollo|corrente|bacino|vulcan|sismic|desert|bioma|latitudin|longitud)/.test(
+            text
+          );
+        }
+        if (category === "Storia") {
+          return /(storic|secolo|impero|regno|dinastia|rivoluzion|guerra|trattato|antich|medioev|rinasciment|illuminism|colon|repubblic|pace|battaglia|epoca)/.test(
+            text
+          );
+        }
+        if (category === "Scienza") {
+          return /(fisic|chimic|biolog|quantistic|molecol|cellul|atom|particell|astronomi|cosmolog|termodinamic|genet|evoluzion|ottic|elettromagnet|matematic|esperiment|fenomen)/.test(
+            text
+          );
+        }
+        return true;
       }
 
       function renderMedia(media) {
         const safeSrc = media ? sanitizeImageUrl(media.src) : null;
         if (!safeSrc) return "";
-        const safeSourceUrl = media.sourceUrl ? sanitizeImageUrl(media.sourceUrl) : null;
+        const safeSourceUrl = media.sourceUrl ? sanitizeHttpUrl(media.sourceUrl) : null;
 
         return `
           <div class="media-box">
@@ -1557,24 +1499,23 @@
         });
       }
 
-      function formatEventRecord(rawEvent, year, monthNum, dayNum) {
+      function formatEventRecord(rawEvent, year) {
         const evYear = typeof rawEvent.year === "number" ? rawEvent.year : year;
         const yearsAgo = Math.max(1, year - evYear);
-        const ba = buildDynamicBeforeAfter(evYear, rawEvent.title, rawEvent.fact, dayNum, monthNum, 5);
         const shortFact = formatCompleteExcerpt(rawEvent.fact, 190);
+        const extendedFact = formatExtendedExcerpt(rawEvent.rawFact || rawEvent.fact, shortFact);
         return {
           ...rawEvent,
           year: evYear,
           yearsAgo,
           fact: shortFact,
-          extendedFact: formatExtendedExcerpt(rawEvent.rawFact || rawEvent.fact, shortFact),
-          before: ba.before,
-          after: ba.after
+          extendedFact,
+          pageUrl: sanitizeHttpUrl(rawEvent.pageUrl) || "https://it.wikipedia.org"
         };
       }
 
       function buildTodayEventItem(todayInfo) {
-        const { key, year, monthNum, dayNum } = todayInfo;
+        const { key, year } = todayInfo;
         const cached = state.remoteTodayByKey[key];
         const rawList = cached && Array.isArray(cached.events) ? cached.events : [];
         if (!rawList.length) return null;
@@ -1582,14 +1523,14 @@
         if (pinnedTodayId) {
           const pinnedMatch = rawList.find((item) => item.id === pinnedTodayId);
           if (pinnedMatch) {
-            return formatEventRecord(pinnedMatch, year, monthNum, dayNum);
+            return formatEventRecord(pinnedMatch, year);
           }
         }
 
         const ordered = orderForFreshLoad(rawList, state.sessionSeed);
         const chosen = ordered[0];
         pinnedTodayId = chosen.id;
-        return formatEventRecord(chosen, year, monthNum, dayNum);
+        return formatEventRecord(chosen, year);
       }
 
       function buildTopicsList() {
@@ -1605,7 +1546,7 @@
           if (!catOk) return false;
           if (!q) return true;
           const relatedText = Array.isArray(card.relatedLabels) ? card.relatedLabels.join(" ") : "";
-          const haystack = `${card.category} ${card.title} ${card.fact} ${card.extendedFact || ""} ${card.keyPoint || ""} ${card.whyToday} ${relatedText}`.toLowerCase();
+          const haystack = `${card.category} ${card.title} ${card.fact} ${card.extendedFact || ""} ${card.contextNote || ""} ${relatedText}`.toLowerCase();
           return haystack.includes(q);
         });
 
@@ -1625,18 +1566,23 @@
         return String(slug || "").replace(/_/g, " ").trim();
       }
 
-      function mapWikiPageToCard(page, seedMeta, index) {
+      function mapWikiPageToCard(page, seedMeta, index, strictCategory = false) {
         const category = seedMeta.category;
         const title = page && page.title ? String(page.title).trim() : "";
         const extract = page && page.extract ? String(page.extract).trim() : "";
+        const description = page && page.description ? String(page.description).trim() : "";
         if (!title || !extract || extract.length < 40) return null;
+
+        if (strictCategory && !matchesCategoryRelevance(category, title, extract, description)) {
+          return null;
+        }
 
         const cleanExtract = formatCompleteExcerpt(extract, 185);
         const extendedExtract = formatExtendedExcerpt(extract, cleanExtract);
         const thumb = sanitizeImageUrl(page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null);
         const pageUrl =
           page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page
-            ? sanitizeImageUrl(page.content_urls.desktop.page)
+            ? sanitizeHttpUrl(page.content_urls.desktop.page)
             : "https://it.wikipedia.org";
         const slugId = fnv1aHash(`${category}|${title}`);
         const topicKey = `${category.toLowerCase()}-${slugId}`;
@@ -1651,8 +1597,8 @@
           title,
           fact: cleanExtract,
           extendedFact: extendedExtract,
-          keyPoint: buildKeyPoint(title, category, cleanExtract, index + 1),
-          whyToday: buildDynamicWhyToday(title, category, cleanExtract, index + 1),
+          contextNote: buildTopicContextNote(title, category, description, cleanExtract),
+          pageUrl,
           relatedLabels,
           media: thumb
             ? {
@@ -1727,8 +1673,6 @@
             title: cleanTitle,
             fact,
             extendedFact,
-            keyPoint: `Aggiornamento su ${meta.topic.toLowerCase()} riportato da ${meta.source}.`,
-            whyToday: `Aggiornamento online su ${meta.topic.toLowerCase()} da ${meta.source}.`,
             media: thumb
               ? {
                   src: thumb,
@@ -1777,8 +1721,6 @@
                   title: cleanTitle,
                   fact,
                   extendedFact,
-                  keyPoint: `Aggiornamento su ${feed.topic.toLowerCase()} riportato da ${feed.source}.`,
-                  whyToday: `Aggiornamento online su ${feed.topic.toLowerCase()} da ${feed.source}.`,
                   media: thumb
                     ? {
                         src: thumb,
@@ -1848,19 +1790,97 @@
             lastNewsError = "";
             saveState();
           } else if (getNewsPool().length === 0) {
-            lastNewsError = "Nessuna notizia ricevuta online al momento. Riprova tra poco o verifica l'accesso ai relay RSS.";
+            lastNewsError = "Impossibile recuperare notizie in questo momento. Riprova tra poco.";
           } else {
-            lastNewsError = "Nuovo controllo online senza nuovi articoli ricevuti; mostro gli ultimi elementi scaricati dalla rete.";
+            lastNewsError = "Nessun nuovo articolo disponibile; mostro gli ultimi elementi già scaricati.";
           }
         } catch (_) {
           if (getNewsPool().length === 0) {
-            lastNewsError = "Errore di rete durante il recupero delle notizie online.";
+            lastNewsError = "Errore di connessione durante il caricamento delle notizie.";
           }
         } finally {
           isFetchingNews = false;
           if (state.tab === "news") {
             render();
           }
+        }
+      }
+
+      async function fetchRemoteSearchMatches(queryText, targetCategory = "Tutte") {
+        const cleanQuery = String(queryText || "").trim();
+        if (cleanQuery.length < 2 || isSearchingRemote) return;
+        isSearchingRemote = true;
+        updateSearchStatus();
+
+        const catToAssign =
+          targetCategory && targetCategory !== "Tutte" ? targetCategory : "Scienza";
+        const strictCat = targetCategory && targetCategory !== "Tutte";
+
+        try {
+          const searchUrl = `https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+            cleanQuery
+          )}&srnamespace=0&srlimit=10&format=json&origin=*`;
+          const res = await fetch(searchUrl, {
+            headers: { Accept: "application/json" },
+            cache: "no-store"
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          const hits =
+            data && data.query && Array.isArray(data.query.search)
+              ? data.query.search
+              : [];
+
+          const knownIds = new Set(getCardsPool().map((c) => c.id));
+          const candidates = hits
+            .filter((h) => h && h.title)
+            .filter((h) => {
+              const slug = fnv1aHash(`${catToAssign}|${String(h.title).trim()}`);
+              return !knownIds.has(`wiki-card-${catToAssign.toLowerCase()}-${slug}`);
+            })
+            .slice(0, 6);
+
+          if (!candidates.length) return;
+
+          const summaries = await Promise.allSettled(
+            candidates.map(async (hit) => {
+              const sumRes = await fetch(
+                `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`,
+                {
+                  headers: { Accept: "application/json" },
+                  cache: "no-store"
+                }
+              );
+              if (!sumRes.ok) return null;
+              return sumRes.json();
+            })
+          );
+
+          const added = [];
+          summaries.forEach((entry, idx) => {
+            if (entry.status !== "fulfilled" || !entry.value) return;
+            const siblings = candidates
+              .filter((_, sIdx) => sIdx !== idx)
+              .slice(0, 2)
+              .map((s) => s.title.replace(/\s+/g, "_"));
+            const card = mapWikiPageToCard(
+              entry.value,
+              { category: catToAssign, related: siblings },
+              idx,
+              strictCat
+            );
+            if (card) added.push(card);
+          });
+
+          if (added.length > 0) {
+            mergeCardsIntoPool(added);
+            saveState();
+            updateTopicsOnly();
+          }
+        } catch (_) {
+        } finally {
+          isSearchingRemote = false;
+          updateSearchStatus();
         }
       }
 
@@ -1874,6 +1894,7 @@
         const knownIds = new Set(getCardsPool().map((c) => c.id));
         const knownFingerprints = new Set(state.seenFingerprints);
         const knownTitles = new Set(getCardsPool().map((c) => normalizeTitleKey(c.title)).filter(Boolean));
+        const strictCategory = Boolean(targetCategory && targetCategory !== "Tutte");
 
         for (const cat of categoriesToQuery) {
           const seeds = CATEGORY_SEARCH_SEEDS[cat] || [cat];
@@ -1916,7 +1937,7 @@
                   const tKey = normalizeTitleKey(h.title);
                   return !knownIds.has(id) && (!tKey || !knownTitles.has(tKey));
                 })
-                .slice(0, batchCount - foundForCat);
+                .slice(0, batchCount - foundForCat + 3);
 
               if (!freshHits.length) continue;
 
@@ -1935,15 +1956,20 @@
               );
 
               summaries.forEach((entry, idx) => {
+                if (foundForCat >= batchCount) return;
                 if (entry.status !== "fulfilled" || !entry.value) return;
-                const page = entry.value;
                 const siblingTitles = freshHits
                   .filter((_, sIdx) => sIdx !== idx)
                   .slice(0, 2)
                   .map((s) => s.title.replace(/\s+/g, "_"));
 
                 const meta = { category: cat, related: siblingTitles };
-                const cardItem = mapWikiPageToCard(page, meta, currentOffset + idx);
+                const cardItem = mapWikiPageToCard(
+                  entry.value,
+                  meta,
+                  currentOffset + idx,
+                  strictCategory
+                );
                 if (cardItem) {
                   const fp = normalizeFingerprint(
                     cardItem.title,
@@ -1978,6 +2004,7 @@
       async function loadMoreStream(forceFetch = false) {
         if (isExpandingStream) return;
         isExpandingStream = true;
+        updateTopicsOnly();
 
         try {
           const currentMatches = buildTopicsList();
@@ -1989,10 +2016,14 @@
           }
 
           const refreshedMatches = buildTopicsList();
-          visibleLimit = Math.min(Math.max(PAGE_STEP, visibleLimit + PAGE_STEP), Math.max(PAGE_STEP, refreshedMatches.length));
+          visibleLimit = Math.min(
+            Math.max(PAGE_STEP, visibleLimit + PAGE_STEP),
+            Math.max(PAGE_STEP, refreshedMatches.length)
+          );
           updateTopicsOnly();
         } finally {
           isExpandingStream = false;
+          updateTopicsOnly();
         }
       }
 
@@ -2024,7 +2055,7 @@
                 );
                 const pageUrl =
                   firstPage && firstPage.content_urls && firstPage.content_urls.desktop && firstPage.content_urls.desktop.page
-                    ? sanitizeImageUrl(firstPage.content_urls.desktop.page)
+                    ? sanitizeHttpUrl(firstPage.content_urls.desktop.page)
                     : "https://it.wikipedia.org";
                 const shortTitle =
                   firstPage && firstPage.titles && firstPage.titles.normalized
@@ -2039,6 +2070,7 @@
                   title: shortTitle,
                   fact: formatCompleteExcerpt(item.text, 190),
                   rawFact: combinedRaw,
+                  pageUrl,
                   media: thumb
                     ? {
                         src: thumb,
@@ -2087,7 +2119,7 @@
             pageResults.forEach((entry) => {
               if (entry.status !== "fulfilled" || !entry.value) return;
               const { page, seed, index } = entry.value;
-              const cardItem = mapWikiPageToCard(page, seed, index);
+              const cardItem = mapWikiPageToCard(page, seed, index, false);
               if (cardItem) fetchedCards.push(cardItem);
             });
 
@@ -2102,9 +2134,11 @@
         try {
           await Promise.allSettled(tasks);
           saveState();
-          updateTopicsOnly();
-          if (!currentDisplayedTodayEvent) {
-            render();
+          if (state.tab === "feed") {
+            updateTopicsOnly();
+            if (!currentDisplayedTodayEvent) {
+              render();
+            }
           }
         } finally {
           isFetching = false;
@@ -2120,7 +2154,9 @@
         if (topicMatch) {
           return { type: "topic", item: topicMatch };
         }
-        const newsMatch = getNewsPool().find((n) => n.id === id);
+        const newsMatch =
+          currentDisplayedNews.find((n) => n.id === id) ||
+          getNewsPool().find((n) => n.id === id);
         if (newsMatch) {
           return { type: "news", item: newsMatch };
         }
@@ -2146,7 +2182,7 @@
 
         let newHtml = "";
         if (found.type === "today") {
-          newHtml = renderTodayCardInner(getDateKeyAndParts(), found.item);
+          newHtml = renderTodayCardInner(found.item);
         } else if (found.type === "news") {
           newHtml = renderNewsCardInner(found.item);
         } else {
@@ -2209,11 +2245,13 @@
         }
       }
 
-      function triggerTenMinuteRotation() {
+      async function triggerTenMinuteRotation() {
         state.sessionSeed = (state.sessionSeed + 1 + randomSeed()) % 1000000;
         pinnedTodayId = null;
-        render();
-        fetchDynamicFeedItems();
+        await fetchDynamicFeedItems();
+        if (state.tab === "feed") {
+          render();
+        }
       }
 
       function startTenMinuteCycle() {
@@ -2231,6 +2269,7 @@
       let sentinelObserver = null;
 
       function syncViewportVisibleIds() {
+        if (state.tab !== "feed") return;
         const nextVisible = new Set();
         let changed = false;
         document.querySelectorAll("[data-card-id]").forEach((el) => {
@@ -2239,8 +2278,11 @@
           if (isCardInViewport(el)) {
             nextVisible.add(id);
             if (!visibleIds.has(id)) {
-              const matchedItem = currentDisplayedTopics.find((c) => c.id === id) ||
-                (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id ? currentDisplayedTodayEvent : null);
+              const matchedItem =
+                currentDisplayedTopics.find((c) => c.id === id) ||
+                (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id
+                  ? currentDisplayedTodayEvent
+                  : null);
               recordShown(matchedItem || id);
               changed = true;
             }
@@ -2275,12 +2317,14 @@
         if (cardObserver) {
           cardObserver.disconnect();
         }
+        if (state.tab !== "feed") return;
         syncViewportVisibleIds();
         setupSentinelObserver();
         if (!("IntersectionObserver" in window)) return;
 
         cardObserver = new IntersectionObserver(
           (entries) => {
+            if (state.tab !== "feed") return;
             let changed = false;
             entries.forEach((entry) => {
               const id = entry.target.getAttribute("data-card-id");
@@ -2288,8 +2332,11 @@
               if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
                 if (!visibleIds.has(id)) {
                   visibleIds.add(id);
-                  const matchedItem = currentDisplayedTopics.find((c) => c.id === id) ||
-                    (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id ? currentDisplayedTodayEvent : null);
+                  const matchedItem =
+                    currentDisplayedTopics.find((c) => c.id === id) ||
+                    (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id
+                      ? currentDisplayedTodayEvent
+                      : null);
                   recordShown(matchedItem || id);
                   changed = true;
                 }
@@ -2324,7 +2371,7 @@
                       data-id="${escapeAttr(id)}"
                       aria-expanded="${isExpanded ? "true" : "false"}"
                     >
-                      <span>${isExpanded ? "Riduci" : "Leggi in 30s"}</span>
+                      <span>${isExpanded ? "Riduci" : "Approfondisci"}</span>
                       ${svgIcon(isExpanded ? "chevUp" : "chevDown", 12)}
                     </button>`
                   : ""
@@ -2334,7 +2381,7 @@
             ${
               isExpanded
                 ? `<div class="extended-box">
-                    <div class="extended-badge">Approfondimento rapido</div>
+                    <div class="extended-badge">Testo esteso</div>
                     <div>${escapeHtml(extendedText)}</div>
                   </div>`
                 : ""
@@ -2342,9 +2389,10 @@
           </div>`;
       }
 
-      function renderTodayCardInner(todayInfo, ev) {
+      function renderTodayCardInner(ev) {
         const isSaved = state.savedIds.includes(ev.id);
         const isRead = state.readIds.includes(ev.id);
+        const safePageUrl = sanitizeHttpUrl(ev.pageUrl) || "https://it.wikipedia.org";
 
         return `
           <article class="card ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(ev.id)}">
@@ -2377,11 +2425,14 @@
               </div>
             </div>
             <h3 class="card-title">${escapeHtml(ev.title)}</h3>
-            ${renderExpandableFact(ev.id, "calendar", "Sintesi rapida", ev.fact, ev.extendedFact)}
+            ${renderExpandableFact(ev.id, "calendar", "Sintesi", ev.fact, ev.extendedFact)}
             ${ev.media ? renderMedia(ev.media) : ""}
-            <div class="delta-strip">
-              <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
-              <div class="delta-line"><strong>Dopo:</strong> ${escapeHtml(ev.after)}</div>
+            <div class="event-meta-strip">
+              <span>Anno ${ev.year} · ${ev.yearsAgo} anni fa</span>
+              <a class="news-ext-link" href="${escapeAttr(safePageUrl)}" target="_blank" rel="noopener noreferrer">
+                <span>Wikipedia</span>
+                ${svgIcon("link", 12)}
+              </a>
             </div>
           </article>`;
       }
@@ -2415,7 +2466,7 @@
               <span class="section-meta">${todayInfo.formatted} · ${todayInfo.sourceLabel}</span>
             </div>
             <div class="gemini-glow-wrap">
-              ${renderTodayCardInner(todayInfo, ev)}
+              ${renderTodayCardInner(ev)}
             </div>
           </section>`;
       }
@@ -2424,6 +2475,7 @@
         const isSaved = state.savedIds.includes(newsItem.id);
         const isRead = state.readIds.includes(newsItem.id);
         const dateLabel = formatNewsDateLabel(newsItem.publishedAt);
+        const safeUrl = sanitizeHttpUrl(newsItem.url);
 
         return `
           <article class="card is-topic ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(newsItem.id)}">
@@ -2456,13 +2508,13 @@
               </div>
             </div>
             <h3 class="card-title">${escapeHtml(newsItem.title)}</h3>
-            ${renderExpandableFact(newsItem.id, "globe", "Sintesi rapida", newsItem.fact, newsItem.extendedFact)}
+            ${renderExpandableFact(newsItem.id, "globe", "Sintesi", newsItem.fact, newsItem.extendedFact)}
             ${newsItem.media ? renderMedia(newsItem.media) : ""}
             <div class="news-meta-footer">
               <span>${escapeHtml(newsItem.sourceName || "Fonte")} · ${escapeHtml(dateLabel)}</span>
               ${
-                newsItem.url
-                  ? `<a class="news-ext-link" href="${escapeAttr(newsItem.url)}" target="_blank" rel="noopener noreferrer">
+                safeUrl
+                  ? `<a class="news-ext-link" href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer">
                       <span>Fonte</span>
                       ${svgIcon("link", 12)}
                     </a>`
@@ -2476,7 +2528,8 @@
         const isSaved = state.savedIds.includes(card.id);
         const isRead = state.readIds.includes(card.id);
         const relatedLabels = Array.isArray(card.relatedLabels) ? card.relatedLabels : [];
-        const keyPointText = card.keyPoint || buildKeyPoint(card.title, card.category, card.fact, 1);
+        const contextNote = card.contextNote || buildTopicContextNote(card.title, card.category, "", card.fact);
+        const safePageUrl = sanitizeHttpUrl(card.pageUrl);
 
         return `
           <article class="card is-topic ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(card.id)}">
@@ -2508,34 +2561,42 @@
               </div>
             </div>
             <h3 class="card-title">${escapeHtml(card.title)}</h3>
-            ${renderExpandableFact(card.id, "spark", "Sintesi rapida", card.fact, card.extendedFact)}
-            <div class="key-point-box">
-              <span class="key-point-head">${svgIcon("check", 12)} Punto chiave</span>
-              <span>${escapeHtml(keyPointText)}</span>
+            ${renderExpandableFact(card.id, "spark", "Sintesi", card.fact, card.extendedFact)}
+            <div class="context-box">
+              <span class="context-head">${svgIcon("spark", 12)} Inquadramento</span>
+              <span>${escapeHtml(contextNote)}</span>
             </div>
             ${card.media ? renderMedia(card.media) : ""}
-            <div class="why-today">
-              <span class="why-today-head">${svgIcon("compass", 13)} Perché conta oggi:</span>
-              <span>${escapeHtml(card.whyToday)}</span>
-            </div>
             ${
-              relatedLabels.length
+              relatedLabels.length || safePageUrl
                 ? `<div class="related-strip">
-                    <span class="related-label">Vedi anche:</span>
-                    ${relatedLabels
-                      .map(
-                        (rel) => `
-                          <button
-                            type="button"
-                            class="related-pill"
-                            data-action="search-related"
-                            data-query="${escapeAttr(rel)}"
-                          >
-                            ${svgIcon("link", 11)}
-                            <span>${escapeHtml(rel)}</span>
-                          </button>`
-                      )
-                      .join("")}
+                    ${
+                      relatedLabels.length
+                        ? `<span class="related-label">Correlati:</span>
+                          ${relatedLabels
+                            .map(
+                              (rel) => `
+                                <button
+                                  type="button"
+                                  class="related-pill"
+                                  data-action="search-related"
+                                  data-query="${escapeAttr(rel)}"
+                                >
+                                  ${svgIcon("link", 11)}
+                                  <span>${escapeHtml(rel)}</span>
+                                </button>`
+                            )
+                            .join("")}`
+                        : ""
+                    }
+                    ${
+                      safePageUrl
+                        ? `<a class="news-ext-link" style="margin-left:auto;" href="${escapeAttr(safePageUrl)}" target="_blank" rel="noopener noreferrer">
+                            <span>Fonte</span>
+                            ${svgIcon("link", 12)}
+                          </a>`
+                        : ""
+                    }
                   </div>`
                 : ""
             }
@@ -2567,8 +2628,8 @@
               title: item.title,
               fact: item.fact,
               extendedFact: item.extendedFact || "",
-              keyPoint: item.keyPoint || `${item.before || ""} ${item.after || ""}`.trim(),
-              whyToday: item.whyToday || `Anniversario (${item.year || ""}).`,
+              contextNote: item.contextNote || (item.year ? `Evento storico del ${item.year}.` : ""),
+              pageUrl: item.pageUrl || item.url || "",
               relatedLabels: item.relatedLabels || [],
               media: item.media || null
             });
@@ -2651,17 +2712,19 @@
         const cardsHtml = slice.length
           ? slice.map(renderTopicCard).join("")
           : `<div class="empty-state">${
-              isExpandingStream
-                ? "Ricerca nuove pillole mai viste..."
-                : "Nessuna nuova pillola trovata al momento. Scorri o premi + Altre pillole per cercare altre voci."
+              isExpandingStream || isSearchingRemote
+                ? "Ricerca nuove schede in corso..."
+                : state.search.trim()
+                ? "Nessuna scheda trovata per questa ricerca. Prova con un altro termine."
+                : "Nessuna nuova pillola disponibile al momento. Premi + Altre pillole per caricarne altre."
             }</div>`;
 
         const footerHtml = `
           <div class="stream-footer" id="infinite-scroll-sentinel">
             <span>${
               isExpandingStream
-                ? "Recupero nuove pillole mai viste..."
-                : `Mostrate ${slice.length} di ${filteredTopics.length} inedite · Scroll per continuare`
+                ? "Caricamento nuove pillole..."
+                : `Mostrate ${slice.length} di ${filteredTopics.length} disponibili`
             }</span>
             <button type="button" class="load-more-btn" data-action="load-more-force">
               ${isExpandingStream ? "Carico..." : "+ Altre pillole"}
@@ -2671,7 +2734,21 @@
         return `${cardsHtml}${footerHtml}`;
       }
 
+      function updateSearchStatus() {
+        const statusEl = document.getElementById("search-status-line");
+        if (!statusEl) return;
+        const trimmed = state.search.trim();
+        if (!trimmed) {
+          statusEl.textContent = "";
+          return;
+        }
+        statusEl.textContent = isSearchingRemote
+          ? `Ricerca su Wikipedia per "${trimmed}"...`
+          : `Filtro attivo: "${trimmed}" (include risultati trovati online)`;
+      }
+
       function updateTopicsOnly() {
+        if (state.tab !== "feed") return;
         const filteredTopics = buildTopicsList();
         currentDisplayedTopics = filteredTopics;
 
@@ -2683,12 +2760,14 @@
         if (countEl) {
           countEl.textContent = `${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length} pillole`;
         }
+        updateSearchStatus();
         bindMediaFallbacks();
         setupVisibilityObserver();
       }
 
       function renderNewsHtml() {
         const newsList = getNewsPool();
+        currentDisplayedNews = newsList;
         const statusLabel = isFetchingNews
           ? "Carico online..."
           : `${newsList.length} notizie`;
@@ -2699,7 +2778,7 @@
 
         const emptyMsg = isFetchingNews
           ? "Recupero notizie online in corso..."
-          : lastNewsError || "Nessuna notizia online ricevuta al momento. Premi Aggiorna per riprovare.";
+          : lastNewsError || "Nessuna notizia disponibile al momento. Premi Aggiorna per riprovare.";
 
         const bodyHtml = newsList.length
           ? `${noticeHtml}<div class="cards-stack">${newsList.map(renderNewsCardInner).join("")}</div>`
@@ -2733,9 +2812,11 @@
 
         const savedItems = getSavedItems();
 
-        if (todayEv) recordShown(todayEv);
-        filteredTopics.slice(0, 2).forEach((c) => recordShown(c));
-        saveState();
+        if (state.tab === "feed") {
+          if (todayEv) recordShown(todayEv);
+          filteredTopics.slice(0, 2).forEach((c) => recordShown(c));
+          saveState();
+        }
 
         const feedHtml = `
           ${renderTodayCard(todayInfo, todayEv)}
@@ -2764,6 +2845,7 @@
                     : ""
                 }
               </div>
+              <div class="search-status" id="search-status-line"></div>
               <div class="filter-scroll" role="tablist" aria-label="Categorie">
                 ${CATEGORIES.map(
                   (cat) => `
@@ -2813,7 +2895,7 @@
             <div class="brand">
               <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v4.11</span>
+              <span class="version-badge">v4.12</span>
             </div>
             <div class="topbar-right">
               <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
@@ -2858,6 +2940,7 @@
           </nav>
         `;
 
+        updateSearchStatus();
         bindMediaFallbacks();
         setupVisibilityObserver();
 
@@ -2869,6 +2952,16 @@
             saveState();
             syncClearSearchButton();
             updateTopicsOnly();
+
+            if (searchDebounceTimer) {
+              clearTimeout(searchDebounceTimer);
+            }
+            const trimmed = state.search.trim();
+            if (trimmed.length >= 2) {
+              searchDebounceTimer = setTimeout(() => {
+                fetchRemoteSearchMatches(trimmed, state.category);
+              }, 380);
+            }
           });
         }
       }
@@ -2914,6 +3007,9 @@
           visibleLimit = PAGE_STEP;
           saveState();
           render();
+          if (query.trim().length >= 2) {
+            fetchRemoteSearchMatches(query.trim(), "Tutte");
+          }
           const topicsHeading = document.getElementById("topics-heading");
           if (topicsHeading) {
             topicsHeading.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2930,6 +3026,9 @@
             loadMoreStream(true);
           }
         } else if (action === "clear-search") {
+          if (searchDebounceTimer) {
+            clearTimeout(searchDebounceTimer);
+          }
           state.search = "";
           visibleLimit = PAGE_STEP;
           saveState();
