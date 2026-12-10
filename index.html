@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ECEAE4" />
+  <meta name="theme-color" content="#0B0F17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>ALMANAC v4.15</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ALMANAC v4.16</title>
   <style>
     :root {
-      --bg-canvas: #ECEAE4;
-      --bg-surface: #F7F6F2;
-      --bg-accent: #1E242B;
-      --text-ink: #181B20;
-      --text-sub: #575E68;
-      --text-faint: #7E8691;
-      --line: rgba(24, 27, 32, 0.11);
-      --line-strong: rgba(24, 27, 32, 0.22);
-      --accent-warm: #9A4A24;
-      --accent-warm-soft: rgba(154, 74, 36, 0.11);
+      --bg: #0B0F17;
+      --surface: #121824;
+      --surface-2: #182132;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --dim: #64748B;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --font-serif: Georgia, "Times New Roman", serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
     * {
@@ -32,16 +33,16 @@
 
     html {
       font-size: 16px;
-      background: var(--bg-canvas);
-      color: var(--text-ink);
-      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
     }
 
     body {
       margin: 0;
       min-height: 100dvh;
-      background: var(--bg-canvas);
-      color: var(--text-ink);
+      background: radial-gradient(circle at top, #131C2E 0%, var(--bg) 55%);
+      color: var(--text);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
@@ -61,58 +62,62 @@
       touch-action: manipulation;
     }
 
-    .frame {
+    .app {
       max-width: 440px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding-top: calc(var(--safe-top) + 16px);
-      padding-bottom: calc(var(--safe-bottom) + 92px);
-      padding-left: 16px;
-      padding-right: 16px;
+      padding-top: calc(var(--safe-top) + 14px);
+      padding-bottom: calc(var(--safe-bottom) + 88px);
+      padding-left: 14px;
+      padding-right: 14px;
     }
 
-    .header {
+    .topbar {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--line-strong);
-      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
     }
 
-    .title-wrap {
+    .brand {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
     }
 
-    .wordmark {
+    .brand-title {
       margin: 0;
-      font-family: var(--font-serif);
-      font-size: 1.35rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
     }
 
-    .ver {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-faint);
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
-    .date-label {
-      font-size: 0.8125rem;
-      color: var(--text-sub);
+    .date-txt {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
-    .toolbar {
+    .controls {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
-    .search-box {
+    .search-wrap {
       position: relative;
       display: flex;
       align-items: center;
@@ -122,19 +127,19 @@
       width: 100%;
       min-height: 42px;
       padding: 8px 36px 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--line-strong);
-      background: var(--bg-surface);
-      color: var(--text-ink);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       outline: none;
     }
 
     .search-input:focus {
-      border-color: var(--bg-accent);
+      border-color: var(--accent);
     }
 
     .search-input::placeholder {
-      color: var(--text-faint);
+      color: var(--dim);
     }
 
     .clear-btn {
@@ -145,11 +150,10 @@
       border-radius: 999px;
       display: grid;
       place-items: center;
-      color: var(--text-sub);
-      font-size: 0.9rem;
+      color: var(--muted);
     }
 
-    .cats {
+    .chips {
       display: flex;
       gap: 6px;
       overflow-x: auto;
@@ -157,46 +161,46 @@
       scrollbar-width: none;
     }
 
-    .cats::-webkit-scrollbar {
+    .chips::-webkit-scrollbar {
       display: none;
     }
 
-    .cat-btn {
+    .chip {
       min-height: 34px;
       padding: 0 12px;
       border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--bg-surface);
-      color: var(--text-sub);
-      font-size: 0.8125rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    .cat-btn.active {
-      background: var(--bg-accent);
-      color: #F7F6F2;
-      border-color: var(--bg-accent);
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #061018;
     }
 
-    .pill-list {
+    .feed {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .pill-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
     }
 
-    .pill-card.is-read {
-      opacity: 0.65;
+    .card.is-read {
+      opacity: 0.62;
     }
 
-    .pill-top {
+    .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -204,245 +208,237 @@
       margin-bottom: 8px;
     }
 
-    .pill-meta {
+    .meta {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.75rem;
-      color: var(--text-faint);
+      gap: 7px;
+      font-size: 0.72rem;
+      color: var(--dim);
     }
 
-    .pill-cat {
+    .cat-tag {
       font-weight: 700;
-      color: var(--accent-warm);
+      color: var(--accent);
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
 
-    .pill-actions {
+    .mini-btns {
       display: flex;
-      align-items: center;
       gap: 6px;
     }
 
-    .action-chip {
+    .mini-btn {
       min-height: 28px;
       padding: 0 9px;
       border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--bg-canvas);
-      color: var(--text-sub);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
       font-size: 0.75rem;
       font-weight: 600;
     }
 
-    .action-chip.on {
-      background: var(--accent-warm-soft);
-      border-color: rgba(154, 74, 36, 0.35);
-      color: var(--accent-warm);
+    .mini-btn.on {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: var(--ok-soft);
+      color: var(--ok);
     }
 
-    .pill-hook {
+    .hook {
       margin: 0 0 4px;
-      font-size: 0.8125rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      color: var(--accent-warm);
+      color: var(--accent);
     }
 
-    .pill-title {
-      margin: 0 0 8px;
-      font-family: var(--font-serif);
-      font-size: 1.14rem;
+    .title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
       font-weight: 700;
-      line-height: 1.3;
-      color: var(--text-ink);
+      line-height: 1.32;
+      color: var(--text);
     }
 
-    .pill-teaser {
+    .teaser {
       margin: 0;
-      font-size: 0.9375rem;
-      line-height: 1.54;
-      color: var(--text-ink);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #CBD5E1;
     }
 
-    .pill-deep {
+    .deep-box {
       margin-top: 12px;
       padding-top: 12px;
-      border-top: 1px solid var(--line);
+      border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .pill-deep-body {
+    .deep-text {
       margin: 0;
-      font-size: 0.9rem;
-      line-height: 1.56;
-      color: var(--text-sub);
+      font-size: 0.88rem;
+      line-height: 1.54;
+      color: var(--muted);
     }
 
-    .pill-figure {
+    .deep-img-wrap {
       margin: 0;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
-      border: 1px solid var(--line);
-      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
     }
 
-    .pill-figure img {
+    .deep-img-wrap img {
       display: block;
       width: 100%;
       max-height: 210px;
       object-fit: cover;
     }
 
-    .pill-caption {
+    .deep-cap {
       padding: 6px 10px;
-      font-size: 0.75rem;
-      color: var(--text-faint);
-      border-top: 1px solid var(--line);
+      font-size: 0.72rem;
+      color: var(--dim);
     }
 
-    .pill-foot {
+    .card-foot {
       margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px solid rgba(24, 27, 32, 0.07);
+      border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.78rem;
-      color: var(--text-faint);
     }
 
     .deep-btn {
       min-height: 30px;
       padding: 0 11px;
-      border-radius: 8px;
-      background: var(--bg-accent);
-      color: #F7F6F2;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
       font-size: 0.78rem;
       font-weight: 600;
     }
 
     .deep-btn.open {
-      background: var(--bg-canvas);
-      color: var(--text-ink);
-      border: 1px solid var(--line-strong);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
-    .text-link {
-      font-size: 0.8rem;
+    .src-link {
+      font-size: 0.78rem;
       font-weight: 600;
-      color: var(--accent-warm);
+      color: var(--accent);
       text-decoration: none;
     }
 
-    .footer-bar {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--bg-surface);
-      border: 1px solid var(--line);
+    .bar {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.8125rem;
-      color: var(--text-sub);
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
-    .primary-btn {
+    .btn-primary {
       min-height: 34px;
       padding: 0 12px;
-      border-radius: 9px;
-      background: var(--bg-accent);
-      color: #F7F6F2;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #061018;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
     }
 
-    .empty-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 24px 16px;
+    .empty {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 14px;
       text-align: center;
-      font-size: 0.875rem;
-      color: var(--text-sub);
+      font-size: 0.88rem;
+      color: var(--muted);
     }
 
-    .dock {
+    .nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(236, 234, 228, 0.95);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--line-strong);
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
       padding-top: 8px;
       padding-bottom: calc(var(--safe-bottom) + 8px);
     }
 
-    .dock-inner {
+    .nav-inner {
       max-width: 440px;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 0 14px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
-    .dock-btn {
+    .nav-btn {
       min-height: 42px;
-      border-radius: 10px;
-      background: var(--bg-surface);
-      border: 1px solid var(--line);
-      color: var(--text-sub);
-      font-size: 0.8125rem;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
       font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
     }
 
-    .dock-btn.active {
-      background: var(--bg-accent);
-      border-color: var(--bg-accent);
-      color: #F7F6F2;
+    .nav-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #061018;
     }
   </style>
 </head>
 <body>
-  <div class="frame" id="root"></div>
+  <div class="app" id="root"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_15_inviting_pills";
+      const STORAGE_KEY = "almanac_v4_16_dark_core";
       const PAGE_SIZE = 6;
       const CATEGORIES = ["Tutte", "Scienza", "Storia", "Geografia", "Geopolitica"];
 
       const TOPIC_SEEDS = [
-        { query: "Effetto_Doppler", category: "Scienza", hook: "Perché il suono cambia tono quando una sorgente si muove?" },
-        { query: "Entropia", category: "Scienza", hook: "Perché il calore tende sempre a disperdersi?" },
-        { query: "Rifrazione", category: "Scienza", hook: "Perché un oggetto immerso nell'acqua sembra spezzarsi?" },
-        { query: "Crispr", category: "Scienza", hook: "Come fa una forbice molecolare a tagliare il DNA?" },
-        { query: "Superconduttività", category: "Scienza", hook: "Cosa succede quando la resistenza elettrica scende a zero?" },
-        { query: "Principio_di_indeterminazione_di_Heisenberg", category: "Scienza", hook: "Perché non puoi conoscere tutto insieme su una particella?" },
-        { query: "Trattato_di_Westfalia", category: "Storia", hook: "Da dove nasce l'idea moderna di sovranità degli Stati?" },
-        { query: "Rivoluzione_industriale", category: "Storia", hook: "Come il vapore e le macchine hanno riscritto i tempi del lavoro?" },
-        { query: "Storia_della_stampa", category: "Storia", hook: "Cosa è cambiato quando i libri hanno smesso di essere rari?" },
-        { query: "Lega_anseatica", category: "Storia", hook: "Come facevano città mercantili del Nord a proteggere i traffici?" },
-        { query: "Corrente_del_Golfo", category: "Geografia", hook: "Che ruolo ha una corrente oceanica sul clima atlantico?" },
-        { query: "Tettonica_a_placche", category: "Geografia", hook: "Come si muovono i pezzi della crosta terrestre sotto di noi?" },
-        { query: "Bacino_idrografico", category: "Geografia", hook: "Dove finisce ogni goccia di pioggia che cade su un rilievo?" },
-        { query: "Atollo", category: "Geografia", hook: "Come nasce un anello di coralli attorno a una laguna?" },
-        { query: "Stretto_di_Malacca", category: "Geopolitica", hook: "Perché un passaggio stretto tra due mari pesa così tanto?" },
-        { query: "Zona_economica_esclusiva", category: "Geopolitica", hook: "Fino a dove si estendono i diritti di uno Stato sul mare?" },
-        { query: "Canale_di_Panama", category: "Geopolitica", hook: "Quanto cambia una rotta commerciale tagliando un istmo?" },
-        { query: "Cavo_di_telecomunicazione_sottomarino", category: "Geopolitica", hook: "Su quali cavi sul fondale viaggia la rete globale?" }
+        { query: "Effetto_Doppler", category: "Scienza", hook: "Perché il tono cambia quando qualcosa passa veloce?" },
+        { query: "Entropia", category: "Scienza", hook: "Perché il calore si sparpaglia e non torna indietro da solo?" },
+        { query: "Rifrazione", category: "Scienza", hook: "Cosa fa piegare la luce quando cambia mezzo?" },
+        { query: "Crispr", category: "Scienza", hook: "Come si interviene su un punto preciso del DNA?" },
+        { query: "Superconduttività", category: "Scienza", hook: "Cosa succede quando la corrente non incontra resistenza?" },
+        { query: "Principio_di_indeterminazione_di_Heisenberg", category: "Scienza", hook: "Qual è il limite fisico quando osservi una particella?" },
+        { query: "Trattato_di_Westfalia", category: "Storia", hook: "Come ha preso forma l'idea moderna di confine e sovranità?" },
+        { query: "Rivoluzione_industriale", category: "Storia", hook: "Cosa ha cambiato davvero quando le fabbriche hanno preso piede?" },
+        { query: "Storia_della_stampa", category: "Storia", hook: "Che effetto ha avuto poter stampare copie in serie?" },
+        { query: "Lega_anseatica", category: "Storia", hook: "Come tenevano insieme i commerci sul mare del Nord?" },
+        { query: "Corrente_del_Golfo", category: "Geografia", hook: "Quanto sposta il calore una grande corrente oceanica?" },
+        { query: "Tettonica_a_placche", category: "Geografia", hook: "Come si muovono i blocchi della crosta terrestre?" },
+        { query: "Bacino_idrografico", category: "Geografia", hook: "Da dove nasce il percorso dell'acqua fino al mare?" },
+        { query: "Atollo", category: "Geografia", hook: "Come si forma un anello corallino in mezzo all'oceano?" },
+        { query: "Stretto_di_Malacca", category: "Geopolitica", hook: "Perché un passaggio marittimo così stretto è strategico?" },
+        { query: "Zona_economica_esclusiva", category: "Geopolitica", hook: "Fino a dove arrivano i diritti economici sul mare?" },
+        { query: "Canale_di_Panama", category: "Geopolitica", hook: "Cosa cambia per il trasporto merci tagliando un istmo?" },
+        { query: "Cavo_di_telecomunicazione_sottomarino", category: "Geopolitica", hook: "Dove passa gran parte del traffico dati mondiale?" }
       ];
 
       const SEARCH_TERMS = {
@@ -503,22 +499,21 @@
       function makeTeaserAndDeep(rawText) {
         const sentences = splitSentences(rawText);
         if (!sentences.length) return { teaser: "", deepText: "" };
-
-        const teaserRaw = sentences[0];
-        const teaser = /[.!?]$/.test(teaserRaw) ? teaserRaw : `${teaserRaw}.`;
-        const rest = sentences.slice(1).join(" ").trim();
-        return { teaser, deepText: rest };
+        const first = sentences[0];
+        const teaser = /[.!?]$/.test(first) ? first : `${first}.`;
+        const deepText = sentences.slice(1).join(" ").trim();
+        return { teaser, deepText };
       }
 
       function makeHook(title, category, customHook) {
         if (customHook) return customHook;
-        const hooks = {
+        const map = {
           Scienza: `Cosa succede davvero quando entra in gioco ${title}?`,
           Storia: `Quale svolta ha reso decisivo il tema di ${title}?`,
-          Geografia: `Che ruolo ha ${title} nel modellare il territorio?`,
-          Geopolitica: `Perché ${title} pesa sugli equilibri tra Stati e rotte?`
+          Geografia: `Che ruolo ha ${title} sul territorio?`,
+          Geopolitica: `Perché ${title} pesa sugli equilibri tra Stati?`
         };
-        return hooks[category] || `Cosa vale la pena capire su ${title}?`;
+        return map[category] || `Cosa vale la pena capire su ${title}?`;
       }
 
       function sanitizeImg(url) {
@@ -798,50 +793,50 @@
         const deepBody = item.deepText
           ? item.deepText
           : isNews
-            ? "Apri la fonte per leggere il dettaglio completo dell'articolo."
-            : "Questo concetto ha un peso concreto: clicca su Riduci per chiudere la scheda o salva la pillola per rileggerla.";
+            ? "Apri la fonte per leggere l'articolo completo."
+            : "Clicca su Riduci per chiudere l'approfondimento oppure salva la scheda per rileggerla.";
 
         return `
-          <article class="pill-card ${isRead ? "is-read" : ""}">
-            <div class="pill-top">
-              <div class="pill-meta">
-                <span class="pill-cat">${esc(item.category)}</span>
-                <span>${esc(isNews ? item.source : "Micro-lettura")}</span>
+          <article class="card ${isRead ? "is-read" : ""}">
+            <div class="card-top">
+              <div class="meta">
+                <span class="cat-tag">${esc(item.category)}</span>
+                <span>${esc(isNews ? item.source : "Pillola")}</span>
               </div>
-              <div class="pill-actions">
-                <button type="button" class="action-chip ${isRead ? "on" : ""}" data-act="read" data-id="${esc(item.id)}">
-                  ${isRead ? "Letta" : "Segna"}
+              <div class="mini-btns">
+                <button type="button" class="mini-btn ${isRead ? "on" : ""}" data-act="read" data-id="${esc(item.id)}">
+                  ${isRead ? "Letta" : "Letta?"}
                 </button>
-                <button type="button" class="action-chip ${isSaved ? "on" : ""}" data-act="save" data-id="${esc(item.id)}">
+                <button type="button" class="mini-btn ${isSaved ? "on" : ""}" data-act="save" data-id="${esc(item.id)}">
                   ${isSaved ? "Salvata" : "Salva"}
                 </button>
               </div>
             </div>
-            ${item.hook ? `<p class="pill-hook">${esc(item.hook)}</p>` : ""}
-            <h2 class="pill-title">${esc(item.title)}</h2>
-            <p class="pill-teaser">${esc(item.teaser)}</p>
+            ${item.hook ? `<p class="hook">${esc(item.hook)}</p>` : ""}
+            <h2 class="title">${esc(item.title)}</h2>
+            <p class="teaser">${esc(item.teaser)}</p>
             ${
               isOpen
-                ? `<div class="pill-deep">
-                    <p class="pill-deep-body">${esc(deepBody)}</p>
+                ? `<div class="deep-box">
+                    <p class="deep-text">${esc(deepBody)}</p>
                     ${
                       item.imageUrl
-                        ? `<figure class="pill-figure">
+                        ? `<figure class="deep-img-wrap">
                             <img src="${esc(item.imageUrl)}" alt="${esc(item.title)}" loading="lazy" referrerpolicy="no-referrer" />
-                            <figcaption class="pill-caption">${esc(item.title)}</figcaption>
+                            <figcaption class="deep-cap">${esc(item.title)}</figcaption>
                           </figure>`
                         : ""
                     }
                   </div>`
                 : ""
             }
-            <div class="pill-foot">
+            <div class="card-foot">
               <button type="button" class="deep-btn ${isOpen ? "open" : ""}" data-act="expand" data-id="${esc(item.id)}">
                 ${isOpen ? "Riduci" : "Approfondisci"}
               </button>
               ${
                 isNews && item.url
-                  ? `<a class="text-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Apri fonte</a>`
+                  ? `<a class="src-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Apri fonte</a>`
                   : ""
               }
             </div>
@@ -856,68 +851,68 @@
           const list = filteredPills();
           const slice = list.slice(0, visibleCount);
           body = `
-            <div class="toolbar">
-              <div class="search-box">
+            <div class="controls">
+              <div class="search-wrap">
                 <input type="search" class="search-input" id="q-input" value="${esc(state.search)}" placeholder="Cerca un tema o una domanda..." autocomplete="off" />
                 ${state.search ? `<button type="button" class="clear-btn" data-act="clear-q" aria-label="Pulisci">×</button>` : ""}
               </div>
-              <div class="cats">
+              <div class="chips">
                 ${CATEGORIES.map(
-                  (c) => `<button type="button" class="cat-btn ${state.category === c ? "active" : ""}" data-act="cat" data-cat="${esc(c)}">${esc(c)}</button>`
+                  (c) => `<button type="button" class="chip ${state.category === c ? "active" : ""}" data-act="cat" data-cat="${esc(c)}">${esc(c)}</button>`
                 ).join("")}
               </div>
             </div>
-            <div class="pill-list">
+            <div class="feed">
               ${
                 slice.length
                   ? slice.map((p) => renderCard(p, false)).join("")
-                  : `<div class="empty-box">${loadingPills ? "Caricamento pillole..." : "Nessuna pillola trovata. Prova a caricarne altre."}</div>`
+                  : `<div class="empty">${loadingPills ? "Caricamento pillole..." : "Nessuna pillola trovata. Prova a caricarne altre."}</div>`
               }
             </div>
-            <div class="footer-bar">
+            <div class="bar">
               <span>${slice.length} di ${list.length} pillole</span>
-              <button type="button" class="primary-btn" data-act="more">${loadingPills ? "Carico..." : "Altre pillole"}</button>
+              <button type="button" class="btn-primary" data-act="more">${loadingPills ? "Carico..." : "Altre pillole"}</button>
             </div>`;
         } else if (state.tab === "news") {
           body = `
-            <div class="footer-bar" style="margin-top:0;margin-bottom:14px;">
-              <span>${state.news.length} notizie online</span>
-              <button type="button" class="primary-btn" data-act="refresh-news">${loadingNews ? "Aggiorno..." : "Aggiorna"}</button>
+            <div class="bar" style="margin-top:0;margin-bottom:12px;">
+              <span>${state.news.length} notizie</span>
+              <button type="button" class="btn-primary" data-act="refresh-news">${loadingNews ? "Aggiorno..." : "Aggiorna"}</button>
             </div>
-            <div class="pill-list">
+            <div class="feed">
               ${
                 state.news.length
                   ? state.news.map((n) => renderCard(n, true)).join("")
-                  : `<div class="empty-box">${loadingNews ? "Caricamento notizie..." : esc(newsError || "Nessuna notizia.")}</div>`
+                  : `<div class="empty">${loadingNews ? "Caricamento notizie..." : esc(newsError || "Nessuna notizia.")}</div>`
               }
             </div>`;
         } else {
           const allMap = new Map([...state.pills, ...state.news].map((x) => [x.id, x]));
           const saved = state.savedIds.map((id) => allMap.get(id)).filter(Boolean);
           body = `
-            <div class="pill-list">
+            <div class="feed">
               ${
                 saved.length
                   ? saved.map((s) => renderCard(s, Boolean(s.url))).join("")
-                  : `<div class="empty-box">Nessuna scheda salvata.</div>`
+                  : `<div class="empty">Nessuna scheda salvata.</div>`
               }
             </div>`;
         }
 
         document.getElementById("root").innerHTML = `
-          <header class="header">
-            <div class="title-wrap">
-              <h1 class="wordmark">ALMANAC</h1>
-              <span class="ver">v4.15</span>
+          <header class="topbar">
+            <div class="brand">
+              <h1 class="brand-title">ALMANAC</h1>
+              <span class="badge">v4.16</span>
             </div>
-            <span class="date-label">${esc(today)}</span>
+            <span class="date-txt">${esc(today)}</span>
           </header>
           <main>${body}</main>
-          <nav class="dock" aria-label="Sezioni">
-            <div class="dock-inner">
-              <button type="button" class="dock-btn ${state.tab === "pills" ? "active" : ""}" data-act="tab" data-tab="pills">Pillole</button>
-              <button type="button" class="dock-btn ${state.tab === "news" ? "active" : ""}" data-act="tab" data-tab="news">Notizie</button>
-              <button type="button" class="dock-btn ${state.tab === "saved" ? "active" : ""}" data-act="tab" data-tab="saved">Salvati (${state.savedIds.length})</button>
+          <nav class="nav" aria-label="Sezioni">
+            <div class="nav-inner">
+              <button type="button" class="nav-btn ${state.tab === "pills" ? "active" : ""}" data-act="tab" data-tab="pills">Pillole</button>
+              <button type="button" class="nav-btn ${state.tab === "news" ? "active" : ""}" data-act="tab" data-tab="news">Notizie</button>
+              <button type="button" class="nav-btn ${state.tab === "saved" ? "active" : ""}" data-act="tab" data-tab="saved">Salvati (${state.savedIds.length})</button>
             </div>
           </nav>`;
 
