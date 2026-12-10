@@ -198,17 +198,6 @@
       white-space: nowrap;
     }
 
-    .today-shell {
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(210, 153, 34, 0.28);
-      background: var(--bg-card);
-    }
-
-    .today-shell .card {
-      border: 0;
-      padding: 16px;
-    }
-
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -447,36 +436,6 @@
       white-space: nowrap;
     }
 
-    .related-strip {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(242, 244, 247, 0.06);
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .related-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-right: 2px;
-    }
-
-    .related-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.73rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 9px;
-    }
-
     .news-meta-footer {
       margin-top: 12px;
       padding-top: 10px;
@@ -499,88 +458,35 @@
       white-space: nowrap;
     }
 
-    .controls-box {
-      display: grid;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.015);
-      border: 1px solid rgba(242, 244, 247, 0.06);
-    }
-
-    .search-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      color: var(--text-muted);
-      pointer-events: none;
-      display: flex;
-    }
-
-    .search-input {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 38px 10px 38px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .clear-search {
-      position: absolute;
-      right: 8px;
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      color: var(--text-secondary);
-    }
-
-    .filter-scroll {
+    .topic-picker-scroll {
       display: flex;
       gap: 7px;
       overflow-x: auto;
+      margin-bottom: 14px;
       padding-bottom: 2px;
       scrollbar-width: none;
     }
 
-    .filter-scroll::-webkit-scrollbar {
+    .topic-picker-scroll::-webkit-scrollbar {
       display: none;
     }
 
-    .chip {
+    .topic-chip {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      min-height: 36px;
-      padding: 0 12px;
+      min-height: 34px;
+      padding: 0 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text-secondary);
-      font-size: 0.8125rem;
+      font-size: 0.78rem;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    .chip.active {
+    .topic-chip.active {
       background: var(--accent-soft);
       color: var(--accent);
       border-color: rgba(88, 166, 255, 0.35);
@@ -729,24 +635,6 @@
       border-color: transparent;
     }
 
-    .gemini-glow-wrap.is-compact {
-      padding: 1.25px;
-    }
-
-    .gemini-glow-wrap.is-compact::before {
-      inset: -2px;
-      filter: blur(6px);
-      opacity: 0.42;
-    }
-
-    .gemini-glow-wrap.is-compact > .controls-box {
-      position: relative;
-      z-index: 1;
-      margin-bottom: 0;
-      background: #10141C;
-      border-color: transparent;
-    }
-
     @keyframes spinGlow {
       to {
         --glow-angle: 360deg;
@@ -766,10 +654,10 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_state_v5";
+      const STORAGE_KEY = "almanac_curiosita_v6";
       const IMAGE_TIMEOUT_MS = 8000;
       const PAGE_STEP = 6;
-      const MAX_STORED_CARDS_PER_CAT = 140;
+      const MAX_STORED_ITEMS = 260;
       const MAX_SEEN_FINGERPRINTS = 2500;
       const MAX_SHOWN_HISTORY = 400;
 
@@ -806,69 +694,135 @@
         }
       ];
 
-      const ONLINE_TOPICS = [
-        { query: "Effetto_Doppler", category: "Scienza", related: ["Rifrazione", "Raggi_cosmici"] },
-        { query: "Principio_di_indeterminazione_di_Heisenberg", category: "Scienza", related: ["Entropia", "Superconduttività"] },
-        { query: "Simbiosi", category: "Scienza", related: ["Crispr", "Entropia"] },
-        { query: "Rifrazione", category: "Scienza", related: ["Effetto_Doppler", "Raggi_cosmici"] },
-        { query: "Entropia", category: "Scienza", related: ["Superconduttività", "Principio_di_indeterminazione_di_Heisenberg"] },
-        { query: "Crispr", category: "Scienza", related: ["Simbiosi", "Superconduttività"] },
-        { query: "Superconduttività", category: "Scienza", related: ["Entropia", "Raggi_cosmici"] },
-        { query: "Raggi_cosmici", category: "Scienza", related: ["Effetto_Doppler", "Rifrazione"] },
-        { query: "Trattato_di_Westfalia", category: "Storia", related: ["Pace_di_Augusta", "Lega_anseatica"] },
-        { query: "Rivoluzione_industriale", category: "Storia", related: ["Storia_della_stampa", "Rotta_delle_spezie"] },
-        { query: "Rotta_delle_spezie", category: "Storia", related: ["Lega_anseatica", "Rivoluzione_industriale"] },
-        { query: "Storia_della_stampa", category: "Storia", related: ["Rivoluzione_industriale", "Pace_di_Augusta"] },
-        { query: "Pace_di_Augusta", category: "Storia", related: ["Trattato_di_Westfalia", "Storia_della_stampa"] },
-        { query: "Lega_anseatica", category: "Storia", related: ["Rotta_delle_spezie", "Trattato_di_Westfalia"] },
-        { query: "Corrente_del_Golfo", category: "Geografia", related: ["Bacino_idrografico", "Atollo"] },
-        { query: "Tettonica_a_placche", category: "Geografia", related: ["Faglia_trasforme", "Atollo"] },
-        { query: "Bacino_idrografico", category: "Geografia", related: ["Corrente_del_Golfo", "Atollo"] },
-        { query: "Faglia_trasforme", category: "Geografia", related: ["Tettonica_a_placche", "Bacino_idrografico"] },
-        { query: "Atollo", category: "Geografia", related: ["Corrente_del_Golfo", "Tettonica_a_placche"] },
-        { query: "Zona_economica_esclusiva", category: "Geopolitica", related: ["Stretto_di_Malacca", "Cavo_di_telecomunicazione_sottomarino"] },
-        { query: "Stretto_di_Malacca", category: "Geopolitica", related: ["Stretto_di_Hormuz", "Canale_di_Panama"] },
-        { query: "Cavo_di_telecomunicazione_sottomarino", category: "Geopolitica", related: ["Zona_economica_esclusiva", "Canale_di_Panama"] },
-        { query: "Canale_di_Panama", category: "Geopolitica", related: ["Stretto_di_Malacca", "Stretto_di_Hormuz"] },
-        { query: "Stretto_di_Hormuz", category: "Geopolitica", related: ["Stretto_di_Malacca", "Zona_economica_esclusiva"] }
+      const CURIOSITY_TOPICS = [
+        "Misti",
+        "Spazio",
+        "Natura",
+        "Animali",
+        "Corpo umano",
+        "Storia",
+        "Invenzioni",
+        "Misteri",
+        "Mare",
+        "Terra",
+        "Cibo",
+        "Lingue"
       ];
 
-      const CATEGORY_SEARCH_SEEDS = {
-        Scienza: [
-          "Fisica quantistica", "Termodinamica", "Astrofisica", "Genetica",
-          "Elettromagnetismo", "Meccanica celeste", "Biologia molecolare", "Ottica",
-          "Fotonica", "Neuroscienze", "Chimica organica", "Acustica",
-          "Relatività", "Meccanica statistica", "Microbiologia", "Biochimica",
-          "Cibernetica", "Cristallografia", "Spintronica", "Cosmologia",
-          "Ecologia", "Immunologia", "Geochimica", "Sismologia"
+      const TOPIC_SEEDS = {
+        Spazio: [
+          "Buco nero", "Stella di neutroni", "Esopianeta", "Nebulosa",
+          "Pulsar", "Raggi gamma", "Luce zodiacale", "Cometa",
+          "Supernova", "Stazione spaziale", "Marte", "Titano (astronomia)"
+        ],
+        Natura: [
+          "Aurora polare", "Fulmine globulare", "Bioluminescenza", "Geyser",
+          "Cristallo di ghiaccio", "Fata Morgana (ottica)", "Deserto di sale", "Foresta pluviale",
+          "Arcobaleno lunare", "Permafrost", "Stalattite", "Tornado di fuoco"
+        ],
+        Animali: [
+          "Polpo", "Tardigrado", "Ornitorinco", "Cammello",
+          "Corvo", "Delfino", "Camaleonte", "Pinguino imperatore",
+          "Canguro", "Squalo balena", "Fenicottero", "Formica tagliafoglie"
+        ],
+        "Corpo umano": [
+          "Cervello umano", "Occhio umano", "Sogno", "Memoria umana",
+          "Impronta digitale", "Battito cardiaco", "Pelle umana", "Olfatto",
+          "Sonno REM", "Orecchio umano", "DNA", "Sudore"
         ],
         Storia: [
-          "Impero romano", "Rinascimento", "Guerra fredda", "Medioevo",
-          "Antico Egitto", "Illuminismo", "Colonialismo", "Impero ottomano",
-          "Riforma protestante", "Antica Grecia", "Impero bizantino", "Repubblica di Venezia",
-          "Trattati internazionali", "Storia economica", "Storia navale", "Diplomazia",
-          "Guerra dei trent'anni", "Impero persiano", "Storia della scienza", "Congresso di Vienna",
-          "Dinastia Ming", "Impero mongolo", "Storia dell'arte", "Storia moderna"
+          "Pompei", "Antico Egitto", "Codice di Hammurabi", "Macchina di Anticitera",
+          "Impero romano", "Via della seta", "Stele di Rosetta", "Cartografia",
+          "Vichinghi", "Biblioteca di Alessandria", "Moneta", "Alfabeto"
         ],
-        Geografia: [
-          "Climatologia", "Geomorfologia", "Oceanografia", "Idrologia",
-          "Desertificazione", "Catena montuosa", "Arcipelago", "Delta fluviale",
-          "Ghiacciaio", "Vulcanologia", "Bioma", "Moncone continentale",
-          "Corrente marina", "Stretto", "Penisola", "Bacino sedimentario",
-          "Fiordo", "Altopiano", "Steppe", "Barriera corallina",
-          "Estuario", "Canyon", "Bacino endoreico", "Geografia fisica"
+        Invenzioni: [
+          "Stampa a caratteri mobili", "Bussola", "Orologio meccanico", "Telegrafo",
+          "Lampadina", "Velcro", "Fiammifero", "Microonde",
+          "Sismografo", "Fotografia", "Telefono", "Ruota"
         ],
-        Geopolitica: [
-          "Geopolitica", "Relazioni internazionali", "Sicurezza energetica", "Rotte commerciali",
-          "Geoeconomia", "Confine marittimo", "Sovranità", "Alleanza militare",
-          "Catena di approvvigionamento", "Materie prime critiche", "Diritto internazionale", "Potenza marittima",
-          "Sanzioni economiche", "Corridoio logistico", "Artico geopolitica", "Indo-Pacifico",
-          "Equilibrio di potenza", "Strategia marittima", "Geopolitica delle risorse", "Mar Nero geopolitica",
-          "Geopolitica dello spazio", "Crisi diplomatica", "Organizzazione internazionale", "Area d'influenza"
+        Misteri: [
+          "Linee di Nazca", "Stonehenge", "Atlantide", "Triangolo delle Bermuda",
+          "Manoscritto Voynich", "Moai", "Sassi mobili", "Rapa Nui",
+          "Città perduta", "Enigma", "Faro di Alessandria", "Meteorite di Tunguska"
+        ],
+        Mare: [
+          "Fossa delle Marianne", "Corrente del Golfo", "Barriera corallina", "Abisso marino",
+          "Tsunami", "Marea", "Iceberg", "Sorgente idrotermale",
+          "Atollo", "Sargasso", "Bioluminescenza marina", "Salinità"
+        ],
+        Terra: [
+          "Vulcano", "Ghiacciaio", "Canyon", "Faglia geologica",
+          "Sisma", "Duna", "Fiordo", "Pangea",
+          "Magma", "Carso", "Caverna", "Altopiano"
+        ],
+        Cibo: [
+          "Cioccolato", "Caffè", "Spezie", "Fermentazione",
+          "Miele", "Sale", "Pane", "Vaniglia",
+          "Formaggio", "Tè", "Olio d'oliva", "Zafferano"
+        ],
+        Lingue: [
+          "Etimologia", "Geroglifici", "Esperanto", "Alfabeto braille",
+          "Dialetto", "Palindromo", "Onomatopea", "Lingua morta",
+          "Scrittura cuneiforme", "Traduzione", "Idioma", "Neologismo"
         ]
       };
 
-      const CATEGORIES = ["Tutte", "Scienza", "Storia", "Geografia", "Geopolitica"];
+      const INITIAL_CURIOSITIES = [
+        {
+          id: "cur-init-1",
+          topic: "Animali",
+          lengthType: "breve",
+          title: "Il polpo ha tre cuori",
+          fact: "Due cuori pompano il sangue verso le branchie, mentre il terzo lo fa circolare nel resto del corpo. Quando il polpo nuota, quest'ultimo smette di battere, ed è per questo che preferisce camminare sul fondale.",
+          extendedFact: "",
+          media: null
+        },
+        {
+          id: "cur-init-2",
+          topic: "Spazio",
+          lengthType: "lunga",
+          title: "Su Venere un giorno dura più di un anno",
+          fact: "Venere ruota su sé stesso così lentamente e in senso inverso rispetto alla maggior parte dei pianeti che impiega 243 giorni terrestri per completare una rotazione, ma solo 225 giorni per orbitare intorno al Sole.",
+          extendedFact: "Questa rotazione retrograda è probabilmente dovuta a un antico impatto con un corpo celeste di grandi dimensioni. Se ti trovassi sulla superficie di Venere, vedresti il Sole sorgere a ovest e tramontare a est in un cielo giallo-arancio schiacciato da un'atmosfera densissima di anidride carbonica e nubi di acido solforico.",
+          media: null
+        },
+        {
+          id: "cur-init-3",
+          topic: "Cibo",
+          lengthType: "breve",
+          title: "Il miele naturale non va a male",
+          fact: "Grazie al bassissimo contenuto d'acqua, all'acidità naturale e alla presenza di enzimi che producono tracce di perossido di idrogeno, il miele puro resiste alla proliferazione dei batteri quasi all'infinito se tenuto ben chiuso.",
+          extendedFact: "",
+          media: null
+        },
+        {
+          id: "cur-init-4",
+          topic: "Storia",
+          lengthType: "lunga",
+          title: "Le università più antiche e l'invenzione della stampa",
+          fact: "Per secoli i libri erano manoscritti rari e costosi, copiati a mano da amanuensi: l'arrivo dei caratteri mobili in Europa nel XV secolo ha moltiplicato la circolazione di idee, mappe e testi scientifici.",
+          extendedFact: "Prima della diffusione della stampa a caratteri mobili, una singola copia di un testo voluminoso poteva richiedere mesi di lavoro e costare quanto una casa o un piccolo podere. La riduzione dei costi di riproduzione non solo rese i libri più accessibili, ma spinse anche a uniformare l'ortografia delle lingue volgari e a diffondere più rapidamente le scoperte tra città distanti.",
+          media: null
+        },
+        {
+          id: "cur-init-5",
+          topic: "Natura",
+          lengthType: "breve",
+          title: "I fulmini possono scaldare l'aria più della superficie del Sole",
+          fact: "In una frazione di secondo, un fulmine può portare l'aria lungo il suo canale fino a circa 30.000 kelvin, provocando una rapida espansione che genera l'onda d'urto del tuono.",
+          extendedFact: "",
+          media: null
+        },
+        {
+          id: "cur-init-6",
+          topic: "Corpo umano",
+          lengthType: "breve",
+          title: "Le ossa del neonato sono più numerose di quelle dell'adulto",
+          fact: "Alla nascita lo scheletro umano conta circa 270 elementi ossei e cartilaginei: crescendo, molte ossa si fondono tra loro fino ad arrivare alle 206 ossa tipiche dell'adulto.",
+          extendedFact: "",
+          media: null
+        }
+      ];
 
       function svgIcon(name, size = 16) {
         const icons = {
@@ -877,8 +831,6 @@
           bookmark: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
           bookmarkFill: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
           check: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
-          search: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-          close: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
           spark: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9L12 3z"/></svg>`,
           globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
           chevDown: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
@@ -918,7 +870,7 @@
         return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
       }
 
-      function formatCompleteExcerpt(rawText, maxChars = 260) {
+      function formatCompleteExcerpt(rawText, maxChars = 240) {
         const cleaned = stripHtmlTags(rawText)
           .replace(/\s+/g, " ")
           .replace(/\s*([.,;:!?])/g, "$1")
@@ -933,7 +885,7 @@
         if (punctuationMatches.length > 0) {
           const lastMatch = punctuationMatches[punctuationMatches.length - 1];
           const cutIndex = lastMatch.index + 1;
-          if (cutIndex >= Math.min(80, maxChars * 0.4)) {
+          if (cutIndex >= Math.min(75, maxChars * 0.4)) {
             return slice.slice(0, cutIndex).trim();
           }
         }
@@ -946,8 +898,8 @@
       }
 
       function formatExtendedExcerpt(rawText, shortText) {
-        const full = formatCompleteExcerpt(rawText, 650);
-        if (!full || full.length <= (shortText || "").length + 30) return "";
+        const full = formatCompleteExcerpt(rawText, 640);
+        if (!full || full.length <= (shortText || "").length + 35) return "";
         return full;
       }
 
@@ -1017,23 +969,16 @@
         const freshSeed = randomSeed();
         const fallback = {
           tab: "feed",
-          category: "Tutte",
-          search: "",
+          selectedTopic: "Misti",
           savedIds: [],
           expandedIds: [],
           shownHistory: [],
           seenFingerprints: [],
           remoteTodayByKey: {},
-          remoteCards: [],
+          remoteCuriosities: INITIAL_CURIOSITIES,
           remoteNews: [],
           newsFetchedAt: 0,
-          categoryOffsets: {
-            Tutte: 0,
-            Scienza: 0,
-            Storia: 0,
-            Geografia: 0,
-            Geopolitica: 0
-          },
+          topicOffsets: {},
           sessionSeed: freshSeed
         };
         try {
@@ -1042,10 +987,12 @@
           const parsed = JSON.parse(raw);
           const prevShown = Array.isArray(parsed.shownHistory) ? parsed.shownHistory : [];
           const prevFingerprints = Array.isArray(parsed.seenFingerprints) ? parsed.seenFingerprints : [];
+          const savedList = Array.isArray(parsed.remoteCuriosities) && parsed.remoteCuriosities.length
+            ? parsed.remoteCuriosities
+            : INITIAL_CURIOSITIES;
           return {
             tab: normalizeTab(parsed.tab),
-            category: CATEGORIES.includes(parsed.category) ? parsed.category : "Tutte",
-            search: typeof parsed.search === "string" ? parsed.search : "",
+            selectedTopic: CURIOSITY_TOPICS.includes(parsed.selectedTopic) ? parsed.selectedTopic : "Misti",
             savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
             expandedIds: Array.isArray(parsed.expandedIds) ? parsed.expandedIds : [],
             shownHistory: prevShown.slice(-MAX_SHOWN_HISTORY),
@@ -1054,13 +1001,13 @@
               parsed.remoteTodayByKey && typeof parsed.remoteTodayByKey === "object"
                 ? parsed.remoteTodayByKey
                 : {},
-            remoteCards: Array.isArray(parsed.remoteCards) ? parsed.remoteCards : [],
+            remoteCuriosities: savedList,
             remoteNews: Array.isArray(parsed.remoteNews) ? parsed.remoteNews.slice(-60) : [],
             newsFetchedAt: typeof parsed.newsFetchedAt === "number" ? parsed.newsFetchedAt : 0,
-            categoryOffsets:
-              parsed.categoryOffsets && typeof parsed.categoryOffsets === "object"
-                ? { ...fallback.categoryOffsets, ...parsed.categoryOffsets }
-                : fallback.categoryOffsets,
+            topicOffsets:
+              parsed.topicOffsets && typeof parsed.topicOffsets === "object"
+                ? parsed.topicOffsets
+                : {},
             sessionSeed: freshSeed
           };
         } catch (_) {
@@ -1075,57 +1022,39 @@
       let lastNewsError = "";
       let isExpandingStream = false;
       let visibleLimit = PAGE_STEP;
-      const searchCursorByCategory = {
-        Scienza: 0,
-        Storia: 0,
-        Geografia: 0,
-        Geopolitica: 0
-      };
+      const searchCursorByTopic = {};
 
       let pinnedTodayId = null;
       let currentDisplayedTodayEvent = null;
-      let currentDisplayedTopics = [];
+      let currentDisplayedCuriosities = [];
 
-      function buildCompactPayload(cardLimitPerCat, fpLimit) {
-        const trimmedCards = (() => {
-          const byCat = new Map();
-          CATEGORIES.filter((c) => c !== "Tutte").forEach((c) => byCat.set(c, []));
-          (state.remoteCards || []).forEach((item) => {
-            if (item && byCat.has(item.category)) {
-              byCat.get(item.category).push(item);
-            }
-          });
-          const out = [];
-          byCat.forEach((list) => out.push(...list.slice(-cardLimitPerCat)));
-          return out;
-        })();
-
+      function buildCompactPayload(itemLimit, fpLimit) {
+        const trimmedCuriosities = (state.remoteCuriosities || []).slice(-itemLimit);
         return JSON.stringify({
           tab: state.tab,
-          category: state.category,
-          search: state.search,
+          selectedTopic: state.selectedTopic,
           savedIds: state.savedIds.slice(-300),
           expandedIds: state.expandedIds.slice(-100),
           shownHistory: state.shownHistory.slice(-Math.min(MAX_SHOWN_HISTORY, fpLimit)),
           seenFingerprints: state.seenFingerprints.slice(-fpLimit),
           remoteTodayByKey: state.remoteTodayByKey,
-          remoteCards: trimmedCards,
+          remoteCuriosities: trimmedCuriosities,
           remoteNews: (state.remoteNews || []).slice(-45),
           newsFetchedAt: state.newsFetchedAt || 0,
-          categoryOffsets: state.categoryOffsets
+          topicOffsets: state.topicOffsets
         });
       }
 
       function saveState() {
         const attempts = [
-          [MAX_STORED_CARDS_PER_CAT, MAX_SEEN_FINGERPRINTS],
-          [80, 1200],
-          [40, 600],
-          [20, 250]
+          [MAX_STORED_ITEMS, MAX_SEEN_FINGERPRINTS],
+          [140, 1200],
+          [80, 600],
+          [40, 250]
         ];
-        for (const [cardCap, fpCap] of attempts) {
+        for (const [itemCap, fpCap] of attempts) {
           try {
-            localStorage.setItem(STORAGE_KEY, buildCompactPayload(cardCap, fpCap));
+            localStorage.setItem(STORAGE_KEY, buildCompactPayload(itemCap, fpCap));
             return;
           } catch (_) {}
         }
@@ -1143,8 +1072,8 @@
         return escapeHtml(str).replace(/'/g, "&#39;");
       }
 
-      function getCardsPool() {
-        return Array.isArray(state.remoteCards) ? state.remoteCards : [];
+      function getCuriositiesPool() {
+        return Array.isArray(state.remoteCuriosities) ? state.remoteCuriosities : [];
       }
 
       function getNewsPool() {
@@ -1232,7 +1161,7 @@
         return result;
       }
 
-      function mergePreservingDisplayedTopics(previousList, nextOrderedList) {
+      function mergePreservingDisplayed(previousList, nextOrderedList) {
         if (!Array.isArray(nextOrderedList) || !nextOrderedList.length) return [];
         if (!Array.isArray(previousList) || !previousList.length) return nextOrderedList;
 
@@ -1255,6 +1184,29 @@
         });
 
         return result;
+      }
+
+      function balanceLengths(list) {
+        if (!Array.isArray(list) || list.length <= 1) return Array.isArray(list) ? [...list] : [];
+        const shortList = list.filter((x) => (x.fact || "").length <= 165);
+        const longList = list.filter((x) => (x.fact || "").length > 165);
+        if (!shortList.length || !longList.length) return list;
+
+        const blended = [];
+        let sIdx = 0;
+        let lIdx = 0;
+        while (sIdx < shortList.length || lIdx < longList.length) {
+          if (sIdx < shortList.length) {
+            blended.push(shortList[sIdx++]);
+          }
+          if (sIdx < shortList.length && blended.length % 3 === 1) {
+            blended.push(shortList[sIdx++]);
+          }
+          if (lIdx < longList.length) {
+            blended.push(longList[lIdx++]);
+          }
+        }
+        return blended;
       }
 
       function renderMedia(media) {
@@ -1329,7 +1281,7 @@
       function formatEventRecord(rawEvent, year) {
         const evYear = typeof rawEvent.year === "number" ? rawEvent.year : year;
         const yearsAgo = Math.max(1, year - evYear);
-        const shortFact = formatCompleteExcerpt(rawEvent.fact, 260);
+        const shortFact = formatCompleteExcerpt(rawEvent.fact, 250);
         return {
           ...rawEvent,
           year: evYear,
@@ -1358,66 +1310,46 @@
         return formatEventRecord(chosen, year);
       }
 
-      function buildTopicsList() {
-        const q = state.search.trim().toLowerCase();
-        const usedTopicKeys = new Set();
-
-        const base = getCardsPool().filter((card) => {
-          if (!card || !card.id) return false;
-          if (card.topicKey && usedTopicKeys.has(card.topicKey)) {
-            return false;
-          }
-          const catOk = state.category === "Tutte" || card.category === state.category;
-          if (!catOk) return false;
-          if (!q) return true;
-          const relatedText = Array.isArray(card.relatedLabels) ? card.relatedLabels.join(" ") : "";
-          const haystack = `${card.category} ${card.title} ${card.fact} ${card.extendedFact || ""} ${relatedText}`.toLowerCase();
-          return haystack.includes(q);
+      function buildCuriositiesList() {
+        const activeTopic = state.selectedTopic || "Misti";
+        const filtered = getCuriositiesPool().filter((item) => {
+          if (!item || !item.id) return false;
+          if (activeTopic === "Misti") return true;
+          return item.topic === activeTopic;
         });
 
-        const freshOrdered = orderForFreshLoad(base, state.sessionSeed + 7);
+        const freshOrdered = orderForFreshLoad(filtered, state.sessionSeed + 11);
         const deduped = deduplicateByTitleAndContent(freshOrdered);
         const unseenOnly = deduped.filter((item) => !hasBeenSeenBefore(item));
-        const finalPool = unseenOnly.length > 0 ? unseenOnly : deduped;
+        const basePool = unseenOnly.length > 0 ? unseenOnly : deduped;
+        const balanced = balanceLengths(basePool);
 
-        finalPool.forEach((c) => {
-          if (c.topicKey) usedTopicKeys.add(c.topicKey);
-        });
-
-        return mergePreservingDisplayedTopics(currentDisplayedTopics, finalPool);
+        return mergePreservingDisplayed(currentDisplayedCuriosities, balanced);
       }
 
-      function querySlugToLabel(slug) {
-        return String(slug || "").replace(/_/g, " ").trim();
-      }
-
-      function mapWikiPageToCard(page, seedMeta) {
-        const category = seedMeta.category;
+      function mapWikiPageToCuriosity(page, topicName, indexSalt = 0) {
         const title = page && page.title ? String(page.title).trim() : "";
         const extract = page && page.extract ? String(page.extract).trim() : "";
-        if (!title || !extract || extract.length < 40) return null;
+        if (!title || !extract || extract.length < 45) return null;
 
-        const cleanExtract = formatCompleteExcerpt(extract, 260);
-        const extendedExtract = formatExtendedExcerpt(extract, cleanExtract);
+        const isShortCard = ((fnv1aHash(title + topicName).charCodeAt(0) + indexSalt) % 3) === 0;
+        const maxShortLen = isShortCard ? 135 : 250;
+        const shortFact = formatCompleteExcerpt(extract, maxShortLen);
+        const extendedFact = formatExtendedExcerpt(extract, shortFact);
         const thumb = sanitizeImageUrl(page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null);
         const pageUrl =
           page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page
             ? sanitizeImageUrl(page.content_urls.desktop.page)
             : "https://it.wikipedia.org";
-        const slugId = fnv1aHash(`${category}|${title}`);
-        const topicKey = `${category.toLowerCase()}-${slugId}`;
-        const relatedLabels = Array.isArray(seedMeta.related)
-          ? seedMeta.related.map(querySlugToLabel).filter(Boolean).slice(0, 2)
-          : [];
+        const slugId = fnv1aHash(`${topicName}|${title}`);
 
         return {
-          id: `wiki-card-${topicKey}`,
-          topicKey,
-          category,
+          id: `cur-${fnv1aHash(`${topicName}|${title}|${shortFact}`)}`,
+          topic: topicName,
+          lengthType: isShortCard ? "breve" : "lunga",
           title,
-          fact: cleanExtract,
-          extendedFact: extendedExtract,
-          relatedLabels,
+          fact: shortFact,
+          extendedFact,
           media: thumb
             ? {
                 src: thumb,
@@ -1431,32 +1363,148 @@
         };
       }
 
-      function mergeCardsIntoPool(incomingCards) {
-        if (!Array.isArray(incomingCards) || !incomingCards.length) return;
-        const existingMap = new Map(getCardsPool().map((item) => [item.id, item]));
-        incomingCards.forEach((card) => {
-          if (card && card.id && !existingMap.has(card.id)) {
-            existingMap.set(card.id, card);
+      function mergeCuriositiesIntoPool(incoming) {
+        if (!Array.isArray(incoming) || !incoming.length) return;
+        const existingMap = new Map(getCuriositiesPool().map((item) => [item.id, item]));
+        incoming.forEach((item) => {
+          if (item && item.id && !existingMap.has(item.id)) {
+            existingMap.set(item.id, item);
           }
         });
 
-        const all = deduplicateByTitleAndContent(Array.from(existingMap.values()));
-        const byCat = new Map();
-        CATEGORIES.filter((c) => c !== "Tutte").forEach((c) => byCat.set(c, []));
+        const deduped = deduplicateByTitleAndContent(Array.from(existingMap.values()));
+        const unseenFirst = deduped.filter((x) => !hasBeenSeenBefore(x));
+        const seenRest = deduped.filter((x) => hasBeenSeenBefore(x));
+        const combined = [
+          ...seenRest.slice(-Math.max(20, MAX_STORED_ITEMS - unseenFirst.length)),
+          ...unseenFirst
+        ];
+        state.remoteCuriosities = combined.slice(-MAX_STORED_ITEMS);
+      }
 
-        all.forEach((item) => {
-          const bucket = byCat.get(item.category);
-          if (bucket) bucket.push(item);
-        });
+      async function fetchCuriosityBatch(selectedTopic, batchCount = 8) {
+        const topicsToFetch =
+          selectedTopic && selectedTopic !== "Misti"
+            ? [selectedTopic]
+            : CURIOSITY_TOPICS.filter((t) => t !== "Misti");
 
-        const capped = [];
-        byCat.forEach((list) => {
-          const unseenFirst = list.filter((x) => !hasBeenSeenBefore(x));
-          const seenRest = list.filter((x) => hasBeenSeenBefore(x));
-          const combined = [...seenRest.slice(-Math.max(10, MAX_STORED_CARDS_PER_CAT - unseenFirst.length)), ...unseenFirst];
-          capped.push(...combined.slice(-MAX_STORED_CARDS_PER_CAT));
-        });
-        state.remoteCards = capped;
+        const collected = [];
+        const knownIds = new Set(getCuriositiesPool().map((c) => c.id));
+        const knownFingerprints = new Set(state.seenFingerprints);
+        const knownTitles = new Set(
+          getCuriositiesPool()
+            .map((c) => normalizeTitleKey(c.title))
+            .filter(Boolean)
+        );
+
+        for (const topicName of topicsToFetch) {
+          const seeds = TOPIC_SEEDS[topicName] || [topicName];
+          let foundForTopic = 0;
+
+          for (let attempt = 0; attempt < 4 && foundForTopic < batchCount; attempt++) {
+            const currentOffset = Number(state.topicOffsets[topicName] || 0);
+            const seedTerm = seeds[currentOffset % seeds.length];
+            const cycleRound = Math.floor(currentOffset / seeds.length);
+            const searchOffset = ((searchCursorByTopic[topicName] || 0) + cycleRound * 10) % 100;
+
+            state.topicOffsets[topicName] = currentOffset + 1;
+            searchCursorByTopic[topicName] = (searchOffset + 12) % 100;
+
+            const searchUrl = `https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+              seedTerm
+            )}&srnamespace=0&srlimit=12&sroffset=${searchOffset}&format=json&origin=*`;
+
+            try {
+              const res = await fetch(searchUrl, {
+                headers: { Accept: "application/json" },
+                cache: "no-store"
+              });
+              if (!res.ok) continue;
+              const data = await res.json();
+              const hits =
+                data && data.query && Array.isArray(data.query.search)
+                  ? data.query.search
+                  : [];
+
+              const freshHits = hits
+                .filter((h) => h && h.title)
+                .filter((h) => {
+                  const tKey = normalizeTitleKey(h.title);
+                  return !tKey || !knownTitles.has(tKey);
+                })
+                .slice(0, batchCount - foundForTopic);
+
+              if (!freshHits.length) continue;
+
+              const summaries = await Promise.allSettled(
+                freshHits.map(async (hit) => {
+                  const sumRes = await fetch(
+                    `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`,
+                    {
+                      headers: { Accept: "application/json" },
+                      cache: "no-store"
+                    }
+                  );
+                  if (!sumRes.ok) return null;
+                  return sumRes.json();
+                })
+              );
+
+              summaries.forEach((entry, idx) => {
+                if (entry.status !== "fulfilled" || !entry.value) return;
+                const item = mapWikiPageToCuriosity(entry.value, topicName, idx + attempt);
+                if (!item) return;
+                const fp = normalizeFingerprint(
+                  item.title,
+                  item.fact,
+                  item.extendedFact || ""
+                );
+                const tKey = normalizeTitleKey(item.title);
+                if (
+                  !knownIds.has(item.id) &&
+                  (!tKey || !knownTitles.has(tKey)) &&
+                  (!fp || !knownFingerprints.has(fp))
+                ) {
+                  knownIds.add(item.id);
+                  if (tKey) knownTitles.add(tKey);
+                  if (fp) knownFingerprints.add(fp);
+                  collected.push(item);
+                  foundForTopic += 1;
+                }
+              });
+            } catch (_) {}
+          }
+        }
+
+        if (collected.length > 0) {
+          mergeCuriositiesIntoPool(collected);
+        }
+
+        return collected.length;
+      }
+
+      async function loadMoreStream(forceFetch = false) {
+        if (isExpandingStream) return;
+        isExpandingStream = true;
+
+        try {
+          const currentMatches = buildCuriositiesList();
+          const unseenMatches = currentMatches.filter((item) => !hasBeenSeenBefore(item));
+
+          if (forceFetch || unseenMatches.length < PAGE_STEP + 4) {
+            await fetchCuriosityBatch(state.selectedTopic, 6);
+            saveState();
+          }
+
+          const refreshedMatches = buildCuriositiesList();
+          visibleLimit = Math.min(
+            Math.max(PAGE_STEP, visibleLimit + PAGE_STEP),
+            Math.max(PAGE_STEP, refreshedMatches.length)
+          );
+          updateCuriositiesOnly();
+        } finally {
+          isExpandingStream = false;
+        }
       }
 
       function parseRssXmlOnline(xmlText, meta) {
@@ -1477,14 +1525,14 @@
           if (!cleanTitle || !safeUrl) continue;
 
           const rawSummary = stripHtmlTags(descMatch ? descMatch[1] : cleanTitle).replace(/\s+/g, " ").trim();
-          const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 260);
+          const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 250);
           const extendedFact = formatExtendedExcerpt(rawSummary, fact);
           const thumb = sanitizeImageUrl((encMatch && encMatch[1]) || (medMatch && medMatch[1]) || "");
           const pubDate = stripHtmlTags(dateMatch ? dateMatch[1] : "").trim();
 
           items.push({
             id: `online-news-${fnv1aHash(`${cleanTitle}|${safeUrl}`)}`,
-            category: meta.topic || "Mondo",
+            topic: meta.topic || "Mondo",
             topicLabel: meta.topic || "Mondo",
             sourceName: meta.source,
             url: safeUrl,
@@ -1528,12 +1576,12 @@
                 const cleanTitle = stripHtmlTags(it.title).replace(/\s+/g, " ").trim();
                 const safeUrl = sanitizeHttpUrl(it.link);
                 const rawSummary = stripHtmlTags(it.description || cleanTitle).replace(/\s+/g, " ").trim();
-                const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 260);
+                const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 250);
                 const extendedFact = formatExtendedExcerpt(rawSummary, fact);
                 const thumb = sanitizeImageUrl(it.thumbnail || (it.enclosure && it.enclosure.link) || "");
                 return {
                   id: `online-news-${fnv1aHash(`${cleanTitle}|${safeUrl}`)}`,
-                  category: feed.topic || "Mondo",
+                  topic: feed.topic || "Mondo",
                   topicLabel: feed.topic || "Mondo",
                   sourceName: feed.source,
                   url: safeUrl,
@@ -1627,138 +1675,6 @@
         }
       }
 
-      async function fetchCategoryExpansionBatch(targetCategory, batchCount = 8) {
-        const categoriesToQuery =
-          targetCategory && targetCategory !== "Tutte"
-            ? [targetCategory]
-            : ["Scienza", "Storia", "Geografia", "Geopolitica"];
-
-        const collectedCards = [];
-        const knownIds = new Set(getCardsPool().map((c) => c.id));
-        const knownFingerprints = new Set(state.seenFingerprints);
-        const knownTitles = new Set(getCardsPool().map((c) => normalizeTitleKey(c.title)).filter(Boolean));
-
-        for (const cat of categoriesToQuery) {
-          const seeds = CATEGORY_SEARCH_SEEDS[cat] || [cat];
-          let foundForCat = 0;
-
-          for (let attempt = 0; attempt < 5 && foundForCat < batchCount; attempt++) {
-            const currentOffset = Number(state.categoryOffsets[cat] || 0);
-            const seedTerm = seeds[currentOffset % seeds.length];
-            const cycleRound = Math.floor(currentOffset / seeds.length);
-            const searchOffset = ((searchCursorByCategory[cat] || 0) + cycleRound * 10) % 120;
-
-            state.categoryOffsets[cat] = currentOffset + 1;
-            searchCursorByCategory[cat] = (searchOffset + 14) % 120;
-
-            const queryStr = state.search.trim()
-              ? `${seedTerm} ${state.search.trim()}`
-              : seedTerm;
-
-            const searchUrl = `https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
-              queryStr
-            )}&srnamespace=0&srlimit=15&sroffset=${searchOffset}&format=json&origin=*`;
-
-            try {
-              const res = await fetch(searchUrl, {
-                headers: { Accept: "application/json" },
-                cache: "no-store"
-              });
-              if (!res.ok) continue;
-              const data = await res.json();
-              const hits =
-                data && data.query && Array.isArray(data.query.search)
-                  ? data.query.search
-                  : [];
-
-              const freshHits = hits
-                .filter((h) => h && h.title)
-                .filter((h) => {
-                  const slug = fnv1aHash(`${cat}|${String(h.title).trim()}`);
-                  const id = `wiki-card-${cat.toLowerCase()}-${slug}`;
-                  const tKey = normalizeTitleKey(h.title);
-                  return !knownIds.has(id) && (!tKey || !knownTitles.has(tKey));
-                })
-                .slice(0, batchCount - foundForCat);
-
-              if (!freshHits.length) continue;
-
-              const summaries = await Promise.allSettled(
-                freshHits.map(async (hit) => {
-                  const sumRes = await fetch(
-                    `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`,
-                    {
-                      headers: { Accept: "application/json" },
-                      cache: "no-store"
-                    }
-                  );
-                  if (!sumRes.ok) return null;
-                  return sumRes.json();
-                })
-              );
-
-              summaries.forEach((entry, idx) => {
-                if (entry.status !== "fulfilled" || !entry.value) return;
-                const page = entry.value;
-                const siblingTitles = freshHits
-                  .filter((_, sIdx) => sIdx !== idx)
-                  .slice(0, 2)
-                  .map((s) => s.title.replace(/\s+/g, "_"));
-
-                const meta = { category: cat, related: siblingTitles };
-                const cardItem = mapWikiPageToCard(page, meta);
-                if (cardItem) {
-                  const fp = normalizeFingerprint(
-                    cardItem.title,
-                    cardItem.fact,
-                    cardItem.extendedFact || ""
-                  );
-                  const tKey = normalizeTitleKey(cardItem.title);
-                  if (
-                    !knownIds.has(cardItem.id) &&
-                    (!tKey || !knownTitles.has(tKey)) &&
-                    (!fp || !knownFingerprints.has(fp))
-                  ) {
-                    knownIds.add(cardItem.id);
-                    if (tKey) knownTitles.add(tKey);
-                    if (fp) knownFingerprints.add(fp);
-                    collectedCards.push(cardItem);
-                    foundForCat += 1;
-                  }
-                }
-              });
-            } catch (_) {}
-          }
-        }
-
-        if (collectedCards.length > 0) {
-          mergeCardsIntoPool(collectedCards);
-        }
-
-        return collectedCards.length;
-      }
-
-      async function loadMoreStream(forceFetch = false) {
-        if (isExpandingStream) return;
-        isExpandingStream = true;
-
-        try {
-          const currentMatches = buildTopicsList();
-          const unseenMatches = currentMatches.filter((item) => !hasBeenSeenBefore(item));
-
-          if (forceFetch || unseenMatches.length < PAGE_STEP + 4) {
-            await fetchCategoryExpansionBatch(state.category, 8);
-            saveState();
-          }
-
-          const refreshedMatches = buildTopicsList();
-          visibleLimit = Math.min(Math.max(PAGE_STEP, visibleLimit + PAGE_STEP), Math.max(PAGE_STEP, refreshedMatches.length));
-          updateTopicsOnly();
-        } finally {
-          isExpandingStream = false;
-        }
-      }
-
       async function fetchDynamicFeedItems() {
         if (isFetching) return;
         isFetching = true;
@@ -1800,7 +1716,7 @@
                   id: `wiki-${key}-${item.year}-${idx}`,
                   year: item.year,
                   title: shortTitle,
-                  fact: formatCompleteExcerpt(item.text, 260),
+                  fact: formatCompleteExcerpt(item.text, 250),
                   rawFact: combinedRaw,
                   media: thumb
                     ? {
@@ -1826,47 +1742,14 @@
 
         tasks.push(
           (async () => {
-            const rotatedSeeds = orderForFreshLoad(
-              ONLINE_TOPICS.map((t, i) => ({ ...t, id: `seed-${t.query}-${i}` })),
-              state.sessionSeed
-            ).slice(0, 14);
-
-            const fetchedCards = [];
-
-            const pageResults = await Promise.allSettled(
-              rotatedSeeds.map(async (seed) => {
-                const res = await fetch(
-                  `https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(seed.query)}`,
-                  {
-                    headers: { Accept: "application/json" },
-                    cache: "no-store"
-                  }
-                );
-                if (!res.ok) return null;
-                const page = await res.json();
-                return { page, seed };
-              })
-            );
-
-            pageResults.forEach((entry) => {
-              if (entry.status !== "fulfilled" || !entry.value) return;
-              const { page, seed } = entry.value;
-              const cardItem = mapWikiPageToCard(page, seed);
-              if (cardItem) fetchedCards.push(cardItem);
-            });
-
-            if (fetchedCards.length > 0) {
-              mergeCardsIntoPool(fetchedCards);
-            }
-
-            await fetchCategoryExpansionBatch(state.category, 6);
+            await fetchCuriosityBatch(state.selectedTopic, 4);
           })()
         );
 
         try {
           await Promise.allSettled(tasks);
           saveState();
-          updateTopicsOnly();
+          updateCuriositiesOnly();
           if (!currentDisplayedTodayEvent) {
             render();
           }
@@ -1880,17 +1763,17 @@
         if (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id) {
           return { type: "today", item: currentDisplayedTodayEvent };
         }
-        const topicMatch = currentDisplayedTopics.find((c) => c.id === id);
-        if (topicMatch) {
-          return { type: "topic", item: topicMatch };
+        const curMatch = currentDisplayedCuriosities.find((c) => c.id === id);
+        if (curMatch) {
+          return { type: "curiosity", item: curMatch };
         }
         const newsMatch = getNewsPool().find((n) => n.id === id);
         if (newsMatch) {
           return { type: "news", item: newsMatch };
         }
-        const poolMatch = getCardsPool().find((c) => c.id === id);
+        const poolMatch = getCuriositiesPool().find((c) => c.id === id);
         if (poolMatch) {
-          return { type: "topic", item: poolMatch };
+          return { type: "curiosity", item: poolMatch };
         }
         return null;
       }
@@ -1914,7 +1797,7 @@
         } else if (found.type === "news") {
           newHtml = renderNewsCardInner(found.item);
         } else {
-          newHtml = renderTopicCardInner(found.item);
+          newHtml = renderCuriosityCardInner(found.item);
         }
 
         const temp = document.createElement("div");
@@ -1975,7 +1858,7 @@
             nextVisible.add(id);
             if (!visibleIds.has(id)) {
               const matchedItem =
-                currentDisplayedTopics.find((c) => c.id === id) ||
+                currentDisplayedCuriosities.find((c) => c.id === id) ||
                 (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id ? currentDisplayedTodayEvent : null);
               recordShown(matchedItem || id);
               changed = true;
@@ -2025,7 +1908,7 @@
                 if (!visibleIds.has(id)) {
                   visibleIds.add(id);
                   const matchedItem =
-                    currentDisplayedTopics.find((c) => c.id === id) ||
+                    currentDisplayedCuriosities.find((c) => c.id === id) ||
                     (currentDisplayedTodayEvent && currentDisplayedTodayEvent.id === id ? currentDisplayedTodayEvent : null);
                   recordShown(matchedItem || id);
                   changed = true;
@@ -2061,7 +1944,7 @@
                       data-id="${escapeAttr(id)}"
                       aria-expanded="${isExpanded ? "true" : "false"}"
                     >
-                      <span>${isExpanded ? "Riduci" : "Leggi in 30s"}</span>
+                      <span>${isExpanded ? "Riduci" : "Continua"}</span>
                       ${svgIcon(isExpanded ? "chevUp" : "chevDown", 12)}
                     </button>`
                   : ""
@@ -2071,7 +1954,7 @@
             ${
               isExpanded
                 ? `<div class="extended-box">
-                    <div class="extended-badge">Approfondimento</div>
+                    <div class="extended-badge">Dettaglio</div>
                     <div>${escapeHtml(extendedText)}</div>
                   </div>`
                 : ""
@@ -2150,7 +2033,7 @@
             <div class="card-top">
               <div class="tag-row">
                 <span class="tag warm">${escapeHtml(newsItem.sourceName || "Fonte")}</span>
-                <span class="tag">${escapeHtml(newsItem.topicLabel || newsItem.category || "Mondo")}</span>
+                <span class="tag">${escapeHtml(newsItem.topicLabel || newsItem.topic || "Mondo")}</span>
               </div>
               <button
                 type="button"
@@ -2179,57 +2062,36 @@
           </article>`;
       }
 
-      function renderTopicCardInner(card) {
-        const isSaved = state.savedIds.includes(card.id);
-        const isSeen = hasBeenSeenBefore(card);
-        const relatedLabels = Array.isArray(card.relatedLabels) ? card.relatedLabels : [];
+      function renderCuriosityCardInner(item) {
+        const isSaved = state.savedIds.includes(item.id);
+        const isSeen = hasBeenSeenBefore(item);
+        const tagLabel = item.topic || "Misti";
 
         return `
-          <article class="card is-topic" data-card-id="${escapeAttr(card.id)}">
+          <article class="card is-topic" data-card-id="${escapeAttr(item.id)}">
             <div class="card-top">
               <div class="tag-row">
-                <span class="tag">${escapeHtml(card.category)}</span>
+                <span class="tag">${escapeHtml(tagLabel)}</span>
                 ${isSeen ? `<span class="tag seen">${svgIcon("check", 12)} Vista</span>` : ""}
               </div>
               <button
                 type="button"
                 class="mini-btn ${isSaved ? "active" : ""}"
                 data-action="toggle-save"
-                data-id="${escapeAttr(card.id)}"
-                aria-label="Salva scheda"
+                data-id="${escapeAttr(item.id)}"
+                aria-label="Salva curiosità"
               >
                 ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
               </button>
             </div>
-            <h3 class="card-title">${escapeHtml(card.title)}</h3>
-            ${renderExpandableFact(card.id, "spark", "Sintesi", card.fact, card.extendedFact)}
-            ${card.media ? renderMedia(card.media) : ""}
-            ${
-              relatedLabels.length
-                ? `<div class="related-strip">
-                    <span class="related-label">Correlati:</span>
-                    ${relatedLabels
-                      .map(
-                        (rel) => `
-                          <button
-                            type="button"
-                            class="related-pill"
-                            data-action="search-related"
-                            data-query="${escapeAttr(rel)}"
-                          >
-                            ${svgIcon("link", 11)}
-                            <span>${escapeHtml(rel)}</span>
-                          </button>`
-                      )
-                      .join("")}
-                  </div>`
-                : ""
-            }
+            <h3 class="card-title">${escapeHtml(item.title)}</h3>
+            ${renderExpandableFact(item.id, "spark", "Curiosità", item.fact, item.extendedFact)}
+            ${item.media ? renderMedia(item.media) : ""}
           </article>`;
       }
 
-      function renderTopicCard(card) {
-        return renderTopicCardInner(card);
+      function renderCuriosityCard(item) {
+        return renderCuriosityCardInner(item);
       }
 
       function getSavedItems() {
@@ -2241,7 +2103,7 @@
           ...(currentDisplayedTodayEvent ? [currentDisplayedTodayEvent] : []),
           ...cachedEvents,
           ...getNewsPool(),
-          ...getCardsPool()
+          ...getCuriositiesPool()
         ];
 
         const uniqueMap = new Map();
@@ -2249,11 +2111,10 @@
           if (item && item.id && !uniqueMap.has(item.id)) {
             uniqueMap.set(item.id, {
               id: item.id,
-              category: item.category || "In questo giorno",
+              topic: item.topic || "In questo giorno",
               title: item.title,
               fact: item.fact,
               extendedFact: item.extendedFact || "",
-              relatedLabels: item.relatedLabels || [],
               media: item.media || null
             });
           }
@@ -2330,22 +2191,22 @@
         attachImageLoadHandler(frame, img);
       }
 
-      function renderTopicsStreamHtml(filteredTopics) {
-        const slice = filteredTopics.slice(0, visibleLimit);
+      function renderCuriositiesStreamHtml(items) {
+        const slice = items.slice(0, visibleLimit);
         const cardsHtml = slice.length
-          ? slice.map(renderTopicCard).join("")
+          ? slice.map(renderCuriosityCard).join("")
           : `<div class="empty-state">${
               isExpandingStream
-                ? "Ricerca nuove schede..."
-                : "Nessuna scheda trovata per il filtro corrente. Premi Carica altre per cercare."
+                ? "Caricamento curiosità..."
+                : "Nessuna curiosità trovata. Premi Carica altre."
             }</div>`;
 
         const footerHtml = `
           <div class="stream-footer" id="infinite-scroll-sentinel">
             <span>${
               isExpandingStream
-                ? "Caricamento schede..."
-                : `Mostrate ${slice.length} di ${filteredTopics.length}`
+                ? "Caricamento curiosità..."
+                : `Mostrate ${slice.length} di ${items.length}`
             }</span>
             <button type="button" class="load-more-btn" data-action="load-more-force">
               ${isExpandingStream ? "Carico..." : "Carica altre"}
@@ -2355,17 +2216,17 @@
         return `${cardsHtml}${footerHtml}`;
       }
 
-      function updateTopicsOnly() {
-        const filteredTopics = buildTopicsList();
-        currentDisplayedTopics = filteredTopics;
+      function updateCuriositiesOnly() {
+        const list = buildCuriositiesList();
+        currentDisplayedCuriosities = list;
 
-        const stackEl = document.getElementById("topics-cards-stack");
-        const countEl = document.getElementById("topics-count-meta");
+        const stackEl = document.getElementById("curiosita-cards-stack");
+        const countEl = document.getElementById("curiosita-count-meta");
         if (stackEl) {
-          stackEl.innerHTML = renderTopicsStreamHtml(filteredTopics);
+          stackEl.innerHTML = renderCuriositiesStreamHtml(list);
         }
         if (countEl) {
-          countEl.textContent = `${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length}`;
+          countEl.textContent = `${Math.min(visibleLimit, list.length)}/${list.length}`;
         }
         bindMediaFallbacks();
         setupVisibilityObserver();
@@ -2416,56 +2277,36 @@
         const todayEv = buildTodayEventItem(todayInfo);
         currentDisplayedTodayEvent = todayEv;
 
-        const filteredTopics = buildTopicsList();
-        currentDisplayedTopics = filteredTopics;
+        const curiositiesList = buildCuriositiesList();
+        currentDisplayedCuriosities = curiositiesList;
 
         const savedItems = getSavedItems();
 
         const feedHtml = `
           ${renderTodayCard(todayInfo, todayEv)}
-          <section class="zone-block" aria-labelledby="topics-heading">
+          <section class="zone-block" aria-labelledby="curiosita-heading">
             <div class="section-head tier-topics">
               <div class="section-title-group">
                 <span class="zone-dot topics" aria-hidden="true"></span>
-                <h2 class="section-label" id="topics-heading">Schede</h2>
+                <h2 class="section-label" id="curiosita-heading">Curiosità</h2>
               </div>
-              <span class="section-meta" id="topics-count-meta">${Math.min(visibleLimit, filteredTopics.length)}/${filteredTopics.length}</span>
+              <span class="section-meta" id="curiosita-count-meta">${Math.min(visibleLimit, curiositiesList.length)}/${curiositiesList.length}</span>
             </div>
-            <div class="gemini-glow-wrap is-compact" style="margin-bottom: 16px;">
-              <div class="controls-box">
-                <div class="search-wrap" id="search-wrap-box">
-                <span class="search-icon">${svgIcon("search", 16)}</span>
-                <input
-                  type="search"
-                  class="search-input"
-                  id="search-input"
-                  value="${escapeAttr(state.search)}"
-                  placeholder="Cerca argomento..."
-                  autocomplete="off"
-                />
-                ${
-                  state.search
-                    ? `<button type="button" class="clear-search" data-action="clear-search" aria-label="Pulisci ricerca">${svgIcon("close", 15)}</button>`
-                    : ""
-                }
-              </div>
-              <div class="filter-scroll" role="tablist" aria-label="Categorie">
-                ${CATEGORIES.map(
-                  (cat) => `
-                    <button
-                      type="button"
-                      class="chip ${state.category === cat ? "active" : ""}"
-                      data-action="set-category"
-                      data-category="${escapeAttr(cat)}"
-                    >
-                      <span>${escapeHtml(cat)}</span>
-                    </button>`
-                ).join("")}
-                </div>
-              </div>
+            <div class="topic-picker-scroll" role="tablist" aria-label="Argomenti curiosità">
+              ${CURIOSITY_TOPICS.map(
+                (t) => `
+                  <button
+                    type="button"
+                    class="topic-chip ${state.selectedTopic === t ? "active" : ""}"
+                    data-action="select-topic"
+                    data-topic="${escapeAttr(t)}"
+                  >
+                    <span>${escapeHtml(t)}</span>
+                  </button>`
+              ).join("")}
             </div>
-            <div class="cards-stack" id="topics-cards-stack">
-              ${renderTopicsStreamHtml(filteredTopics)}
+            <div class="cards-stack" id="curiosita-cards-stack">
+              ${renderCuriositiesStreamHtml(curiositiesList)}
             </div>
           </section>`;
 
@@ -2481,8 +2322,8 @@
             <div class="cards-stack">
               ${
                 savedItems.length
-                  ? savedItems.map(renderTopicCard).join("")
-                  : `<div class="empty-state">Nessun elemento salvato. Tocca il segnalibro su una scheda per conservarla qui.</div>`
+                  ? savedItems.map(renderCuriosityCard).join("")
+                  : `<div class="empty-state">Nessun elemento salvato. Tocca il segnalibro su una curiosità per conservarla qui.</div>`
               }
             </div>
           </section>`;
@@ -2518,7 +2359,7 @@
                 data-tab="feed"
               >
                 ${svgIcon("spark", 15)}
-                <span>Schede</span>
+                <span>Curiosità</span>
               </button>
               <button
                 type="button"
@@ -2545,34 +2386,6 @@
 
         bindMediaFallbacks();
         setupVisibilityObserver();
-
-        const searchEl = document.getElementById("search-input");
-        if (searchEl) {
-          searchEl.addEventListener("input", (e) => {
-            state.search = e.target.value;
-            visibleLimit = PAGE_STEP;
-            saveState();
-            syncClearSearchButton();
-            updateTopicsOnly();
-          });
-        }
-      }
-
-      function syncClearSearchButton() {
-        const wrap = document.getElementById("search-wrap-box");
-        if (!wrap) return;
-        const existingBtn = wrap.querySelector('[data-action="clear-search"]');
-        if (state.search && !existingBtn) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "clear-search";
-          btn.setAttribute("data-action", "clear-search");
-          btn.setAttribute("aria-label", "Pulisci ricerca");
-          btn.innerHTML = svgIcon("close", 15);
-          wrap.appendChild(btn);
-        } else if (!state.search && existingBtn) {
-          existingBtn.remove();
-        }
       }
 
       document.addEventListener("click", (e) => {
@@ -2589,37 +2402,18 @@
           loadMoreStream(true);
         } else if (action === "refresh-news") {
           fetchWorldNews();
-        } else if (action === "search-related") {
-          const query = btn.getAttribute("data-query") || "";
-          state.tab = "feed";
-          state.category = "Tutte";
-          state.search = query;
+        } else if (action === "select-topic") {
+          state.selectedTopic = btn.getAttribute("data-topic") || "Misti";
+          currentDisplayedCuriosities = [];
           visibleLimit = PAGE_STEP;
           saveState();
-          render();
-          const topicsHeading = document.getElementById("topics-heading");
-          if (topicsHeading) {
-            topicsHeading.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        } else if (action === "set-category") {
-          state.category = btn.getAttribute("data-category");
-          visibleLimit = PAGE_STEP;
-          saveState();
-          updateTopicsOnly();
-          document.querySelectorAll(".chip").forEach((chip) => {
-            chip.classList.toggle("active", chip.getAttribute("data-category") === state.category);
+          document.querySelectorAll(".topic-chip").forEach((chip) => {
+            chip.classList.toggle("active", chip.getAttribute("data-topic") === state.selectedTopic);
           });
-          if (buildTopicsList().length < PAGE_STEP + 2) {
+          updateCuriositiesOnly();
+          if (buildCuriositiesList().length < PAGE_STEP + 2) {
             loadMoreStream(true);
           }
-        } else if (action === "clear-search") {
-          state.search = "";
-          visibleLimit = PAGE_STEP;
-          saveState();
-          const inputEl = document.getElementById("search-input");
-          if (inputEl) inputEl.value = "";
-          btn.remove();
-          updateTopicsOnly();
         } else if (action === "set-tab") {
           const nextTab = normalizeTab(btn.getAttribute("data-tab"));
           state.tab = nextTab;
