@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ALMANAC v4.11</title>
+  <title>ALMANAC v4.12</title>
   <style>
     :root {
       --bg-app: #090B0E;
@@ -328,6 +328,12 @@
       border-color: rgba(63, 185, 80, 0.26);
     }
 
+    .tag.muted-pill {
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(242, 244, 247, 0.08);
+    }
+
     .card-actions-inline {
       display: flex;
       align-items: center;
@@ -375,6 +381,11 @@
       color: var(--text-primary);
     }
 
+    .micro-steps {
+      display: grid;
+      gap: 10px;
+    }
+
     .fact-box {
       padding: 12px 13px;
       border-radius: var(--radius-md);
@@ -387,7 +398,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .fact-kicker {
@@ -421,7 +432,7 @@
 
     .card-body {
       margin: 0;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       line-height: 1.56;
       color: var(--text-primary);
     }
@@ -430,7 +441,7 @@
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid rgba(242, 244, 247, 0.08);
-      font-size: 0.88rem;
+      font-size: 0.875rem;
       line-height: 1.56;
       color: var(--text-secondary);
       animation: fadeSlideIn 0.2s ease;
@@ -447,35 +458,26 @@
     }
 
     .key-point-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(63, 185, 80, 0.07);
-      border: 1px solid rgba(63, 185, 80, 0.22);
-      font-size: 0.825rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(63, 185, 80, 0.09) 0%, rgba(63, 185, 80, 0.03) 100%);
+      border: 1px solid rgba(63, 185, 80, 0.24);
+      border-left: 3px solid var(--ok);
+      font-size: 0.845rem;
+      line-height: 1.52;
+      color: var(--text-primary);
     }
 
     .key-point-head {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ok);
-      margin-right: 6px;
-    }
-
-    .card-sub {
-      margin: 12px 0 0;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(242, 244, 247, 0.08);
-      font-size: 0.8125rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
+      margin-bottom: 4px;
     }
 
     .media-box {
@@ -908,7 +910,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_11_online_only_state";
+      const STORAGE_KEY = "almanac_v4_12_online_only_state";
       const ROTATION_INTERVAL_MS = 1000 * 60 * 10;
       const IMAGE_TIMEOUT_MS = 8000;
       const PAGE_STEP = 6;
@@ -1053,18 +1055,38 @@
           .replace(/&gt;/gi, ">");
       }
 
-      function normalizeSentence(text) {
-        const cleaned = stripHtmlTags(text)
+      function cleanRssNoise(raw) {
+        return stripHtmlTags(raw)
+          .replace(/Leggi l['’]articolo completo su [^\n.]+/gi, " ")
+          .replace(/Continua a leggere su [^\n.]+/gi, " ")
+          .replace(/Scopri di più su [^\n.]+/gi, " ")
+          .replace(/\b(ANSA|AGI|ADNKRONOS|REUTERS|AFP|AP)\s*[-–—:]\s*/gi, " ")
+          .replace(/\[\s*\+\s*\d+\s*chars?\]/gi, " ")
+          .replace(/\s*\|\s*(ANSA|Sky TG24|Il Sole 24 ORE|The Guardian)[^|]*$/i, " ")
           .replace(/\s+/g, " ")
-          .replace(/\s*([.,;:!?])/g, "$1")
           .trim();
-        if (!cleaned) return "";
-        return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
       }
 
-      function formatCompleteExcerpt(rawText, maxChars = 190) {
-        const cleaned = stripHtmlTags(rawText)
+      function normalizeSentence(text) {
+        const cleaned = String(text || "")
           .replace(/\s+/g, " ")
+          .replace(/\s*([.,;:!?])/g, "$1")
+          .replace(/^[.,;:\-–—\s]+/, "")
+          .trim();
+        if (!cleaned) return "";
+        const capped = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+        return /[.!?]$/.test(capped) ? capped : `${capped}.`;
+      }
+
+      function splitSentences(text) {
+        const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+        if (!cleaned) return [];
+        const matches = cleaned.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g);
+        return matches ? matches.map((s) => s.trim()).filter(Boolean) : [cleaned];
+      }
+
+      function formatCompleteExcerpt(rawText, maxChars = 175) {
+        const cleaned = cleanRssNoise(rawText)
           .replace(/\s*([.,;:!?])/g, "$1")
           .trim();
         if (!cleaned) return "";
@@ -1077,22 +1099,63 @@
         if (punctuationMatches.length > 0) {
           const lastMatch = punctuationMatches[punctuationMatches.length - 1];
           const cutIndex = lastMatch.index + 1;
-          if (cutIndex >= Math.min(60, maxChars * 0.35)) {
-            return slice.slice(0, cutIndex).trim();
+          if (cutIndex >= Math.min(55, maxChars * 0.35)) {
+            return normalizeSentence(slice.slice(0, cutIndex).trim());
           }
         }
 
         const lastSpace = slice.lastIndexOf(" ");
-        const safeSlice = (lastSpace > 36 ? slice.slice(0, lastSpace) : cleaned.slice(0, maxChars))
+        const safeSlice = (lastSpace > 34 ? slice.slice(0, lastSpace) : cleaned.slice(0, maxChars))
           .replace(/[,;:\-–—]+$/g, "")
           .trim();
         return normalizeSentence(safeSlice);
       }
 
       function formatExtendedExcerpt(rawText, shortText) {
-        const full = formatCompleteExcerpt(rawText, 620);
+        const full = formatCompleteExcerpt(rawText, 580);
         if (!full || full.length <= (shortText || "").length + 25) return "";
         return full;
+      }
+
+      function buildRssSummaryAndKeyPoint(rawSummary, title, topicLabel, sourceName) {
+        const cleaned = cleanRssNoise(rawSummary);
+        const sentences = splitSentences(cleaned);
+
+        const leadRaw = sentences[0] || cleaned || title;
+        const fact = formatCompleteExcerpt(leadRaw, 165);
+
+        let keyPoint = "";
+        if (sentences.length > 1) {
+          const secondCandidate = formatCompleteExcerpt(sentences.slice(1).join(" "), 145);
+          if (secondCandidate && secondCandidate !== fact) {
+            keyPoint = secondCandidate;
+          }
+        }
+
+        if (!keyPoint) {
+          const topicClean = String(topicLabel || "attualità").toLowerCase();
+          keyPoint = `Aggiornamento su ${topicClean} verificato da ${sourceName || "fonte online"}.`;
+        }
+
+        const extendedFact = formatExtendedExcerpt(cleaned, fact);
+
+        return {
+          fact,
+          keyPoint,
+          extendedFact
+        };
+      }
+
+      function estimateReadSeconds(cardOrItem) {
+        const parts = [
+          cardOrItem.title || "",
+          cardOrItem.fact || "",
+          cardOrItem.keyPoint || "",
+          cardOrItem.whyToday || ""
+        ].join(" ");
+        const words = parts.trim().split(/\s+/).filter(Boolean).length;
+        const seconds = Math.max(15, Math.min(60, Math.round((words / 190) * 60)));
+        return `~${seconds}s`;
       }
 
       function sanitizeImageUrl(rawUrl) {
@@ -1410,29 +1473,29 @@
       function buildKeyPoint(title, category, extract, seedOffset = 0) {
         const pointsByCat = {
           Scienza: [
-            `"${title}" descrive una relazione causale misurabile: isolando la variabile dominante si capisce subito il comportamento del sistema.`,
-            `Nel caso di "${title}", la regola pratica sta nel collegare il fenomeno osservato alla scala e alle condizioni in cui avviene.`,
-            `Il punto fermo di "${title}" è che non è un'eccezione isolata, ma un principio ripetibile e verificabile.`
+            `"${title}" lega un effetto osservabile a una condizione fisica o biologica ben definita.`,
+            `Capire "${title}" significa individuare quale grandezza o parametro guida il fenomeno.`,
+            `Il punto fermo di "${title}" è che il comportamento resta ripetibile al variare delle condizioni.`
           ],
           Storia: [
-            `Su "${title}" il punto chiave è capire quale vincolo o interesse concreto ha spinto gli attori dell'epoca a cambiare assetto.`,
-            `Leggendo "${title}" emerge come una singola svolta abbia ridefinito regole, gerarchie o pratiche nel medio-lungo periodo.`,
-            `Il nucleo di "${title}" sta nel passaggio tra una fase precedente ormai instabile e un nuovo ordine operativo.`
+            `Su "${title}" il punto chiave è capire quale vincolo o interesse concreto ha spinto il cambiamento.`,
+            `La svolta di "${title}" ha ridefinito regole, rapporti di forza o pratiche durature.`,
+            `Il nucleo di "${title}" sta nel passaggio da un assetto ormai instabile a uno nuovo.`
           ],
           Geografia: [
-            `Con "${title}" la chiave di lettura è il legame diretto tra forma fisica del luogo, clima e accessibilità.`,
-            `In "${title}" conta la posizione relativa rispetto a corridoi, acque o rilievi più che la sola distanza chilometrica.`,
-            `Il punto essenziale di "${title}" è come le caratteristiche naturali condizionino insediamenti e flussi.`
+            `In "${title}" il dato centrale è il legame tra conformazione fisica del luogo, clima e flussi.`,
+            `Con "${title}" pesa la posizione relativa rispetto a corridoi, acque o rilievi più della sola distanza.`,
+            `Il punto essenziale di "${title}" è come l'ambiente fisico orienti insediamenti e risorse.`
           ],
           Geopolitica: [
-            `Su "${title}" il punto chiave è individuare chi controlla il passaggio, la risorsa o l'infrastruttura e quale costo comporta il blocco.`,
-            `In "${title}" le mosse strategiche dipendono dall'equilibrio tra autonomia interna, dipendenza esterna e costi di sostituzione.`,
-            `Il nucleo di "${title}" è il rapporto tra geografia fisica, potere statale e tenuta delle reti globali.`
+            `Su "${title}" il punto chiave è chi controlla il passaggio, la risorsa o l'infrastruttura e qual è il costo del blocco.`,
+            `In "${title}" le scelte dipendono dal rapporto tra autonomia interna, dipendenza esterna e alternative.`,
+            `Il nucleo di "${title}" è l'incrocio tra geografia, leve strategiche e tenuta delle reti.`
           ]
         };
 
         const pool = pointsByCat[category] || [
-          `Il punto chiave di "${title}" è cogliere l'idea centrale in una sola regola chiara.`
+          `Il punto chiave di "${title}" è cogliere la regola centrale in una frase.`
         ];
         const idx = ((state.sessionSeed + seedOffset + (extract ? extract.length : 0)) % pool.length + pool.length) % pool.length;
         return pool[idx];
@@ -1561,7 +1624,7 @@
         const evYear = typeof rawEvent.year === "number" ? rawEvent.year : year;
         const yearsAgo = Math.max(1, year - evYear);
         const ba = buildDynamicBeforeAfter(evYear, rawEvent.title, rawEvent.fact, dayNum, monthNum, 5);
-        const shortFact = formatCompleteExcerpt(rawEvent.fact, 190);
+        const shortFact = formatCompleteExcerpt(rawEvent.fact, 175);
         return {
           ...rawEvent,
           year: evYear,
@@ -1631,7 +1694,7 @@
         const extract = page && page.extract ? String(page.extract).trim() : "";
         if (!title || !extract || extract.length < 40) return null;
 
-        const cleanExtract = formatCompleteExcerpt(extract, 185);
+        const cleanExtract = formatCompleteExcerpt(extract, 165);
         const extendedExtract = formatExtendedExcerpt(extract, cleanExtract);
         const thumb = sanitizeImageUrl(page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null);
         const pageUrl =
@@ -1694,6 +1757,44 @@
         state.remoteCards = capped;
       }
 
+      function buildNewsRecord(rawTitle, rawUrl, rawSummary, rawPubDate, rawThumb, meta) {
+        const cleanTitle = cleanRssNoise(rawTitle);
+        const safeUrl = sanitizeHttpUrl(rawUrl);
+        if (!cleanTitle || !safeUrl) return null;
+
+        const { fact, keyPoint, extendedFact } = buildRssSummaryAndKeyPoint(
+          rawSummary || cleanTitle,
+          cleanTitle,
+          meta.topic,
+          meta.source
+        );
+        const thumb = sanitizeImageUrl(rawThumb || "");
+        const pubDate = stripHtmlTags(rawPubDate || "").trim();
+
+        return {
+          id: `online-news-${fnv1aHash(`${cleanTitle}|${safeUrl}`)}`,
+          category: "Mondo",
+          topicLabel: meta.topic,
+          sourceName: meta.source,
+          url: safeUrl,
+          publishedAt: pubDate,
+          title: cleanTitle,
+          fact,
+          extendedFact,
+          keyPoint,
+          whyToday: `Sintesi da ${meta.source} su ${String(meta.topic || "attualità").toLowerCase()}.`,
+          media: thumb
+            ? {
+                src: thumb,
+                sourceUrl: safeUrl,
+                alt: cleanTitle,
+                caption: cleanTitle,
+                credit: meta.source
+              }
+            : null
+        };
+      }
+
       function parseRssXmlOnline(xmlText, meta) {
         const items = [];
         const itemMatches = String(xmlText || "").match(/<item\b[\s\S]*?<\/item>/gi) || [];
@@ -1706,39 +1807,15 @@
           const encMatch = rawItem.match(/<enclosure[^>]+url=["']([^"']+)["']/i);
           const medMatch = rawItem.match(/<media:(?:content|thumbnail)[^>]+url=["']([^"']+)["']/i);
 
-          const cleanTitle = stripHtmlTags(titleMatch ? titleMatch[1] : "").replace(/\s+/g, " ").trim();
-          const rawUrl = stripHtmlTags(linkMatch ? linkMatch[1] : "").trim();
-          const safeUrl = sanitizeHttpUrl(rawUrl);
-          if (!cleanTitle || !safeUrl) continue;
-
-          const rawSummary = stripHtmlTags(descMatch ? descMatch[1] : cleanTitle).replace(/\s+/g, " ").trim();
-          const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 195);
-          const extendedFact = formatExtendedExcerpt(rawSummary, fact);
-          const thumb = sanitizeImageUrl((encMatch && encMatch[1]) || (medMatch && medMatch[1]) || "");
-          const pubDate = stripHtmlTags(dateMatch ? dateMatch[1] : "").trim();
-
-          items.push({
-            id: `online-news-${fnv1aHash(`${cleanTitle}|${safeUrl}`)}`,
-            category: "Mondo",
-            topicLabel: meta.topic,
-            sourceName: meta.source,
-            url: safeUrl,
-            publishedAt: pubDate,
-            title: cleanTitle,
-            fact,
-            extendedFact,
-            keyPoint: `Aggiornamento su ${meta.topic.toLowerCase()} riportato da ${meta.source}.`,
-            whyToday: `Aggiornamento online su ${meta.topic.toLowerCase()} da ${meta.source}.`,
-            media: thumb
-              ? {
-                  src: thumb,
-                  sourceUrl: safeUrl,
-                  alt: cleanTitle,
-                  caption: cleanTitle,
-                  credit: meta.source
-                }
-              : null
-          });
+          const record = buildNewsRecord(
+            titleMatch ? titleMatch[1] : "",
+            linkMatch ? linkMatch[1] : "",
+            descMatch ? descMatch[1] : "",
+            dateMatch ? dateMatch[1] : "",
+            (encMatch && encMatch[1]) || (medMatch && medMatch[1]) || "",
+            meta
+          );
+          if (record) items.push(record);
         }
 
         return items;
@@ -1760,37 +1837,17 @@
             return data.items
               .filter((it) => it && it.title && it.link)
               .slice(0, 8)
-              .map((it) => {
-                const cleanTitle = stripHtmlTags(it.title).replace(/\s+/g, " ").trim();
-                const safeUrl = sanitizeHttpUrl(it.link);
-                const rawSummary = stripHtmlTags(it.description || cleanTitle).replace(/\s+/g, " ").trim();
-                const fact = formatCompleteExcerpt(rawSummary || cleanTitle, 195);
-                const extendedFact = formatExtendedExcerpt(rawSummary, fact);
-                const thumb = sanitizeImageUrl(it.thumbnail || (it.enclosure && it.enclosure.link) || "");
-                return {
-                  id: `online-news-${fnv1aHash(`${cleanTitle}|${safeUrl}`)}`,
-                  category: "Mondo",
-                  topicLabel: feed.topic,
-                  sourceName: feed.source,
-                  url: safeUrl,
-                  publishedAt: it.pubDate || "",
-                  title: cleanTitle,
-                  fact,
-                  extendedFact,
-                  keyPoint: `Aggiornamento su ${feed.topic.toLowerCase()} riportato da ${feed.source}.`,
-                  whyToday: `Aggiornamento online su ${feed.topic.toLowerCase()} da ${feed.source}.`,
-                  media: thumb
-                    ? {
-                        src: thumb,
-                        sourceUrl: safeUrl,
-                        alt: cleanTitle,
-                        caption: cleanTitle,
-                        credit: feed.source
-                      }
-                    : null
-                };
-              })
-              .filter((x) => x.title && x.url);
+              .map((it) =>
+                buildNewsRecord(
+                  it.title,
+                  it.link,
+                  it.description || it.content || it.title,
+                  it.pubDate || "",
+                  it.thumbnail || (it.enclosure && it.enclosure.link) || "",
+                  feed
+                )
+              )
+              .filter(Boolean);
           },
           async () => {
             const controller = new AbortController();
@@ -2037,7 +2094,7 @@
                   id: `wiki-${key}-${item.year}-${idx}`,
                   year: item.year,
                   title: shortTitle,
-                  fact: formatCompleteExcerpt(item.text, 190),
+                  fact: formatCompleteExcerpt(item.text, 175),
                   rawFact: combinedRaw,
                   media: thumb
                     ? {
@@ -2377,7 +2434,9 @@
               </div>
             </div>
             <h3 class="card-title">${escapeHtml(ev.title)}</h3>
-            ${renderExpandableFact(ev.id, "calendar", "Sintesi rapida", ev.fact, ev.extendedFact)}
+            <div class="micro-steps">
+              ${renderExpandableFact(ev.id, "calendar", "Sintesi rapida", ev.fact, ev.extendedFact)}
+            </div>
             ${ev.media ? renderMedia(ev.media) : ""}
             <div class="delta-strip">
               <div class="delta-line"><strong>Prima:</strong> ${escapeHtml(ev.before)}</div>
@@ -2424,6 +2483,9 @@
         const isSaved = state.savedIds.includes(newsItem.id);
         const isRead = state.readIds.includes(newsItem.id);
         const dateLabel = formatNewsDateLabel(newsItem.publishedAt);
+        const keyPointText =
+          newsItem.keyPoint ||
+          `Aggiornamento su ${String(newsItem.topicLabel || "attualità").toLowerCase()} da ${newsItem.sourceName || "fonte online"}.`;
 
         return `
           <article class="card is-topic ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(newsItem.id)}">
@@ -2456,7 +2518,13 @@
               </div>
             </div>
             <h3 class="card-title">${escapeHtml(newsItem.title)}</h3>
-            ${renderExpandableFact(newsItem.id, "globe", "Sintesi rapida", newsItem.fact, newsItem.extendedFact)}
+            <div class="micro-steps">
+              ${renderExpandableFact(newsItem.id, "globe", "Sintesi notizia", newsItem.fact, newsItem.extendedFact)}
+              <div class="key-point-box">
+                <span class="key-point-head">${svgIcon("check", 12)} Punto chiave</span>
+                <span>${escapeHtml(keyPointText)}</span>
+              </div>
+            </div>
             ${newsItem.media ? renderMedia(newsItem.media) : ""}
             <div class="news-meta-footer">
               <span>${escapeHtml(newsItem.sourceName || "Fonte")} · ${escapeHtml(dateLabel)}</span>
@@ -2477,12 +2545,14 @@
         const isRead = state.readIds.includes(card.id);
         const relatedLabels = Array.isArray(card.relatedLabels) ? card.relatedLabels : [];
         const keyPointText = card.keyPoint || buildKeyPoint(card.title, card.category, card.fact, 1);
+        const readTime = estimateReadSeconds(card);
 
         return `
           <article class="card is-topic ${isRead ? "is-read" : ""}" data-card-id="${escapeAttr(card.id)}">
             <div class="card-top">
               <div class="tag-row">
                 <span class="tag">${escapeHtml(card.category)}</span>
+                <span class="tag muted-pill">${escapeHtml(readTime)}</span>
                 ${isRead ? `<span class="tag read">${svgIcon("check", 12)} Già letta</span>` : ""}
               </div>
               <div class="card-actions-inline">
@@ -2491,7 +2561,7 @@
                   class="mini-btn ${isRead ? "done" : ""}"
                   data-action="toggle-read"
                   data-id="${escapeAttr(card.id)}"
-                  aria-label="Segna scheda come già letta"
+                  aria-label="Segna pillola come già letta"
                 >
                   ${svgIcon("check", 14)}
                   <span>${isRead ? "Letta" : "Letta?"}</span>
@@ -2501,17 +2571,19 @@
                   class="mini-btn ${isSaved ? "active" : ""}"
                   data-action="toggle-save"
                   data-id="${escapeAttr(card.id)}"
-                  aria-label="Salva scheda"
+                  aria-label="Salva pillola"
                 >
                   ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
                 </button>
               </div>
             </div>
             <h3 class="card-title">${escapeHtml(card.title)}</h3>
-            ${renderExpandableFact(card.id, "spark", "Sintesi rapida", card.fact, card.extendedFact)}
-            <div class="key-point-box">
-              <span class="key-point-head">${svgIcon("check", 12)} Punto chiave</span>
-              <span>${escapeHtml(keyPointText)}</span>
+            <div class="micro-steps">
+              ${renderExpandableFact(card.id, "spark", "Sintesi rapida", card.fact, card.extendedFact)}
+              <div class="key-point-box">
+                <span class="key-point-head">${svgIcon("check", 12)} Punto chiave</span>
+                <span>${escapeHtml(keyPointText)}</span>
+              </div>
             </div>
             ${card.media ? renderMedia(card.media) : ""}
             <div class="why-today">
@@ -2521,7 +2593,7 @@
             ${
               relatedLabels.length
                 ? `<div class="related-strip">
-                    <span class="related-label">Vedi anche:</span>
+                    <span class="related-label">Collega:</span>
                     ${relatedLabels
                       .map(
                         (rel) => `
@@ -2813,7 +2885,7 @@
             <div class="brand">
               <span class="brand-logo" aria-hidden="true">${svgIcon("logo", 16)}</span>
               <h1 class="brand-title">ALMANAC</h1>
-              <span class="version-badge">v4.11</span>
+              <span class="version-badge">v4.12</span>
             </div>
             <div class="topbar-right">
               <span class="date-pill">${svgIcon("calendar", 13)}<span>${todayInfo.formatted}</span></span>
