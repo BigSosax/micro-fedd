@@ -8,16 +8,19 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>AETHERIA // CHRONO &amp; SYSTEMS LAB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     /* ==========================================================================
-       AETHERIA // CHRONO & SYSTEMS LAB - DESIGN SYSTEM & LAYOUT TOKENS
+       1. DESIGN TOKENS & THEME VARIABLES
        ========================================================================== */
     :root {
-      --bg-void: #06080b;
-      --bg-base: #0a0d12;
-      --bg-surface: #0f141c;
+      --bg-void: #05070a;
+      --bg-base: #090c11;
+      --bg-surface: #0e131b;
       --bg-elevated: #141b26;
-      --bg-hover: #1a2332;
+      --bg-hover: #1b2433;
       --bg-active: rgba(56, 189, 248, 0.14);
 
       --border-subtle: rgba(226, 232, 240, 0.07);
@@ -28,7 +31,7 @@
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
-      --text-inverse: #06080b;
+      --text-inverse: #05070a;
 
       --accent-cyan: #38bdf8;
       --accent-cyan-soft: rgba(56, 189, 248, 0.15);
@@ -51,30 +54,33 @@
       --radius-xl: 24px;
       --radius-pill: 9999px;
 
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
-      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.65);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.72);
 
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --header-height: 64px;
-      --sidebar-width: 248px;
+      --sidebar-width: 252px;
       --transition-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
       --transition-med: 240ms cubic-bezier(0.2, 0, 0, 1);
     }
 
     [data-theme="amber-grid"] {
-      --bg-void: #090806;
-      --bg-base: #0e0c09;
-      --bg-surface: #15120d;
-      --bg-elevated: #1c1812;
-      --bg-hover: #252018;
-      --bg-active: rgba(245, 158, 11, 0.16);
+      --bg-void: #080705;
+      --bg-base: #0d0b08;
+      --bg-surface: #14110c;
+      --bg-elevated: #1b1711;
+      --bg-hover: #241f17;
+      --bg-active: rgba(251, 191, 36, 0.16);
       --accent-cyan: #fbbf24;
       --accent-cyan-soft: rgba(251, 191, 36, 0.16);
       --border-focus: #fbbf24;
     }
 
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
     *,
     *::before,
     *::after {
@@ -95,7 +101,7 @@
       margin: 0;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.07), transparent 42%),
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.08), transparent 42%),
         radial-gradient(circle at 88% 18%, rgba(167, 139, 250, 0.06), transparent 45%),
         radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.05), transparent 50%),
         var(--bg-void);
@@ -134,7 +140,7 @@
     }
 
     /* ==========================================================================
-       APP SHELL & RESPONSIVE ARCHITECTURE
+       3. SHELL, HEADER, SIDEBAR & MOBILE NAVIGATION
        ========================================================================== */
     .aetheria-shell {
       display: grid;
@@ -154,7 +160,7 @@
       gap: 12px;
       min-height: calc(var(--header-height) + var(--safe-top));
       padding: calc(var(--safe-top) + 8px) 16px 8px;
-      background: rgba(10, 13, 18, 0.86);
+      background: rgba(9, 12, 17, 0.88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-subtle);
@@ -177,7 +183,7 @@
       place-items: center;
       color: var(--accent-cyan);
       flex-shrink: 0;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     .brand-titles {
@@ -286,7 +292,6 @@
       border-color: rgba(56, 189, 248, 0.35);
     }
 
-    /* Main Workspace Layout */
     .workspace-body {
       display: grid;
       grid-template-columns: 1fr;
@@ -313,7 +318,7 @@
         gap: 20px;
         padding: 18px 14px 20px 16px;
         border-right: 1px solid var(--border-subtle);
-        background: rgba(15, 20, 28, 0.45);
+        background: rgba(14, 19, 27, 0.45);
         position: sticky;
         top: var(--header-height);
         height: calc(100dvh - var(--header-height));
@@ -404,7 +409,6 @@
       justify-content: space-between;
     }
 
-    /* Mobile Bottom Tab Bar */
     .bottom-tabbar {
       position: fixed;
       left: 0;
@@ -415,7 +419,7 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       padding: 6px 8px calc(var(--safe-bottom) + 6px);
-      background: rgba(10, 13, 18, 0.92);
+      background: rgba(9, 12, 17, 0.94);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-top: 1px solid var(--border-default);
@@ -446,7 +450,9 @@
       background: var(--bg-active);
     }
 
-    /* Main Content Container */
+    /* ==========================================================================
+       4. VIEW HEADERS, PANELS, KPIs & FORM CONTROLS
+       ========================================================================== */
     .main-stage {
       padding: 16px;
       min-width: 0;
@@ -502,9 +508,6 @@
       gap: 8px;
     }
 
-    /* ==========================================================================
-       CARDS, METRICS, BUTTONS & FORM CONTROLS
-       ========================================================================== */
     .panel {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -570,7 +573,7 @@
       right: 0;
       height: 2px;
       background: var(--kpi-color, var(--accent-cyan));
-      opacity: 0.75;
+      opacity: 0.8;
     }
 
     .kpi-label {
@@ -697,6 +700,12 @@
       resize: vertical;
     }
 
+    .textarea-field.note-box {
+      min-height: 88px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+    }
+
     .input-field:focus,
     .select-field:focus,
     .textarea-field:focus {
@@ -733,7 +742,7 @@
     }
 
     /* ==========================================================================
-       OBSERVATORY GRID & SIMULATION CANVAS
+       5. OBSERVATORY CANVAS & TELEMETRY SPARKLINES
        ========================================================================== */
     .observatory-grid {
       display: grid;
@@ -752,7 +761,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
-      min-height: 290px;
+      min-height: 280px;
       border-radius: var(--radius-md);
       overflow: hidden;
       background: #05070a;
@@ -780,7 +789,7 @@
     }
 
     .sim-hud-badge {
-      background: rgba(8, 11, 16, 0.78);
+      background: rgba(8, 11, 16, 0.82);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-xs);
@@ -820,44 +829,23 @@
       color: var(--accent-cyan);
     }
 
-    .sparkline-canvas {
+    .sparkline-svg-wrap {
+      width: 100%;
+      height: 118px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .sparkline-svg {
       display: block;
       width: 100%;
-      height: 110px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .event-feed-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 240px;
-      overflow-y: auto;
-    }
-
-    .feed-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 11px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.78rem;
-    }
-
-    .feed-row-time {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      white-space: nowrap;
+      height: 100%;
     }
 
     /* ==========================================================================
-       ATLAS & KNOWLEDGE EXPLORER
+       6. ATLAS CATALOG, COMPARISON & INSPECTOR
        ========================================================================== */
     .filter-toolbar {
       display: grid;
@@ -999,10 +987,9 @@
       border-top: 1px solid var(--border-subtle);
     }
 
-    /* Comparison Matrix */
     .compare-table-wrap {
       overflow-x: auto;
-      margin-top: 16px;
+      margin-top: 12px;
     }
 
     table.compare-table {
@@ -1028,8 +1015,34 @@
     }
 
     /* ==========================================================================
-       CHRONO LAB & TIMELINE SCRUBBER
+       7. CHRONO LAB TIMELINE & EPOCH MARKERS
        ========================================================================== */
+    .epoch-marker-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .epoch-marker-btn {
+      padding: 7px 6px;
+      border-radius: var(--radius-xs);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: all var(--transition-fast);
+    }
+
+    .epoch-marker-btn.active {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
     .timeline-track-list {
       display: flex;
       flex-direction: column;
@@ -1039,7 +1052,7 @@
 
     .milestone-item {
       display: grid;
-      grid-template-columns: 82px 1fr auto;
+      grid-template-columns: 78px 1fr auto;
       gap: 12px;
       align-items: center;
       padding: 12px 14px;
@@ -1062,7 +1075,7 @@
     }
 
     /* ==========================================================================
-       SYSTEM CONSOLE, LOGS & INSPECTOR DRAWER
+       8. CONSOLE LOGS, STORAGE INSPECTOR, MODAL & TOASTS
        ========================================================================== */
     .console-grid {
       display: grid;
@@ -1079,11 +1092,11 @@
     .log-stream {
       font-family: var(--font-mono);
       font-size: 0.74rem;
-      background: #06080b;
+      background: #05070a;
       border: 1px solid var(--border-default);
       border-radius: var(--radius-md);
       padding: 12px;
-      max-height: 340px;
+      max-height: 360px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -1092,7 +1105,7 @@
 
     .log-line {
       display: grid;
-      grid-template-columns: 76px 56px 1fr;
+      grid-template-columns: 76px 54px 1fr;
       gap: 8px;
       line-height: 1.4;
     }
@@ -1101,17 +1114,35 @@
     .log-lvl-warn { color: var(--accent-amber); }
     .log-lvl-ok { color: var(--accent-emerald); }
 
-    /* Modal / Inspector Drawer */
+    .storage-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .storage-kv-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(4, 6, 9, 0.76);
+      background: rgba(4, 6, 9, 0.78);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
       padding: 12px;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
     }
 
     @media (min-width: 768px) {
@@ -1168,18 +1199,6 @@
       box-shadow: var(--shadow-md);
       animation: sheetEnter 160ms ease-out;
     }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
   </style>
 </head>
 <body>
@@ -1229,7 +1248,6 @@
 
     <!-- Workspace Body -->
     <div class="workspace-body">
-      <!-- Desktop Sidebar Navigation -->
       <aside class="sidebar-nav" aria-label="Navigazione moduli principali">
         <div>
           <div class="nav-group-label">Moduli operativi</div>
@@ -1274,10 +1292,7 @@
         </div>
       </aside>
 
-      <!-- Dynamic View Stage -->
-      <main class="main-stage" id="main-stage" tabindex="-1">
-        <!-- Populated dynamically per view -->
-      </main>
+      <main class="main-stage" id="main-stage" tabindex="-1"></main>
     </div>
 
     <!-- Mobile Bottom Tab Bar -->
@@ -1321,11 +1336,6 @@
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
 
   <script>
-    /**
-     * =========================================================================
-     * AETHERIA // CHRONO & SYSTEMS LAB - COMPLETE CLIENT ENGINE
-     * =========================================================================
-     */
     (function () {
       "use strict";
 
@@ -1333,9 +1343,9 @@
       const MAX_LOGS = 120;
       const MAX_HISTORY = 140;
 
-      /* -----------------------------------------------------------------------
-         1. DATASET ARCHETIPICO: SISTEMI, MODELLI DINAMICI & EPOCALITA'
-         ----------------------------------------------------------------------- */
+      /* =======================================================================
+         CATALOGO SISTEMI & EPOCALITA'
+         ======================================================================= */
       const CATALOG_SYSTEMS = [
         {
           id: "sys-lorenz-attractor",
@@ -1530,9 +1540,9 @@
         }
       };
 
-      /* -----------------------------------------------------------------------
-         2. STATO APPLICATIVO E PERSISTENZA SICURA IN LOCALSTORAGE
-         ----------------------------------------------------------------------- */
+      /* =======================================================================
+         STATO & PERSISTENZA
+         ======================================================================= */
       function createDefaultState() {
         return {
           activeView: "observatory",
@@ -1543,6 +1553,7 @@
             speed: 1.15,
             coupling: 0.65,
             resolution: 28,
+            mode: "vortex",
             simTime: 0,
             stepCount: 0,
             energyMetric: 68.4,
@@ -1553,14 +1564,18 @@
             domain: "all",
             sortBy: "stability",
             favorites: ["sys-lorenz-attractor", "sys-mesh-consensus"],
-            compareIds: ["sys-lorenz-attractor", "sys-thermal-gradient"]
+            compareIds: ["sys-lorenz-attractor", "sys-thermal-gradient"],
+            userNotes: {}
           },
           chrono: {
             scrubIndex: 2,
-            scaleFactor: 1.0,
-            selectedDomain: "all"
+            scaleFactor: 1.0
           },
-          history: [],
+          history: [
+            { t: 0.0, energy: 64.0, coherence: 78.0 },
+            { t: 1.0, energy: 66.2, coherence: 79.4 },
+            { t: 2.0, energy: 68.4, coherence: 81.2 }
+          ],
           logs: []
         };
       }
@@ -1586,16 +1601,17 @@
               ...defaults.atlas,
               ...(parsed.atlas && typeof parsed.atlas === "object" ? parsed.atlas : {}),
               favorites: Array.isArray(parsed.atlas?.favorites) ? parsed.atlas.favorites : defaults.atlas.favorites,
-              compareIds: Array.isArray(parsed.atlas?.compareIds) ? parsed.atlas.compareIds.slice(0, 3) : defaults.atlas.compareIds
+              compareIds: Array.isArray(parsed.atlas?.compareIds) ? parsed.atlas.compareIds.slice(0, 3) : defaults.atlas.compareIds,
+              userNotes: parsed.atlas?.userNotes && typeof parsed.atlas.userNotes === "object" ? parsed.atlas.userNotes : {}
             },
             chrono: {
               ...defaults.chrono,
               ...(parsed.chrono && typeof parsed.chrono === "object" ? parsed.chrono : {})
             },
-            history: Array.isArray(parsed.history) ? parsed.history.slice(-MAX_HISTORY) : [],
-            logs: Array.isArray(parsed.logs) ? parsed.logs.slice(-MAX_LOGS) : []
+            history: Array.isArray(parsed.history) ? parsed.history.slice(-MAX_HISTORY) : defaults.history,
+            logs: Array.isArray(parsed.logs) ? parsed.logs.slice(-MAX_LOGS) : defaults.logs
           };
-        } catch (err) {
+        } catch (_) {
           return defaults;
         }
       }
@@ -1611,7 +1627,7 @@
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
         } catch (err) {
-          console.warn("Salvataggio localStorage non riuscito:", err);
+          console.warn("Errore salvataggio localStorage:", err);
         }
       }
 
@@ -1666,22 +1682,21 @@
           .replace(/'/g, "&#39;");
       }
 
-      /* -----------------------------------------------------------------------
-         3. MOTORE DI SIMULAZIONE SU CANVAS (PARTICELLE, ONDE, PERTURBAZIONI)
-         ----------------------------------------------------------------------- */
+      /* =======================================================================
+         MOTORE DI SIMULAZIONE 2D (CANVAS) & SPARKLINE SVG
+         ======================================================================= */
       let particles = [];
       let perturbations = [];
-      let rafId = null;
       let lastFrameTime = performance.now();
       let lastTelemetrySample = 0;
 
       function createParticle(index, total, width, height) {
         const cx = width * 0.5;
         const cy = height * 0.5;
-        const maxR = Math.max(40, Math.min(width, height) * 0.38);
+        const maxR = Math.max(36, Math.min(width, height) * 0.38);
         const ringRatio = (index + 0.5) / Math.max(1, total);
-        const radius = 24 + ringRatio * maxR;
-        const angle = (index * 2.3999632) % (Math.PI * 2); // golden angle distribution
+        const radius = 22 + ringRatio * maxR;
+        const angle = (index * 2.3999632) % (Math.PI * 2);
         return {
           id: index,
           x: cx + Math.cos(angle) * radius,
@@ -1733,7 +1748,7 @@
           }
         });
 
-        appendLog("info", `Impulso iniettato sul campo alle coordinate (${Math.round(x)}, ${Math.round(y)}).`);
+        appendLog("info", `Impulso iniettato alle coordinate (${Math.round(x)}, ${Math.round(y)}).`);
       }
 
       function resizeCanvasToDisplaySize(canvas) {
@@ -1805,7 +1820,6 @@
             p.vx = (p.vx + (targetX - p.x) * (3.2 + coupling * 3)) * 0.9;
             p.vy = (p.vy + (targetY - p.y) * (3.2 + coupling * 3)) * 0.9;
           } else {
-            // vortex / orbital coupling
             const radialErr = (p.baseRadius - dist) * 0.85;
             const swirl = (42 + coupling * 55) / Math.max(0.45, dist / 95);
             const ax = tx * swirl + nx * radialErr;
@@ -1818,7 +1832,6 @@
           p.y += p.vy * deltaT * 32;
           p.phase += deltaT * (1.6 + coupling * 2.2);
 
-          // Soft boundary containment
           const pad = 16;
           if (p.x < pad) { p.x = pad; p.vx = Math.abs(p.vx) * 0.7; }
           if (p.x > width - pad) { p.x = width - pad; p.vx = -Math.abs(p.vx) * 0.7; }
@@ -1874,12 +1887,11 @@
         ctx.scale(dpr, dpr);
 
         const isAmber = state.theme === "amber-grid";
-        const primaryStroke = isAmber ? "rgba(251, 191, 36, 0.88)" : "rgba(56, 189, 248, 0.9)";
+        const primaryStroke = isAmber ? "rgba(251, 191, 36, 0.9)" : "rgba(56, 189, 248, 0.92)";
         const linkStroke = isAmber ? "rgba(251, 191, 36, 0.14)" : "rgba(56, 189, 248, 0.14)";
         const gridStroke = "rgba(148, 163, 184, 0.06)";
 
-        // Background + subtle coordinate grid
-        ctx.fillStyle = "#06080c";
+        ctx.fillStyle = "#05070a";
         ctx.fillRect(0, 0, width, height);
 
         const stepGrid = 36;
@@ -1896,7 +1908,6 @@
         }
         ctx.stroke();
 
-        // Coupling links between nearby particles
         const maxDist = 72 + state.sim.coupling * 55;
         ctx.strokeStyle = linkStroke;
         ctx.lineWidth = 1;
@@ -1914,7 +1925,6 @@
           }
         }
 
-        // Active perturbations
         perturbations.forEach((pert) => {
           ctx.strokeStyle = `rgba(167, 139, 250, ${Math.max(0, pert.alpha)})`;
           ctx.lineWidth = 2;
@@ -1923,7 +1933,6 @@
           ctx.stroke();
         });
 
-        // Particles
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           ctx.fillStyle = primaryStroke;
@@ -1931,7 +1940,7 @@
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "rgba(16, 185, 129, 0.35)";
+          ctx.fillStyle = "rgba(16, 185, 129, 0.34)";
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size * 2.1, 0, Math.PI * 2);
           ctx.fill();
@@ -1945,53 +1954,44 @@
         }
       }
 
-      function drawSparkline() {
-        const spark = document.getElementById("telemetry-sparkline");
-        if (!spark) return;
-        const ctx = spark.getContext("2d");
-        if (!ctx) return;
+      function buildPolylinePoints(series, accessor, width, height) {
+        if (!series || series.length < 2) return "";
+        return series
+          .map((pt, idx) => {
+            const x = (idx / (series.length - 1)) * (width - 20) + 10;
+            const val = Math.min(100, Math.max(0, Number(accessor(pt)) || 0));
+            const y = height - 12 - (val / 100) * (height - 24);
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(" ");
+      }
 
-        const rect = spark.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.max(100, Math.round(rect.width * dpr));
-        const h = Math.max(60, Math.round(rect.height * dpr));
-        if (spark.width !== w || spark.height !== h) {
-          spark.width = w;
-          spark.height = h;
-        }
-
-        ctx.save();
-        ctx.scale(dpr, dpr);
-        const cw = rect.width;
-        const ch = rect.height;
-        ctx.clearRect(0, 0, cw, ch);
-
+      function renderSparklineSvg() {
+        const wrap = document.getElementById("sparkline-svg-wrap");
+        if (!wrap) return;
         const series = state.history.slice(-45);
+        const w = 360;
+        const h = 118;
+
         if (series.length < 2) {
-          ctx.fillStyle = "#64748b";
-          ctx.font = "12px monospace";
-          ctx.fillText("Raccolta campioni telemetrici in corso...", 12, ch * 0.55);
-          ctx.restore();
+          wrap.innerHTML = `
+            <svg class="sparkline-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Telemetria in attesa di campioni">
+              <text x="14" y="62" fill="#64748b" font-size="12" font-family="monospace">Raccolta campioni telemetrici in corso...</text>
+            </svg>`;
           return;
         }
 
-        const plotCurve = (accessor, strokeColor) => {
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          series.forEach((pt, idx) => {
-            const x = (idx / (series.length - 1)) * (cw - 20) + 10;
-            const val = Math.min(100, Math.max(0, accessor(pt)));
-            const y = ch - 12 - (val / 100) * (ch - 24);
-            if (idx === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-          ctx.stroke();
-        };
+        const energyPts = buildPolylinePoints(series, (pt) => pt.energy, w, h);
+        const coherencePts = buildPolylinePoints(series, (pt) => pt.coherence, w, h);
 
-        plotCurve((pt) => pt.energy, "#38bdf8");
-        plotCurve((pt) => pt.coherence, "#10b981");
-        ctx.restore();
+        wrap.innerHTML = `
+          <svg class="sparkline-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Grafico telemetrico di energia e coerenza">
+            <line x1="10" y1="30" x2="${w - 10}" y2="30" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+            <line x1="10" y1="60" x2="${w - 10}" y2="60" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+            <line x1="10" y1="90" x2="${w - 10}" y2="90" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+            <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${energyPts}" />
+            <polyline fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${coherencePts}" />
+          </svg>`;
       }
 
       function updateLiveTelemetryDom() {
@@ -2001,7 +2001,7 @@
         if (kpiEnergy) kpiEnergy.textContent = `${state.sim.energyMetric}%`;
         if (kpiCoherence) kpiCoherence.textContent = `${state.sim.coherenceMetric}%`;
         if (kpiTime) kpiTime.textContent = `${state.sim.simTime.toFixed(1)}s`;
-        drawSparkline();
+        renderSparklineSvg();
       }
 
       function animationLoop(now) {
@@ -2015,12 +2015,12 @@
           drawSimulation();
         }
 
-        rafId = requestAnimationFrame(animationLoop);
+        requestAnimationFrame(animationLoop);
       }
 
-      /* -----------------------------------------------------------------------
-         4. RENDERING VISTE PRINCIPALI (OSSERVATORIO, ATLANTE, CHRONO, CONSOLE)
-         ----------------------------------------------------------------------- */
+      /* =======================================================================
+         VISTE PRINCIPALI
+         ======================================================================= */
       function renderObservatoryView(stage) {
         const preset = state.sim.preset || "orbital";
         stage.innerHTML = `
@@ -2028,7 +2028,7 @@
             <div>
               <div class="view-kicker">VISTA 01 // TELEMETRIA &amp; CAMPO DINAMICO</div>
               <h2 class="view-title">Osservatorio dei Sistemi</h2>
-              <p class="view-desc">Simulazione interattiva multi-nodo con risposta alle perturbazioni e telemetria locale.</p>
+              <p class="view-desc">Simulazione interattiva multi-nodo con risposta alle perturbazioni e sparkline telemetriche.</p>
             </div>
             <div class="view-actions">
               <button type="button" class="btn btn-sm" id="btn-step-once">Passo singolo (S)</button>
@@ -2124,10 +2124,10 @@
 
               <section class="panel" aria-label="Andamento telemetrico">
                 <div class="panel-header">
-                  <h3 class="panel-title">Serie Telemetrica</h3>
+                  <h3 class="panel-title">Sparkline Telemetrica</h3>
                   <span class="panel-meta"><span style="color:var(--accent-cyan);">■</span> Energia · <span style="color:var(--accent-emerald);">■</span> Coerenza</span>
                 </div>
-                <canvas id="telemetry-sparkline" class="sparkline-canvas"></canvas>
+                <div class="sparkline-svg-wrap" id="sparkline-svg-wrap"></div>
               </section>
             </div>
           </div>
@@ -2135,9 +2135,8 @@
 
         rebuildParticles();
         drawSimulation();
-        drawSparkline();
+        renderSparklineSvg();
 
-        // Bind Observatory events
         const canvas = document.getElementById("sim-canvas");
         if (canvas) {
           canvas.addEventListener("pointerdown", (ev) => {
@@ -2145,7 +2144,7 @@
           });
         }
 
-        document.querySelectorAll("[data-preset]").forEach((btn) => {
+        stage.querySelectorAll("[data-preset]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const pKey = btn.getAttribute("data-preset");
             const cfg = SIM_PRESETS[pKey];
@@ -2157,33 +2156,31 @@
             state.sim.resolution = cfg.resolution;
             rebuildParticles();
             persistState();
-            appendLog("info", `Preset attivo impostato su "${cfg.label}".`);
+            appendLog("info", `Preset impostato su "${cfg.label}".`);
             renderCurrentView();
           });
         });
 
-        const speedInput = document.getElementById("ctrl-speed");
-        speedInput?.addEventListener("input", (e) => {
+        document.getElementById("ctrl-speed")?.addEventListener("input", (e) => {
           state.sim.speed = parseFloat(e.target.value);
           const lbl = document.getElementById("val-speed");
           if (lbl) lbl.textContent = `${state.sim.speed.toFixed(2)}x`;
           persistState();
         });
 
-        const couplingInput = document.getElementById("ctrl-coupling");
-        couplingInput?.addEventListener("input", (e) => {
+        document.getElementById("ctrl-coupling")?.addEventListener("input", (e) => {
           state.sim.coupling = parseFloat(e.target.value);
           const lbl = document.getElementById("val-coupling");
           if (lbl) lbl.textContent = `${Math.round(state.sim.coupling * 100)}%`;
           persistState();
         });
 
-        const resInput = document.getElementById("ctrl-resolution");
-        resInput?.addEventListener("input", (e) => {
+        document.getElementById("ctrl-resolution")?.addEventListener("input", (e) => {
           state.sim.resolution = parseInt(e.target.value, 10);
           const lbl = document.getElementById("val-resolution");
           if (lbl) lbl.textContent = `${state.sim.resolution} nodi`;
           rebuildParticles();
+          updateBadges();
           persistState();
         });
 
@@ -2214,7 +2211,8 @@
         const filtered = CATALOG_SYSTEMS.filter((sys) => {
           if (dom !== "all" && sys.domain !== dom) return false;
           if (!q) return true;
-          const hay = `${sys.code} ${sys.name} ${sys.domainLabel} ${sys.summary} ${sys.tags.join(" ")}`.toLowerCase();
+          const noteText = state.atlas.userNotes[sys.id] || "";
+          const hay = `${sys.code} ${sys.name} ${sys.domainLabel} ${sys.summary} ${sys.tags.join(" ")} ${noteText}`.toLowerCase();
           return hay.includes(q);
         });
 
@@ -2235,7 +2233,7 @@
             <div>
               <div class="view-kicker">VISTA 02 // ARCHIVIO MODELLI &amp; CONFRONTO</div>
               <h2 class="view-title">Atlante dei Sistemi</h2>
-              <p class="view-desc">Esplora modelli dinamici, salva schede preferite, ispeziona formule e confronta parametri.</p>
+              <p class="view-desc">Filtra i sistemi, aggiungi note personali, salva segnalibri e confronta fino a 3 modelli.</p>
             </div>
             <div class="view-actions">
               <span class="status-chip mono">Confronto: ${comparedSystems.length}/3</span>
@@ -2243,7 +2241,7 @@
           </div>
 
           <div class="filter-toolbar panel" style="padding:12px;">
-            <input type="search" class="input-field" id="atlas-search" value="${escapeHtml(state.atlas.search)}" placeholder="Cerca per nome, codice o tag..." aria-label="Cerca nell'atlante" />
+            <input type="search" class="input-field" id="atlas-search" value="${escapeHtml(state.atlas.search)}" placeholder="Cerca per nome, codice, tag o nota..." aria-label="Cerca nell'atlante" />
             <select class="select-field" id="atlas-domain" aria-label="Filtra per dominio">
               <option value="all" ${state.atlas.domain === "all" ? "selected" : ""}>Tutti i domini</option>
               <option value="orbital" ${state.atlas.domain === "orbital" ? "selected" : ""}>Dinamica &amp; Campi</option>
@@ -2269,12 +2267,13 @@
               ${items.map((sys) => {
                 const isFav = state.atlas.favorites.includes(sys.id);
                 const isComp = state.atlas.compareIds.includes(sys.id);
+                const hasNote = Boolean((state.atlas.userNotes[sys.id] || "").trim());
                 return `
                   <article class="system-card ${isComp ? "compared" : ""}">
                     <div>
                       <div class="card-top-meta">
                         <span class="domain-tag ${escapeHtml(sys.domain)}">${escapeHtml(sys.domainLabel)}</span>
-                        <span class="panel-meta">${escapeHtml(sys.code)}</span>
+                        <span class="panel-meta">${escapeHtml(sys.code)}${hasNote ? " · NOTA" : ""}</span>
                       </div>
                       <h3 class="system-title">${escapeHtml(sys.name)}</h3>
                       <p class="system-summary">${escapeHtml(sys.summary)}</p>
@@ -2304,7 +2303,7 @@
                         <button type="button" class="btn btn-sm" data-inspect="${escapeAttr(sys.id)}">Ispeziona</button>
                         <button type="button" class="btn btn-sm ${isComp ? "btn-primary" : ""}" data-compare="${escapeAttr(sys.id)}">${isComp ? "Nel confronto" : "Confronta"}</button>
                       </div>
-                      <button type="button" class="icon-btn ${isFav ? "active" : ""}" data-fav="${escapeAttr(sys.id)}" title="Salva preferito" aria-label="Salva ${escapeHtml(sys.name)} tra i preferiti">
+                      <button type="button" class="icon-btn ${isFav ? "active" : ""}" data-fav="${escapeAttr(sys.id)}" title="Salva segnalibro" aria-label="Salva ${escapeHtml(sys.name)} tra i segnalibri">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
                           <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                         </svg>
@@ -2393,13 +2392,12 @@
             const id = btn.getAttribute("data-fav");
             if (state.atlas.favorites.includes(id)) {
               state.atlas.favorites = state.atlas.favorites.filter((x) => x !== id);
-              showToast("Rimosso dai preferiti");
+              showToast("Segnalibro rimosso");
             } else {
               state.atlas.favorites.push(id);
-              showToast("Salvato nei preferiti");
+              showToast("Segnalibro salvato");
             }
             persistState();
-            updateBadges();
             renderAtlasView(stage);
           });
         });
@@ -2430,24 +2428,31 @@
         stage.innerHTML = `
           <div class="view-header">
             <div>
-              <div class="view-kicker">VISTA 03 // EVOLUZIONE STORICA &amp; SCALA TEMPORALE</div>
+              <div class="view-kicker">VISTA 03 // EVOLUZIONE STORICA &amp; EPOCHE</div>
               <h2 class="view-title">Laboratorio Chrono</h2>
-              <p class="view-desc">Scorri le tappe concettuali dei sistemi dinamici e analizza l'impatto sulla modellazione moderna.</p>
+              <p class="view-desc">Scorri le epoche fondative con marker rapidi e valuta la scala di complessità dei modelli.</p>
             </div>
           </div>
 
           <section class="panel" style="margin-bottom:16px;">
             <div class="panel-header">
-              <h3 class="panel-title">Scrubber Temporale Interattivo</h3>
+              <h3 class="panel-title">Scrubber Temporale &amp; Marker Epoca</h3>
               <span class="panel-meta mono">ANNO ${activeEra.year} · ${activeEra.code}</span>
             </div>
 
             <div class="control-row">
               <div class="control-label-row">
-                <label for="chrono-scrubber">Seleziona tappa (${idx + 1} di ${CHRONO_MILESTONES.length})</label>
+                <label for="chrono-scrubber">Cursore cronologico (${idx + 1} di ${CHRONO_MILESTONES.length})</label>
                 <span class="control-val">${activeEra.year} — ${escapeHtml(activeEra.category)}</span>
               </div>
               <input type="range" id="chrono-scrubber" min="0" max="${CHRONO_MILESTONES.length - 1}" step="1" value="${idx}" />
+              <div class="epoch-marker-bar" role="group" aria-label="Marker epoche storiche">
+                ${CHRONO_MILESTONES.map((m, mIdx) => `
+                  <button type="button" class="epoch-marker-btn ${mIdx === idx ? "active" : ""}" data-select-era="${mIdx}">
+                    ${m.year}
+                  </button>
+                `).join("")}
+              </div>
             </div>
 
             <div class="control-row" style="margin-bottom:0;">
@@ -2473,7 +2478,7 @@
 
           <section class="panel">
             <div class="panel-header">
-              <h3 class="panel-title">Sequenza Cronologica Completa</h3>
+              <h3 class="panel-title">Sequenza Epoche &amp; Eventi Chiave</h3>
               <span class="panel-meta">${CHRONO_MILESTONES.length} tappe</span>
             </div>
             <div class="timeline-track-list">
@@ -2484,7 +2489,7 @@
                     <div style="font-weight:650;font-size:0.9rem;">${escapeHtml(m.title)}</div>
                     <div class="system-summary" style="font-size:0.8rem;">${escapeHtml(m.description)}</div>
                   </div>
-                  <button type="button" class="btn btn-sm" data-select-era="${mIdx}">Seleziona</button>
+                  <button type="button" class="btn btn-sm" data-select-era="${mIdx}">Ispeziona</button>
                 </div>
               `).join("")}
             </div>
@@ -2505,9 +2510,10 @@
 
         stage.querySelectorAll("[data-select-era]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.chrono.scrubIndex = parseInt(btn.getAttribute("data-select-era"), 10);
+            const targetIdx = parseInt(btn.getAttribute("data-select-era"), 10);
+            state.chrono.scrubIndex = targetIdx;
             persistState();
-            appendLog("info", `Selezionata tappa cronologica indice #${state.chrono.scrubIndex + 1}.`);
+            appendLog("info", `Epoca ${CHRONO_MILESTONES[targetIdx].year} selezionata nel laboratorio Chrono.`);
             renderChronoView(stage);
           });
         });
@@ -2533,24 +2539,25 @@
 
       function renderConsoleView(stage) {
         const serializedJson = JSON.stringify(state, null, 2);
+        const byteSize = new Blob([serializedJson]).size;
 
         stage.innerHTML = `
           <div class="view-header">
             <div>
-              <div class="view-kicker">VISTA 04 // DIAGNOSTICA, PERSISTENZA &amp; LOG</div>
+              <div class="view-kicker">VISTA 04 // DIAGNOSTICA, STORAGE &amp; STATO</div>
               <h2 class="view-title">Console di Sistema</h2>
-              <p class="view-desc">Esporta o importa lo stato JSON in localStorage, ispeziona il log eventi o ripristina i valori iniziali.</p>
+              <p class="view-desc">Ispeziona il registro eventi, verifica lo storage locale, esporta o importa JSON e ripristina lo stato.</p>
             </div>
             <div class="view-actions">
-              <button type="button" class="btn btn-sm" id="btn-copy-state">Copia JSON</button>
-              <button type="button" class="btn btn-sm btn-danger" id="btn-factory-reset">Ripristina fabbrica</button>
+              <button type="button" class="btn btn-sm" id="btn-copy-state">Esporta JSON</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btn-factory-reset">Reset completo</button>
             </div>
           </div>
 
           <div class="console-grid">
             <section class="panel">
               <div class="panel-header">
-                <h3 class="panel-title">Registro Diagnostico Locale</h3>
+                <h3 class="panel-title">Log Eventi Live</h3>
                 <button type="button" class="btn btn-sm" id="btn-clear-logs">Pulisci log</button>
               </div>
               <div class="log-stream" id="console-log-stream"></div>
@@ -2558,9 +2565,21 @@
 
             <section class="panel">
               <div class="panel-header">
-                <h3 class="panel-title">Stato Persistente (JSON)</h3>
-                <button type="button" class="btn btn-sm btn-primary" id="btn-import-state">Applica JSON</button>
+                <h3 class="panel-title">Ispettore Storage &amp; Stato JSON</h3>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-import-state">Importa JSON</button>
               </div>
+
+              <div class="storage-kv-grid">
+                <div class="storage-kv-box">
+                  <div class="mini-stat-label">Chiave Storage</div>
+                  <div class="mono" style="font-size:0.74rem;color:var(--accent-cyan);">${escapeHtml(STORAGE_KEY)}</div>
+                </div>
+                <div class="storage-kv-box">
+                  <div class="mini-stat-label">Dimensione Snapshot</div>
+                  <div class="mono" style="font-size:0.74rem;">${byteSize} bytes · ${state.history.length} campioni</div>
+                </div>
+              </div>
+
               <textarea class="textarea-field" id="state-json-editor" aria-label="Editor JSON dello stato applicativo">${escapeHtml(serializedJson)}</textarea>
             </section>
           </div>
@@ -2573,7 +2592,7 @@
           persistState();
           updateBadges();
           renderConsoleView(stage);
-          showToast("Registro svuotato");
+          showToast("Log svuotato");
         });
 
         document.getElementById("btn-copy-state")?.addEventListener("click", async () => {
@@ -2589,8 +2608,8 @@
               document.execCommand("copy");
               ta.remove();
             }
-            showToast("Stato JSON copiato negli appunti");
-            appendLog("ok", "Esportato snapshot JSON negli appunti.");
+            showToast("Snapshot JSON copiato negli appunti");
+            appendLog("ok", "Esportato stato JSON negli appunti.");
           } catch (_) {
             showToast("Copia non disponibile in questo contesto");
           }
@@ -2609,7 +2628,11 @@
               ...defaults,
               ...candidate,
               sim: { ...defaults.sim, ...(candidate.sim || {}) },
-              atlas: { ...defaults.atlas, ...(candidate.atlas || {}) },
+              atlas: {
+                ...defaults.atlas,
+                ...(candidate.atlas || {}),
+                userNotes: { ...defaults.atlas.userNotes, ...(candidate.atlas?.userNotes || {}) }
+              },
               chrono: { ...defaults.chrono, ...(candidate.chrono || {}) },
               logs: Array.isArray(candidate.logs) ? candidate.logs.slice(-MAX_LOGS) : defaults.logs,
               history: Array.isArray(candidate.history) ? candidate.history.slice(-MAX_HISTORY) : defaults.history
@@ -2618,7 +2641,7 @@
             persistState();
             updateBadges();
             updateSimStatusUi();
-            appendLog("ok", "Stato applicativo importato da JSON con successo.");
+            appendLog("ok", "Stato importato da JSON con successo.");
             showToast("Stato importato");
             renderCurrentView();
           } catch (err) {
@@ -2635,15 +2658,15 @@
           persistState();
           updateBadges();
           updateSimStatusUi();
-          appendLog("warn", "Ripristino impostazioni di fabbrica completato.");
-          showToast("Impostazioni predefinite ripristinate");
+          appendLog("warn", "Ripristino impostazioni predefinite completato.");
+          showToast("Stato ripristinato");
           renderCurrentView();
         });
       }
 
-      /* -----------------------------------------------------------------------
-         5. ISPETTORE DETTAGLIATO, NAVIGAZIONE, TEMI & SCORCIATOIE
-         ----------------------------------------------------------------------- */
+      /* =======================================================================
+         ISPETTORE DETTAGLIATO CON NOTE & SEGNALIBRI
+         ======================================================================= */
       function openSystemInspector(systemId) {
         const sys = CATALOG_SYSTEMS.find((s) => s.id === systemId);
         const backdrop = document.getElementById("inspector-backdrop");
@@ -2651,6 +2674,9 @@
         const kickerEl = document.getElementById("inspector-kicker");
         const bodyEl = document.getElementById("inspector-body");
         if (!sys || !backdrop || !titleEl || !bodyEl) return;
+
+        const existingNote = state.atlas.userNotes[sys.id] || "";
+        const isFav = state.atlas.favorites.includes(sys.id);
 
         kickerEl.textContent = `${sys.code} · ${sys.domainLabel.toUpperCase()}`;
         titleEl.textContent = sys.name;
@@ -2681,14 +2707,49 @@
             <code style="color:var(--accent-cyan);font-size:0.78rem;">${escapeHtml(sys.parameters.equation)}</code>
           </div>
 
-          <p class="system-summary" style="margin-bottom:16px;">${escapeHtml(sys.notes)}</p>
+          <p class="system-summary" style="margin-bottom:12px;">${escapeHtml(sys.notes)}</p>
 
-          <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button type="button" class="btn btn-primary" id="btn-apply-sys-to-sim">Carica parametri nell'Osservatorio</button>
+          <div class="control-row">
+            <label for="inspector-user-note" style="font-size:0.78rem;color:var(--text-secondary);">Note personali sull'esperimento</label>
+            <textarea class="textarea-field note-box" id="inspector-user-note" placeholder="Annota osservazioni, soglie o configurazioni...">${escapeHtml(existingNote)}</textarea>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px;">
+            <button type="button" class="btn" id="btn-inspector-fav">${isFav ? "Rimuovi segnalibro" : "Salva segnalibro"}</button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn" id="btn-save-note">Salva nota</button>
+              <button type="button" class="btn btn-primary" id="btn-apply-sys-to-sim">Applica a Osservatorio</button>
+            </div>
           </div>
         `;
 
         backdrop.hidden = false;
+
+        document.getElementById("btn-save-note")?.addEventListener("click", () => {
+          const noteVal = document.getElementById("inspector-user-note")?.value ?? "";
+          state.atlas.userNotes[sys.id] = noteVal.trim();
+          persistState();
+          appendLog("ok", `Nota salvata per ${sys.code} (${sys.name}).`);
+          showToast("Nota salvata");
+          if (state.activeView === "atlas") {
+            renderAtlasView(document.getElementById("main-stage"));
+          }
+        });
+
+        document.getElementById("btn-inspector-fav")?.addEventListener("click", () => {
+          if (state.atlas.favorites.includes(sys.id)) {
+            state.atlas.favorites = state.atlas.favorites.filter((x) => x !== sys.id);
+            showToast("Segnalibro rimosso");
+          } else {
+            state.atlas.favorites.push(sys.id);
+            showToast("Segnalibro salvato");
+          }
+          persistState();
+          openSystemInspector(sys.id);
+          if (state.activeView === "atlas") {
+            renderAtlasView(document.getElementById("main-stage"));
+          }
+        });
 
         document.getElementById("btn-apply-sys-to-sim")?.addEventListener("click", () => {
           state.sim.speed = Math.min(2.5, Math.max(0.2, Number((sys.parameters.frequencyHz * 0.55).toFixed(2))));
@@ -2696,7 +2757,7 @@
           state.sim.running = true;
           closeSystemInspector();
           setActiveView("observatory");
-          appendLog("info", `Parametri di ${sys.code} (${sys.name}) applicati alla simulazione.`);
+          appendLog("info", `Parametri di ${sys.code} applicati all'Osservatorio.`);
           showToast(`Parametri di ${sys.code} attivi`);
         });
       }
@@ -2706,6 +2767,9 @@
         if (backdrop) backdrop.hidden = true;
       }
 
+      /* =======================================================================
+         NAVIGAZIONE, TEMI, OROLOGIO & SCORCIATOIE
+         ======================================================================= */
       function applyTheme(themeName) {
         const valid = themeName === "amber-grid" ? "amber-grid" : "obsidian";
         state.theme = valid;
@@ -2777,9 +2841,6 @@
         el.textContent = `${dateStr} · ${formatTimeStamp(now)} CET`;
       }
 
-      /* -----------------------------------------------------------------------
-         6. INIZIALIZZAZIONE E EVENT LISTENERS GLOBALI
-         ----------------------------------------------------------------------- */
       function init() {
         applyTheme(state.theme);
         if (!state.logs.length) {
@@ -2826,7 +2887,7 @@
         window.addEventListener("resize", () => {
           if (state.activeView === "observatory") {
             drawSimulation();
-            drawSparkline();
+            renderSparklineSvg();
           }
         });
 
@@ -2864,7 +2925,7 @@
           }
         });
 
-        rafId = requestAnimationFrame(animationLoop);
+        requestAnimationFrame(animationLoop);
       }
 
       if (document.readyState === "loading") {
