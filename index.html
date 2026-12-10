@@ -6,12 +6,11 @@
   <meta name="theme-color" content="#ECEAE4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>ALMANAC v4.13</title>
+  <title>ALMANAC v4.14</title>
   <style>
     :root {
       --bg-canvas: #ECEAE4;
       --bg-surface: #F7F6F2;
-      --bg-pill: #E3E0D7;
       --bg-accent: #1E242B;
       --text-ink: #181B20;
       --text-sub: #575E68;
@@ -255,46 +254,33 @@
     .pill-summary {
       margin: 0;
       font-size: 0.9375rem;
-      line-height: 1.52;
+      line-height: 1.55;
       color: var(--text-ink);
     }
 
-    .pill-more {
-      margin-top: 8px;
-      padding-top: 8px;
+    .pill-continuation {
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px solid var(--line);
-      font-size: 0.875rem;
-      line-height: 1.52;
+      font-size: 0.9rem;
+      line-height: 1.55;
       color: var(--text-sub);
     }
 
-    .pill-key {
-      margin-top: 10px;
-      padding: 9px 11px;
-      border-radius: 9px;
-      background: var(--bg-pill);
-      font-size: 0.8125rem;
-      line-height: 1.45;
-      color: var(--text-ink);
-    }
-
-    .pill-key strong {
-      font-weight: 700;
-      margin-right: 4px;
-    }
-
     .pill-foot {
-      margin-top: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(24, 27, 32, 0.07);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: var(--text-faint);
     }
 
     .text-link {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--accent-warm);
       text-decoration: none;
@@ -382,7 +368,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "almanac_v4_13_fresh_pills";
+      const STORAGE_KEY = "almanac_v4_14_clean_pills";
       const PAGE_SIZE = 6;
       const CATEGORIES = ["Tutte", "Scienza", "Storia", "Geografia", "Geopolitica"];
 
@@ -445,35 +431,46 @@
           .trim();
       }
 
-      function cleanCopy(raw) {
+      function cleanText(raw) {
         return stripHtml(raw)
           .replace(/\b(ANSA|AGI|ADNKRONOS|REUTERS|AFP|AP)\s*[-–—:]\s*/gi, "")
           .replace(/Leggi l['’]articolo completo su [^\n.]+/gi, "")
+          .replace(/Continua a leggere su [^\n.]+/gi, "")
+          .replace(/\s*\|\s*(ANSA|Sky TG24|Il Sole 24 ORE|The Guardian)[^|]*$/i, "")
           .replace(/\s+/g, " ")
           .trim();
       }
 
-      function shortSentence(raw, maxLen = 155) {
-        const txt = cleanCopy(raw);
-        if (!txt) return "";
-        if (txt.length <= maxLen) {
-          return /[.!?]$/.test(txt) ? txt : `${txt}.`;
-        }
-        const cut = txt.slice(0, maxLen + 1);
-        const ends = [...cut.matchAll(/[.!?](?=\s|$)/g)];
-        if (ends.length > 0) {
-          const idx = ends[ends.length - 1].index + 1;
-          if (idx >= 45) return cut.slice(0, idx).trim();
-        }
-        const sp = cut.lastIndexOf(" ");
-        const safe = (sp > 35 ? cut.slice(0, sp) : txt.slice(0, maxLen)).replace(/[,;:\-–—]+$/g, "").trim();
-        return /[.!?]$/.test(safe) ? safe : `${safe}.`;
+      function splitIntoSentences(text) {
+        const cleaned = cleanText(text);
+        if (!cleaned) return [];
+        const matches = cleaned.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g);
+        return matches ? matches.map((s) => s.trim()).filter(Boolean) : [];
       }
 
-      function extraCopy(raw, summary) {
-        const full = shortSentence(raw, 480);
-        if (!full || full.length <= summary.length + 20) return "";
-        return full;
+      function buildSummaryAndContinuation(rawText) {
+        const sentences = splitIntoSentences(rawText);
+        if (!sentences.length) return { summary: "", continuation: "" };
+
+        const firstSentence = sentences[0];
+        let summary = firstSentence;
+        let usedCount = 1;
+
+        if (firstSentence.length < 95 && sentences.length > 1 && sentences[1].length <= 135) {
+          summary = `${firstSentence} ${sentences[1]}`.trim();
+          usedCount = 2;
+        }
+
+        if (!/[.!?]$/.test(summary)) {
+          summary = `${summary}.`;
+        }
+
+        const remainingSentences = sentences.slice(usedCount);
+        const continuation = remainingSentences.length
+          ? remainingSentences.join(" ").trim()
+          : "";
+
+        return { summary, continuation };
       }
 
       function hashStr(s) {
@@ -493,18 +490,8 @@
       }
 
       function readTimeSec(item) {
-        const words = `${item.title || ""} ${item.summary || ""} ${item.keyPoint || ""}`.trim().split(/\s+/).filter(Boolean).length;
-        return `~${Math.max(15, Math.min(45, Math.round((words / 200) * 60)))}s`;
-      }
-
-      function makeKeyPoint(title, category) {
-        const map = {
-          Scienza: `Osserva quale variabile cambia per prima e come reagisce il sistema.`,
-          Storia: `Individua l'interesse o il vincolo che ha reso possibile il cambiamento.`,
-          Geografia: `Collega forma del luogo, clima e facilità di passaggio.`,
-          Geopolitica: `Guarda chi controlla il passaggio o la risorsa e qual è il costo di un blocco.`
-        };
-        return map[category] || `Cogli l'idea centrale di ${title} in una sola frase.`;
+        const words = `${item.title || ""} ${item.summary || ""}`.trim().split(/\s+/).filter(Boolean).length;
+        return `~${Math.max(12, Math.min(40, Math.round((words / 210) * 60)))}s`;
       }
 
       function loadState() {
@@ -575,19 +562,20 @@
       }
 
       function toPill(page, category) {
-        const title = page && page.title ? cleanCopy(page.title) : "";
-        const rawExtract = page && page.extract ? cleanCopy(page.extract) : "";
-        if (!title || !rawExtract || rawExtract.length < 35) return null;
-        const summary = shortSentence(rawExtract, 155);
-        const moreText = extraCopy(rawExtract, summary);
+        const title = page && page.title ? cleanText(page.title) : "";
+        const rawExtract = page && page.extract ? cleanText(page.extract) : "";
+        if (!title || !rawExtract || rawExtract.length < 40) return null;
+
+        const { summary, continuation } = buildSummaryAndContinuation(rawExtract);
+        if (!summary || summary.length < 25) return null;
+
         const id = `pill-${hashStr(`${category}|${title}`)}`;
         return {
           id,
           category,
           title,
           summary,
-          moreText,
-          keyPoint: makeKeyPoint(title, category)
+          continuation
         };
       }
 
@@ -649,7 +637,7 @@
             if (!sr.ok) continue;
             const sd = await sr.json();
             const hits = (sd && sd.query && Array.isArray(sd.query.search) ? sd.query.search : [])
-              .filter((h) => h && h.title && !knownIds.has(`pill-${hashStr(`${cat}|${cleanCopy(h.title)}`)}`))
+              .filter((h) => h && h.title && !knownIds.has(`pill-${hashStr(`${cat}|${cleanText(h.title)}`)}`))
               .slice(0, 2);
 
             const summaries = await Promise.allSettled(
@@ -679,34 +667,6 @@
         }
       }
 
-      function parseNewsXml(xml, feed) {
-        const out = [];
-        const blocks = String(xml || "").match(/<item\b[\s\S]*?<\/item>/gi) || [];
-        for (const b of blocks.slice(0, 8)) {
-          const tM = b.match(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/i);
-          const lM = b.match(/<link(?:\s[^>]*)?>([\s\S]*?)<\/link>/i);
-          const dM = b.match(/<description(?:\s[^>]*)?>([\s\S]*?)<\/description>/i);
-          const pM = b.match(/<pubDate(?:\s[^>]*)?>([\s\S]*?)<\/pubDate>/i);
-          const title = cleanCopy(tM ? tM[1] : "");
-          const url = safeUrl(stripHtml(lM ? lM[1] : ""));
-          if (!title || !url) continue;
-          const desc = cleanCopy(dM ? dM[1] : title);
-          const summary = shortSentence(desc || title, 155);
-          out.push({
-            id: `news-${hashStr(`${title}|${url}`)}`,
-            category: feed.topic,
-            source: feed.source,
-            url,
-            publishedAt: stripHtml(pM ? pM[1] : ""),
-            title,
-            summary,
-            moreText: extraCopy(desc, summary),
-            keyPoint: `Fonte ${feed.source} · ${feed.topic}.`
-          });
-        }
-        return out;
-      }
-
       async function fetchNews() {
         if (loadingNews) return;
         loadingNews = true;
@@ -724,11 +684,13 @@
                 .filter((it) => it && it.title && it.link)
                 .slice(0, 6)
                 .map((it) => {
-                  const title = cleanCopy(it.title);
+                  const title = cleanText(it.title);
                   const url = safeUrl(it.link);
                   if (!title || !url) return null;
-                  const desc = cleanCopy(it.description || title);
-                  const summary = shortSentence(desc || title, 155);
+                  const desc = cleanText(it.description || it.content || "");
+                  const built = buildSummaryAndContinuation(desc);
+                  const summary = built.summary || `${title}.`;
+                  const continuation = desc && built.continuation ? built.continuation : "";
                   return {
                     id: `news-${hashStr(`${title}|${url}`)}`,
                     category: f.topic,
@@ -737,8 +699,7 @@
                     publishedAt: it.pubDate || "",
                     title,
                     summary,
-                    moreText: extraCopy(desc, summary),
-                    keyPoint: `Fonte ${f.source} · ${f.topic}.`
+                    continuation
                   };
                 })
                 .filter(Boolean);
@@ -770,14 +731,15 @@
           const catOk = state.category === "Tutte" || p.category === state.category;
           if (!catOk) return false;
           if (!q) return true;
-          return `${p.title} ${p.summary} ${p.category}`.toLowerCase().includes(q);
+          return `${p.title} ${p.summary} ${p.continuation || ""} ${p.category}`.toLowerCase().includes(q);
         });
       }
 
       function renderCard(item, isNews = false) {
         const isSaved = state.savedIds.includes(item.id);
         const isRead = state.readIds.includes(item.id);
-        const isExpanded = state.expandedIds.includes(item.id);
+        const hasContinuation = Boolean(item.continuation && item.continuation.trim());
+        const isExpanded = hasContinuation && state.expandedIds.includes(item.id);
 
         return `
           <article class="pill-card ${isRead ? "is-read" : ""}">
@@ -798,16 +760,15 @@
             <h2 class="pill-title">${esc(item.title)}</h2>
             <p class="pill-summary">${esc(item.summary)}</p>
             ${
-              item.moreText && isExpanded
-                ? `<div class="pill-more">${esc(item.moreText)}</div>`
+              isExpanded
+                ? `<div class="pill-continuation">${esc(item.continuation)}</div>`
                 : ""
             }
-            <div class="pill-key"><strong>Punto chiave:</strong>${esc(item.keyPoint)}</div>
             <div class="pill-foot">
               <span>${
-                item.moreText
-                  ? `<button type="button" class="text-link" data-act="expand" data-id="${esc(item.id)}">${isExpanded ? "Riduci" : "Approfonisci"}</button>`
-                  : "Sintesi essenziale"
+                hasContinuation
+                  ? `<button type="button" class="text-link" data-act="expand" data-id="${esc(item.id)}">${isExpanded ? "Riduci" : "Approfondisci"}</button>`
+                  : ""
               }</span>
               ${
                 isNews && item.url
@@ -878,7 +839,7 @@
           <header class="header">
             <div class="title-wrap">
               <h1 class="wordmark">ALMANAC</h1>
-              <span class="ver">v4.13</span>
+              <span class="ver">v4.14</span>
             </div>
             <span class="date-label">${esc(today)}</span>
           </header>
