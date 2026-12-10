@@ -291,20 +291,20 @@
     .fact-kicker-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 8px;
       margin-bottom: 6px;
     }
 
-    .fact-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.68rem;
+    .fact-heading-title {
+      margin: 0;
+      font-size: 0.96rem;
       font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--accent);
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .expand-pill-btn {
@@ -1277,10 +1277,6 @@
         const safeSrc = media ? sanitizeImageUrl(media.src) : null;
         if (!safeSrc) return "";
         const safeSourceUrl = media.sourceUrl ? sanitizeImageUrl(media.sourceUrl) : null;
-        const hasDistinctCaption =
-          media.caption &&
-          media.titleRef &&
-          media.caption.trim().toLowerCase() !== media.titleRef.trim().toLowerCase();
 
         return `
           <div class="media-box">
@@ -1303,14 +1299,6 @@
                   }
                 </span>
               </div>
-            </div>
-            <div class="media-caption">
-              <span>${hasDistinctCaption ? escapeHtml(media.caption) : escapeHtml(media.credit || "Fonte")}</span>
-              ${
-                safeSourceUrl
-                  ? `<a href="${escapeAttr(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(media.credit || "Fonte")}</a>`
-                  : ""
-              }
             </div>
           </div>`;
       }
@@ -1991,14 +1979,14 @@
         });
       }
 
-      function renderExpandableFact(id, kickerIcon, kickerLabel, shortText, extendedText) {
+      function renderExpandableFact(id, cardTitle, shortText, extendedText) {
         const hasExtended = Boolean(extendedText);
         const isExpanded = hasExtended && state.expandedIds.includes(id);
 
         return `
           <div class="fact-box">
-            <div class="fact-kicker-row">
-              <span class="fact-kicker">${svgIcon(kickerIcon, 12)} ${escapeHtml(kickerLabel)}</span>
+            <div class="fact-kicker-row" style="${cardTitle ? "justify-content:space-between;" : ""}">
+              ${cardTitle ? `<h3 class="fact-heading-title">${escapeHtml(cardTitle)}</h3>` : ""}
               ${
                 hasExtended
                   ? `<button
@@ -2048,8 +2036,7 @@
                 ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
               </button>
             </div>
-            <h3 class="card-title">${escapeHtml(ev.title)}</h3>
-            ${renderExpandableFact(ev.id, "calendar", "Sintesi", ev.fact, ev.extendedFact)}
+            ${renderExpandableFact(ev.id, ev.title, ev.fact, ev.extendedFact)}
             ${ev.media ? renderMedia(ev.media) : ""}
           </article>`;
       }
@@ -2109,8 +2096,7 @@
                 ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
               </button>
             </div>
-            <h3 class="card-title">${escapeHtml(newsItem.title)}</h3>
-            ${renderExpandableFact(newsItem.id, "globe", "Sintesi", newsItem.fact, newsItem.extendedFact)}
+            ${renderExpandableFact(newsItem.id, newsItem.title, newsItem.fact, newsItem.extendedFact)}
             ${newsItem.media ? renderMedia(newsItem.media) : ""}
             <div class="news-meta-footer">
               <span>${dateLabel ? escapeHtml(dateLabel) : ""}</span>
@@ -2148,8 +2134,7 @@
                 ${svgIcon(isSaved ? "bookmarkFill" : "bookmark", 14)}
               </button>
             </div>
-            <h3 class="card-title">${escapeHtml(item.title)}</h3>
-            ${renderExpandableFact(item.id, "spark", "Curiosità", item.fact, item.extendedFact)}
+            ${renderExpandableFact(item.id, item.title, item.fact, item.extendedFact)}
             ${item.media ? renderMedia(item.media) : ""}
           </article>`;
       }
